@@ -2,8 +2,8 @@
 title: Bonjour 不 Bon：修复 Bonjour 中存在的 IPv6 栈溢出 bug
 date: 2024-09-30 07:15:16
 updated: 2024-09-30 07:15:16
-cover: https://cdn.pixabay.com/photo/2023/08/08/21/25/france-8178164_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2023/08/08/21/25/france-8178164_1280.jpg
+cover: /img/covers/bonjour_fix.webp
+thumbnail: /img/thumbs/bonjour_fix.webp
 categories:
 - 逆向
 tags:

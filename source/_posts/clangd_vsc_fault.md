@@ -2,8 +2,8 @@
 title: Apple Clangd 掉坑记
 date: 2023-05-19 15:51:21
 updated: 2023-05-19 20:33:45
-cover: https://cdn.pixabay.com/photo/2023/05/15/15/33/landscape-7995369_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2023/05/15/15/33/landscape-7995369_1280.jpg
+cover: /img/covers/clangd_vsc_fault.webp
+thumbnail: /img/thumbs/clangd_vsc_fault.webp
 categories:
 - 杂谈
 tags:

@@ -2,8 +2,8 @@
 title: 小探 GI global-metadata
 date: 2022-06-10 20:07:34
 updated: 2022-07-18 16:42:29
-cover: https://s2.loli.net/2024/04/03/sRTiEngD37AXQS6.png
-thumbnail: https://s2.loli.net/2024/04/03/sRTiEngD37AXQS6.png
+cover: /img/covers/gi_research_metadata.webp
+thumbnail: /img/thumbs/gi_research_metadata.webp
 categories:
 - 逆向
 tags:

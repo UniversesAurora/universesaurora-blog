@@ -2,8 +2,8 @@
 title: nvdimm 技术与编程模型概览
 date: 2022-07-18 16:45:16
 updated: 2023-04-18 13:49:02
-cover: https://s2.loli.net/2024/04/03/KAQofgkrGDpNdhz.png
-thumbnail: https://s2.loli.net/2024/04/03/KAQofgkrGDpNdhz.png
+cover: /img/covers/nvdimm_intro.webp
+thumbnail: /img/thumbs/nvdimm_intro.webp
 categories:
 - 硬件
 tags:
