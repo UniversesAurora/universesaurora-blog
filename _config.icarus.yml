@@ -173,7 +173,7 @@ plugins:
         policyLink: https://www.cookiesandyou.com/
     gallery: true
     google_analytics:
-        tracking_id: 
+        tracking_id: G-26RDFLGWGM
     hotjar:
         site_id: 
     katex: false
