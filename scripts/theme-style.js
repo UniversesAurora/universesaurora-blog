@@ -14,13 +14,14 @@ hexo.extend.filter.register('stylus:renderer', style => {
     style.import(variables);
 });
 
-// Web fonts. Fonts on npm are served by npmmirror, which is fast in mainland China.
+// Web fonts. Google Fonts and npmmirror are both fast in mainland China.
+// Source Serif 4 stands in for Anthropic Serif, which isn't licensed for use elsewhere; it's a
+// variable font, loaded here with its optical size axis and weights 400 to 700.
 const fonts = [
-    'https://fonts.googleapis.com/css2?family=Source+Serif+Pro&family=Roboto+Mono&family=Noto+Serif+SC&display=swap',
+    'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Roboto+Mono&family=Noto+Serif+SC&display=swap',
     'https://registry.npmmirror.com/@chinese-fonts/zqfs/3.0.0/files/dist/ZhuqueFangsong-Regular/result.css',
     'https://registry.npmmirror.com/@chinese-fonts/hqzmt/3.0.0/files/dist/Hangeuljaemin4-Regular/result.css',
     'https://registry.npmmirror.com/@chinese-fonts/syst/3.0.0/files/dist/SourceHanSerifCN/result.css',
-    'https://fonts.cdnfonts.com/css/new-york-extra-large',
     'https://fonts.cdnfonts.com/css/sf-mono'
 ];
 
