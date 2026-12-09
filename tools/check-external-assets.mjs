@@ -14,8 +14,7 @@ const publicDir = process.argv[2] || 'public';
 const SKIP = [
     'www.googletagmanager.com',
     'static.cloudflareinsights.com',
-    'busuanzi.ibruce.info',
-    'fonts.cdnfonts.com'
+    'busuanzi.ibruce.info'
 ];
 
 async function* htmlFiles(dir) {
