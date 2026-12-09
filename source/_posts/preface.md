@@ -2,8 +2,8 @@
 title: 序
 date: 2022-05-29 00:05:54
 updated: 2022-05-29 11:22:33
-cover: https://cdn.pixabay.com/photo/2020/04/13/14/41/blue-rain-5038666_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2020/04/13/14/41/blue-rain-5038666_1280.jpg
+cover: /img/covers/preface.webp
+thumbnail: /img/thumbs/preface.webp
 categories:
 - 随笔
 tags:

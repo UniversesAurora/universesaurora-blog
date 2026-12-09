@@ -2,8 +2,8 @@
 title: Linux 内核网络中的 sk_buff 数据结构
 date: 2023-04-21 10:22:53
 updated: 2023-04-21 16:03:10
-cover: https://cdn.pixabay.com/photo/2018/10/19/12/14/train-3758523_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2018/10/19/12/14/train-3758523_1280.jpg
+cover: /img/covers/skbuff_repost.webp
+thumbnail: /img/thumbs/skbuff_repost.webp
 categories:
 - 内核
 tags:

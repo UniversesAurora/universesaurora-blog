@@ -2,8 +2,8 @@
 title: 一次 Linux 5.4 内核启动失败分析
 date: 2024-05-18 23:25:38
 updated: 2024-05-24 23:40:31
-cover: https://cdn.pixabay.com/photo/2023/12/29/15/37/balloons-8476432_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2023/12/29/15/37/balloons-8476432_1280.jpg
+cover: /img/covers/initramfs_boot_fail.webp
+thumbnail: /img/thumbs/initramfs_boot_fail.webp
 categories:
 - 内核
 tags:
