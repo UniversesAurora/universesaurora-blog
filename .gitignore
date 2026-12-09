@@ -8,3 +8,4 @@ public/
 _multiconfig.yml
 .vscode/
 yarn.lock
+.archive/
