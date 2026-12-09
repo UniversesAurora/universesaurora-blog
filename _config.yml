@@ -80,6 +80,9 @@ markdown:
     linkify: true
     typographer: true
     quotes: '“”‘’'
+  # Images in posts load only when they scroll near the screen, so they don't hold up the page.
+  images:
+    lazyload: true
   anchors:
     level: 1
     collisionSuffix: ''
