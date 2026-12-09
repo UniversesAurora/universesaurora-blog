@@ -170,7 +170,7 @@ plugins:
         tracking_id: 
     bing_webmaster:
         tracking_id: 
-    busuanzi: true
+    busuanzi: false
     cnzz:
         id: 
         web_id: 
