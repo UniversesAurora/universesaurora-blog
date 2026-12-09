@@ -6,7 +6,7 @@ head:
     manifest:
         name: 浮枕星海
         short_name: 浮枕
-        start_url: https://universesaurora.top/
+        start_url: https://fusionphoenix.org/
         theme_color: '#9932CC'
         background_color: '#9932CC'
         display: standalone
@@ -182,7 +182,7 @@ plugins:
         policyLink: https://www.cookiesandyou.com/
     gallery: true
     google_analytics:
-        tracking_id: UA-172917863-2
+        tracking_id: 
     hotjar:
         site_id: 
     katex: false
