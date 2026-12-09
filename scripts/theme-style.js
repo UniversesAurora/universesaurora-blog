@@ -15,11 +15,11 @@ hexo.extend.filter.register('stylus:renderer', style => {
 });
 
 // Web fonts. Google Fonts and npmmirror are both fast in mainland China.
-// Source Serif 4 and JetBrains Mono stand in for Anthropic Serif and Anthropic Mono, which aren't
-// licensed for use elsewhere. Both are variable fonts, loaded with weights 400 to 700 (and Source
-// Serif's optical size axis).
+// Source Serif 4 stands in for Anthropic Serif, which isn't licensed for use elsewhere. Both it and
+// Roboto Mono (code) are variable fonts, loaded with weights 400 to 700 (and Source Serif's
+// optical size axis).
 const fonts = [
-    'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&family=Noto+Serif+SC&display=swap',
+    'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Roboto+Mono:ital,wght@0,400..700;1,400..700&family=Noto+Serif+SC&display=swap',
     'https://registry.npmmirror.com/@chinese-fonts/zqfs/3.0.0/files/dist/ZhuqueFangsong-Regular/result.css',
     'https://registry.npmmirror.com/@chinese-fonts/hqzmt/3.0.0/files/dist/Hangeuljaemin4-Regular/result.css',
     'https://registry.npmmirror.com/@chinese-fonts/syst/3.0.0/files/dist/SourceHanSerifCN/result.css'
