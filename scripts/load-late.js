@@ -24,3 +24,13 @@ function loadLate(match, before, src, after) {
 }
 
 hexo.extend.filter.register('after_render:html', html => html.replace(tag, loadLate));
+
+// Justified Gallery (photo grids) comes from jsDelivr as a module the theme imports on every page,
+// and the browser holds DOMContentLoaded and load until it arrives (about 0.6 s from China). Few
+// pages have a photo grid, and the theme's gallery code lays one out whenever the module shows up
+// (on its 'hexo:gallery:ready' event), so import it once the page has loaded.
+const galleryModule = /<script type="module">import \{ JustifiedGallery \} from ("[^"]+");\s*window\.JustifiedGallery = JustifiedGallery;\s*document\.dispatchEvent\(new Event\('hexo:gallery:ready'\)\);<\/script>/g;
+
+hexo.extend.filter.register('after_render:html', html => html.replace(galleryModule,
+    '<script>addEventListener(\'load\',function(){import($1).then(function(m){'
+    + 'window.JustifiedGallery=m.JustifiedGallery;document.dispatchEvent(new Event(\'hexo:gallery:ready\'));});});</script>'));

@@ -38,7 +38,7 @@ npx hexo new post <文件名>
 | `source/css/custom.styl` | 变量管不到的样式：行距、卡片悬停阴影、侧栏列表过渡、页面打开时卡片的入场动画（纯 CSS，代替主题会让整页空白等脚本的 animejs） |
 | `scripts/theme-style.js` | 让上面两个样式文件生效，并加载网页字体 |
 | `scripts/mastodon-verification.js` | Mastodon 个人资料里网站链接的验证（`rel="me"`） |
-| `scripts/load-trackers-late.js` | 不蒜子、Google Analytics 等页面加载完再请求，不拖慢加载 |
+| `scripts/load-late.js` | 不蒜子、Google Analytics、图片拼图插件（Justified Gallery）等页面加载完再请求，不拖慢加载 |
 | `scripts/async-plugin-css.js` | Cookie 提示框、图片画廊的样式表不阻塞页面显示 |
 
 `source/img` 里的头像、Logo、分享预览图直接用主题约定的文件名（`avatar.png`、`logo.png`、`og_image.png` 等）。主题自带的同名示例图片已经在 `_config.yml` 的 `ignore` 里排除，不会再盖掉这里的图片。换图时注意尺寸：Logo 显示高度只有 28px，头像 128px，原图不用太大。
