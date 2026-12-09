@@ -44,13 +44,14 @@ npx hexo new post <文件名>
 
 - **评论**：[giscus](https://giscus.app)，评论存成本仓库的 GitHub Discussions（Announcements 分类），按页面标题对应。仓库上要一直装着 giscus App。改了文章标题，原来的评论就对不上了，需要到 Discussions 里把对应讨论的标题也改掉。
 - **统计**：Google Analytics 4（`G-26RDFLGWGM`）、Cloudflare Web Analytics、不蒜子。
-- **CDN**：JS/CSS 库和 Font Awesome 走 npmmirror（阿里的 npm 镜像，国内快）；npmmirror 不提供的几个包在 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。中文字体（朱雀仿宋等）也走 npmmirror；英文字体 Source Serif 4 走 Google Fonts，国内直连也快。
+- **CDN**：JS/CSS 库和 Font Awesome 走 npmmirror（阿里的 npm 镜像，国内快）；npmmirror 不提供的几个包在 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。中文字体（朱雀仿宋等）也走 npmmirror；英文正文字体 Source Serif 4、代码字体 JetBrains Mono 走 Google Fonts，国内直连也快。
+- **Cloudflare**：域名经 Cloudflare 代理到 GitHub Pages。缓存规则（Caching → Cache Rules）让 Cloudflare 把所有页面在边缘缓存 7 天，出错的响应不缓存；每次部署后 CI 会清空缓存，所以文章更新能马上看到。
 
 ## CI
 
 `.github/workflows/pages.yml`：
 
-- 推送到 `src`：构建 → 检查所有外部 JS/CSS 能否下载 → 发布到 GitHub Pages。
+- 推送到 `src`：构建 → 检查所有外部 JS/CSS 能否下载 → 发布到 GitHub Pages → 清空 Cloudflare 缓存。清缓存用的是仓库 Secret `CLOUDFLARE_PURGE_TOKEN`（只有清这个域名缓存的权限）和变量 `CLOUDFLARE_ZONE_ID`。
 - Pull Request（包括 Dependabot 的）：只构建和检查，不发布。
 - 每周一自动构建、检查一次，CDN 上的文件没了会让这次运行失败（GitHub 会发邮件）。
 
