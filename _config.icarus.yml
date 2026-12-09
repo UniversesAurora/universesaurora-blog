@@ -88,15 +88,21 @@ article:
 search:
     type: insight
 comment:
-    type: gitalk
-    client_id: 0d93b8fa7142b6c21de0
-    repo: universesaurora-blog
-    owner: UniversesAurora
-    admin:
-        - UniversesAurora
-    per_page: 20
-    enable_hotkey: true
-    language: zh-CN
+    # Comments are GitHub Discussions in this repository, matched to pages by title. The giscus
+    # GitHub App must stay installed on the repository: https://github.com/apps/giscus
+    type: giscus
+    repo: UniversesAurora/universesaurora-blog
+    repoId: R_kgDOHY6new
+    category: Announcements
+    categoryId: DIC_kwDOHY6ne84DNE0Q
+    mapping: title
+    strict: false
+    reactionsEnabled: true
+    emitMetadata: false
+    inputPosition: top
+    theme: light
+    lang: zh-CN
+    lazy: true
 sidebar:
     left:
         sticky: false
