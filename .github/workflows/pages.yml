@@ -4,61 +4,54 @@ on:
   push:
     branches:
       - src  # default branch
+  # Pull requests (such as Dependabot's) are built and checked, but not deployed
+  pull_request:
+    branches:
+      - src
   workflow_dispatch:
+  schedule:
+    # Every Monday: build the site again and check that the CDN files it loads still exist
+    - cron: '17 3 * * 1'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
-  pages:
+  build:
     runs-on: ubuntu-latest
+    env:
+      # Post URLs contain the post's date, and the site has always been built in UTC: keep it so,
+      # or posts written early in the morning (China time) would move to the previous day's URL.
+      TZ: UTC
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 26.x
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '26'
           cache: npm
-      - name: Install Dependencies
-        run: npm ci
-      - name: Customize theme
-        run: |
-          rm -rf node_modules/hexo-theme-icarus/source/img
-          sed -i "0,/default: fontcdn(.*)/{s//default: fontcdn('Source+Serif+Pro\\&family=Roboto+Mono\\&family=Noto+Serif+SC', 'css2')/}" node_modules/hexo-theme-icarus/layout/common/head.jsx
-          sed -i "0,/\\\$family-sans-serif ?= Ubuntu, Roboto, 'Open Sans', 'Microsoft YaHei', sans-serif/{s//\\\$family-sans-serif ?= 'New York Small', 'Source Serif Pro', 'Zhuque Fangsong (technical preview)', 'STFangsong', 'FangSong', 'Hangeuljaemin4.0', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif CN VF', serif/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$family-code ?= 'Source Code Pro', monospace, 'Microsoft YaHei'/{s//\\\$family-code ?= 'SF Mono', 'Roboto Mono', 'Source Code Pro', monospace, 'PingFang SC', 'Microsoft YaHei', sans-serif/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$primary ?= \\\$blue/{s//\\\$primary ?= \\\$purple/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$menu-item-active-color ?= \\\$link/{s//\\\$menu-item-active-color ?= \\\$purple/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/{link\.icon ? <i class={link\.icon}><\/i> : name}/{s//{link\.icon ? (Array\.isArray(link\.icon) ? link\.icon\.map(i => \[<i className={i}><\/i>, '\\\\u00A0'\]) : <i className={link\.icon}><\/i>) : name}/}" node_modules/hexo-theme-icarus/layout/common/footer.jsx
-          sed -i "0,/\"\\\$ref\": \"\/misc\/poly_links\.json\",/{s///}" node_modules/hexo-theme-icarus/include/schema/common/footer.json
-          sed -i -z "0,/\.widget\n    \.menu-list\n        li\n            ul\n                margin-right: 0/{s//\.widget\n    \.menu-list\n        li\n            ul\n                margin-right: 0\n        a\n            transition: background-color 0\.3s ease-in-out/}" node_modules/hexo-theme-icarus/include/style/widget.styl
-          sed -i "0,/border-radius: \\\$card-radius/{s//border-radius: \\\$card-radius\n    \\&:hover\n        box-shadow: 0 6px 15px rgba(0,0,0,0\.15), 0 0 1px rgba(0,0,0,0\.1)/}" node_modules/hexo-theme-icarus/include/style/card.styl
-          sed -i "s/element\.style\.transition = 'opacity 0\.3s ease-out, transform 0\.3s ease-out';/element\.style\.transition = 'opacity 0\.3s ease-out, transform 0\.3s ease-out, box-shadow 0\.3s ease-in-out';/g" node_modules/hexo-theme-icarus/source/js/animation.js
-          sed -i "0,/\\\$tablet ?=.*/{s//\\\$tablet ?= 1100px/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$desktop ?=.*/{s//\\\$desktop ?= 1400px/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$widescreen ?=.*/{s//\\\$widescreen ?= 1600px/}" node_modules/hexo-theme-icarus/include/style/base.styl
-          sed -i "0,/\\\$fullhd ?=.*/{s//\\\$fullhd ?= 1920px/}" node_modules/hexo-theme-icarus/include/style/base.styl
-      - name: Build
-        run: npm run build
-      - name: Post modification
-        run: |
-          sed -i '1i\@import url\("https://chinese-fonts-cdn.deno.dev/packages/zqfs/dist/ZhuqueFangsong-Regular/result.css"\);\n@import url\("https://chinese-fonts-cdn.deno.dev/packages/hqzmt/dist/Hangeuljaemin4-Regular/result.css"\);\n@import url\("https://chinese-fonts-cdn.deno.dev/packages/syst/dist/SourceHanSerifCN/result.css"\);\n@import url\("https://fonts.cdnfonts.com/css/new-york-extra-large"\);\n@import url\("https://fonts.cdnfonts.com/css/sf-mono"\);' public/css/default.css
-          sed -i -z "0,/article\.article \.content {\n  word-wrap: break-word;\n  font-size: 1\.1rem/{s//article\.article \.content {\n  word-wrap: break-word;\n  font-size: calc(17px + 2 * ((100vw - 320px) \/ 960));\n  line-height: 1\.8/}" public/css/default.css
-          sed -i -z "0,/\.card {\n  background-color: #fff;\n  box-shadow: 0 4px 10px rgba(0,0,0,0\.05), 0 0 1px rgba(0,0,0,0\.1);\n  color: #4a4a4a;/{s//.card {\n  background-color: #fff;\n  box-shadow: 0 4px 10px rgba(0,0,0,0\.05), 0 0 1px rgba(0,0,0,0\.1);\n  color: #000000;/}" public/css/default.css
-          sed -i -z "0,/code {\n  background-color: #f5f5f5;\n  color: #f14668;/{s//code {\n  background-color: #f5f5f5;\n  color: #9932cc;/}" public/css/default.css
-          sed -i 's/rel="noopener" title="Mastodon" href="https:\/\/mastodon.social\/@universesaurora"/rel="me" title="Mastodon" href="https:\/\/mastodon.social\/@universesaurora"/g' public/index.html
-      - name: HTML/CSS/JS Minifier
-        uses: docker://devatherock/minify-js:3.0.0
+      - run: npm ci
+      - run: npm run build
+      - name: Check external assets
+        run: node tools/check-external-assets.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
-          directory: 'public'      # Optional
-          add_suffix: false     # Optional
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
-          publish_branch: page
+          path: public
+
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
