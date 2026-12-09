@@ -163,7 +163,8 @@ widgets:
         position: right
         type: archives
 plugins:
-    animejs: true
+    # Off: it hid the whole page until its script loaded. custom.styl animates the cards instead.
+    animejs: false
     back_to_top: true
     baidu_analytics:
         tracking_id: 
@@ -185,7 +186,8 @@ plugins:
     hotjar:
         site_id: 
     katex: false
-    mathjax: true
+    # Off: no post has formulas, and it is 330 KB. Turn it back on for a post with math.
+    mathjax: false
     outdated_browser: false
     progressbar: true
     statcounter:
