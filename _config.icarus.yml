@@ -186,7 +186,8 @@ plugins:
     hotjar:
         site_id: 
     katex: false
-    # Off: no post has formulas, and it is 330 KB. Turn it back on for a post with math.
+    # Off by default: it is 330 KB. A post with formulas turns it on in its front-matter
+    # (`plugins:` / `  mathjax: true`), so only that page loads it.
     mathjax: false
     outdated_browser: false
     progressbar: true

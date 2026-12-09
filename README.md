@@ -18,7 +18,14 @@ npm run server        # http://localhost:4000
 
 ## 写文章
 
-文章里的图片默认懒加载（滚动到附近才下载）。封面和缩略图放在本站：`cover: /img/covers/<文件名>.webp`（宽不超过 1280）、`thumbnail: /img/thumbs/<文件名>.webp`（192×192），不要直接引用外站大图，侧栏的小图也会把它整张下载下来。MathJax 已关闭，因为目前没有文章用公式；以后要写公式，把 `_config.icarus.yml` 里的 `plugins.mathjax` 改回 `true`。
+文章里的图片默认懒加载（滚动到附近才下载）。封面和缩略图放在本站：`cover: /img/covers/<文件名>.webp`（宽不超过 1280）、`thumbnail: /img/thumbs/<文件名>.webp`（192×192），不要直接引用外站大图，侧栏的小图也会把它整张下载下来。MathJax（公式）默认不加载，有公式的文章在头信息里打开，只有这篇会加载它：
+
+```yaml
+plugins:
+  mathjax: true
+```
+
+公式写法：行内 `$...$` 或 `\(...\)`，独立一行 `$$...$$`。
 
 ```sh
 npx hexo new post <文件名>
