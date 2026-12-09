@@ -44,7 +44,7 @@ npx hexo new post <文件名>
 
 - **评论**：[giscus](https://giscus.app)，评论存成本仓库的 GitHub Discussions（Announcements 分类），按页面标题对应。仓库上要一直装着 giscus App。改了文章标题，原来的评论就对不上了，需要到 Discussions 里把对应讨论的标题也改掉。
 - **统计**：Google Analytics 4（`G-26RDFLGWGM`）、Cloudflare Web Analytics、不蒜子。
-- **CDN**：JS/CSS 库和 Font Awesome 走 npmmirror（阿里的 npm 镜像，国内快）；npmmirror 不提供的几个包在 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。中文字体也走 npmmirror。
+- **CDN**：JS/CSS 库和 Font Awesome 走 npmmirror（阿里的 npm 镜像，国内快）；npmmirror 不提供的几个包在 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。中文字体（朱雀仿宋等）也走 npmmirror；英文字体 Source Serif 4 走 Google Fonts，国内直连也快。
 
 ## CI
 
