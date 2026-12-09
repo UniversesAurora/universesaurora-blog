@@ -1,0 +1,28 @@
+// Style rules added on top of the Icarus theme. Built to /css/custom.css and loaded after the
+// theme's stylesheet by scripts/theme-style.js. Colors, fonts and sizes that the theme exposes as
+// variables are set in styles/variables.styl instead.
+
+// More room between the lines of an article
+article.article .content
+    line-height: 1.8
+
+// Cards lift when hovered. The shadow sits on a separate layer that fades in: the theme's
+// entrance animation (source/js/animation.js) sets an inline `transition` on every card, which
+// would otherwise make a box-shadow change on the card itself jump instead of fade.
+.card
+    &::after
+        content: ''
+        position: absolute
+        inset: 0
+        border-radius: inherit
+        box-shadow: 0 6px 15px rgba(0, 0, 0, .15), 0 0 1px rgba(0, 0, 0, .1)
+        opacity: 0
+        transition: opacity .3s ease-in-out
+        pointer-events: none
+
+    &:hover::after
+        opacity: 1
+
+// Sidebar list items (archives, categories) fade their background when hovered
+.widget .menu-list a
+    transition: background-color .3s ease-in-out

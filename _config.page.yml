@@ -24,7 +24,7 @@ widgets:
         # Author's current location
         location: 中央図書館断絶の壁分室
         # URL or path to the avatar image
-        avatar: /img/avatar.png
+        avatar: /img/fusion-avatar.png
         # Whether show the rounded avatar image
         avatar_rounded: true
         # Email address for the Gravatar
@@ -40,7 +40,7 @@ widgets:
                 icon: fab fa-mastodon
                 url: https://mastodon.social/@universesaurora
             Bluesky:
-                icon: fab fa-twitter
+                icon: fab fa-bluesky
                 url: https://bsky.app/profile/universesaurora.bsky.social
             Github:
                 icon: fab fa-github

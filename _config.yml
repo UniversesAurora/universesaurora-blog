@@ -32,8 +32,8 @@ render_drafts: false
 post_asset_folder: false
 relative_link: false
 future: true
+syntax_highlighter: highlight.js
 highlight:
-  enable: true
   line_number: true
   line_threshold: 2
   auto_detect: false
@@ -41,7 +41,6 @@ highlight:
   wrap: true
   hljs: false
 prismjs:
-  enable: false
   preprocess: true
   line_number: true
   tab_replace: ''
@@ -79,13 +78,13 @@ markdown:
     typographer: true
     quotes: '“”‘’'
   anchors:
-    level: 2
+    level: 1
     collisionSuffix: ''
     permalink: false
     permalinkClass: 'header-anchor'
     permalinkSide: 'left'
     permalinkSymbol: '¶'
-    case: 0
+    case: 1
     separator: '-'
   plugins:
     - markdown-it-abbr
@@ -98,9 +97,7 @@ markdown:
     - markdown-it-mark
     - markdown-it-sub
     - markdown-it-sup
-    - markdown-it-anchor
     - markdown-it-attrs
-    - markdown-it-table-of-contents
 
 feed:
   enable: true
@@ -114,11 +111,3 @@ sitemap:
   path: sitemap.xml
   tags: true
   categories: true
-
-# Security
-encrypt: # hexo-blog-encrypt
-  abstract: 文章已加密
-  message: 请输入密码
-  wrong_pass_message: 密码错误
-  wrong_hash_message: 验证错误
-  theme: wave

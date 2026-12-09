@@ -1,4 +1,4 @@
-version: 5.1.0
+version: 7.0.0
 variant: default
 logo: /img/logo.png
 head:
@@ -17,16 +17,14 @@ head:
                 type: 
     open_graph:
         title: 
-        type: blog
         url: 
-        image: 
+        image: /img/fusion-og.png
         site_name: 
         author: 
         description: 
         twitter_card: 
         twitter_id: 
         twitter_site: 
-        google_plus: 
         fb_admins: 
         fb_app_id: 
     structured_data:
@@ -53,12 +51,17 @@ footer:
     copyright: 世界は、あなたのスキで目覚め、変わってゆくものなのですから...
     links:
         CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
-        CC BY-NC-SA 4.0 icons:
-            icon:
-                - fab fa-creative-commons
-                - fab fa-creative-commons-by
-                - fab fa-creative-commons-nc
-                - fab fa-creative-commons-sa
+        Creative Commons:
+            icon: fab fa-creative-commons
+            url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        Attribution:
+            icon: fab fa-creative-commons-by
+            url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        NonCommercial:
+            icon: fab fa-creative-commons-nc
+            url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        ShareAlike:
+            icon: fab fa-creative-commons-sa
             url: https://creativecommons.org/licenses/by-nc-sa/4.0/
 article:
     highlight:
@@ -87,7 +90,6 @@ search:
 comment:
     type: gitalk
     client_id: 0d93b8fa7142b6c21de0
-    client_secret: fd1449c0798a980110bd15b1a5e35ea3d590d9aa
     repo: universesaurora-blog
     owner: UniversesAurora
     admin:
@@ -107,7 +109,7 @@ widgets:
         author: 浮枕
         author_title: Kernel panic at 0xffff467573696f6e
         location: 中央図書館断絶の壁分室
-        avatar: /img/avatar.png
+        avatar: /img/fusion-avatar.png
         avatar_rounded: true
         gravatar: 
         follow_link: https://mastodon.social/@universesaurora
@@ -119,7 +121,7 @@ widgets:
                 icon: fab fa-mastodon
                 url: https://mastodon.social/@universesaurora
             Bluesky:
-                icon: fab fa-twitter
+                icon: fab fa-bluesky
                 url: https://bsky.app/profile/universesaurora.bsky.social
             Github:
                 icon: fab fa-github
@@ -178,7 +180,7 @@ plugins:
         site_id: 
     katex: false
     mathjax: true
-    outdated_browser: true
+    outdated_browser: false
     progressbar: true
     statcounter:
         project: 
@@ -186,6 +188,12 @@ plugins:
     twitter_conversion_tracking:
         pixel_id: 
 providers:
-    cdn: '[cdnjs]https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-d/${package}/${version}/${filename}'
-    fontcdn: 'https://google-fonts.mirrors.sjtug.sjtu.edu.cn/${type}?family=${fontname}'
-    iconcdn: 'https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-d/font-awesome/5.15.4/css/all.min.css'
+    # npmmirror (Alibaba's npm mirror) is fast in mainland China, but only serves packages on its
+    # allowlist; the others come from jsDelivr's Gcore endpoint, which also works there.
+    cdn: https://registry.npmmirror.com/${package}/${version}/files/${filename}
+    cdn_overrides:
+        cookieconsent: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
+        justified-gallery: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
+        '@aifire/gitalk': https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
+    fontcdn: google
+    iconcdn: https://registry.npmmirror.com/@fortawesome/fontawesome-free/7.3.1/files/css/all.min.css

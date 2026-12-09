@@ -9,3 +9,4 @@ _multiconfig.yml
 .vscode/
 yarn.lock
 .archive/
+_config.icarus.yml.example
