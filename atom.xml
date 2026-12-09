@@ -113,9 +113,9 @@
     
     <category term="网络" scheme="https://fusionphoenix.org/tags/%E7%BD%91%E7%BB%9C/"/>
     
-    <category term="内核" scheme="https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/"/>
-    
     <category term="Linux" scheme="https://fusionphoenix.org/tags/Linux/"/>
+    
+    <category term="内核" scheme="https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/"/>
     
     <category term="sk_buff" scheme="https://fusionphoenix.org/tags/sk-buff/"/>
     

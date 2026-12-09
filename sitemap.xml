@@ -157,20 +157,6 @@
   </url>
   
   <url>
-    <loc>https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://fusionphoenix.org/tags/initramfs/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://fusionphoenix.org/tags/%E7%A1%AC%E4%BB%B6/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
@@ -199,7 +185,21 @@
   </url>
   
   <url>
+    <loc>https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://fusionphoenix.org/tags/sk-buff/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://fusionphoenix.org/tags/initramfs/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -222,13 +222,6 @@
   </url>
   
   <url>
-    <loc>https://fusionphoenix.org/categories/%E5%86%85%E6%A0%B8/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://fusionphoenix.org/categories/%E7%A1%AC%E4%BB%B6/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
@@ -237,6 +230,13 @@
   
   <url>
     <loc>https://fusionphoenix.org/categories/%E9%9A%8F%E7%AC%94/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://fusionphoenix.org/categories/%E5%86%85%E6%A0%B8/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
