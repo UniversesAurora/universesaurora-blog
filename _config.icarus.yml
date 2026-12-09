@@ -18,7 +18,7 @@ head:
     open_graph:
         title: 
         url: 
-        image: /img/fusion-og.png
+        image: 
         site_name: 
         author: 
         description: 
@@ -115,7 +115,7 @@ widgets:
         author: 浮枕
         author_title: Kernel panic at 0xffff467573696f6e
         location: 中央図書館断絶の壁分室
-        avatar: /img/fusion-avatar.png
+        avatar: /img/avatar.png
         avatar_rounded: true
         gravatar: 
         follow_link: https://mastodon.social/@universesaurora
@@ -194,12 +194,11 @@ plugins:
     twitter_conversion_tracking:
         pixel_id: 
 providers:
-    # npmmirror (Alibaba's npm mirror) is fast in mainland China, but only serves packages on its
-    # allowlist; the others come from jsDelivr's Gcore endpoint, which also works there.
+    # npmmirror (Alibaba's npm mirror) is the fastest from mainland China (~0.1 s), but only serves
+    # packages on its allowlist. The two that aren't come from jsDelivr's Gcore endpoint (~0.7 s).
     cdn: https://registry.npmmirror.com/${package}/${version}/files/${filename}
     cdn_overrides:
         cookieconsent: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
         justified-gallery: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
-        '@aifire/gitalk': https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
     fontcdn: google
     iconcdn: https://registry.npmmirror.com/@fortawesome/fontawesome-free/7.3.1/files/css/all.min.css

@@ -38,6 +38,8 @@ npx hexo new post <文件名>
 | `scripts/cloudflare-web-analytics.js` | Cloudflare 访问统计 |
 | `scripts/mastodon-verification.js` | Mastodon 个人资料里网站链接的验证（`rel="me"`） |
 
+`source/img` 里的头像、Logo、分享预览图直接用主题约定的文件名（`avatar.png`、`logo.png`、`og_image.png` 等）。主题自带的同名示例图片已经在 `_config.yml` 的 `ignore` 里排除，不会再盖掉这里的图片。换图时注意尺寸：Logo 显示高度只有 28px，头像 128px，原图不用太大。
+
 ## 外部服务
 
 - **评论**：[giscus](https://giscus.app)，评论存成本仓库的 GitHub Discussions（Announcements 分类），按页面标题对应。仓库上要一直装着 giscus App。改了文章标题，原来的评论就对不上了，需要到 Discussions 里把对应讨论的标题也改掉。
