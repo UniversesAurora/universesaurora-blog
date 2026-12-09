@@ -55,3 +55,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Cloudflare keeps copies of the pages at its edge; drop them so visitors get the new build.
+      # The token can only purge this zone's cache. Wait a little first, so Cloudflare doesn't
+      # fetch the old pages again from GitHub's own CDN.
+      - name: Purge Cloudflare cache
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          sleep 30
+          curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            --data '{"purge_everything":true}'
