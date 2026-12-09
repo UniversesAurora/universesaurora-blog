@@ -3,11 +3,11 @@
   <title>浮枕星海</title>
   
   <subtitle>浮枕 blog</subtitle>
-  <link href="https://universesaurora.top/atom.xml" rel="self"/>
+  <link href="https://fusionphoenix.org/atom.xml" rel="self"/>
   
-  <link href="https://universesaurora.top/"/>
+  <link href="https://fusionphoenix.org/"/>
   <updated>2024-09-29T23:15:16.000Z</updated>
-  <id>https://universesaurora.top/</id>
+  <id>https://fusionphoenix.org/</id>
   
   <author>
     <name>浮枕</name>
@@ -18,8 +18,8 @@
   
   <entry>
     <title>Bonjour 不 Bon：修复 Bonjour 中存在的 IPv6 栈溢出 bug</title>
-    <link href="https://universesaurora.top/2024/09/29/bonjour_fix/"/>
-    <id>https://universesaurora.top/2024/09/29/bonjour_fix/</id>
+    <link href="https://fusionphoenix.org/2024/09/29/bonjour_fix/"/>
+    <id>https://fusionphoenix.org/2024/09/29/bonjour_fix/</id>
     <published>2024-09-29T23:15:16.000Z</published>
     <updated>2024-09-29T23:15:16.000Z</updated>
     
@@ -30,23 +30,23 @@
     
     
     
-    <category term="逆向" scheme="https://universesaurora.top/categories/%E9%80%86%E5%90%91/"/>
+    <category term="逆向" scheme="https://fusionphoenix.org/categories/%E9%80%86%E5%90%91/"/>
     
     
-    <category term="网络" scheme="https://universesaurora.top/tags/%E7%BD%91%E7%BB%9C/"/>
+    <category term="网络" scheme="https://fusionphoenix.org/tags/%E7%BD%91%E7%BB%9C/"/>
     
-    <category term="逆向" scheme="https://universesaurora.top/tags/%E9%80%86%E5%90%91/"/>
+    <category term="逆向" scheme="https://fusionphoenix.org/tags/%E9%80%86%E5%90%91/"/>
     
-    <category term="代理" scheme="https://universesaurora.top/tags/%E4%BB%A3%E7%90%86/"/>
+    <category term="代理" scheme="https://fusionphoenix.org/tags/%E4%BB%A3%E7%90%86/"/>
     
-    <category term="Bonjour" scheme="https://universesaurora.top/tags/Bonjour/"/>
+    <category term="Bonjour" scheme="https://fusionphoenix.org/tags/Bonjour/"/>
     
   </entry>
   
   <entry>
     <title>一次 Linux 5.4 内核启动失败分析</title>
-    <link href="https://universesaurora.top/2024/05/18/initramfs_boot_fail/"/>
-    <id>https://universesaurora.top/2024/05/18/initramfs_boot_fail/</id>
+    <link href="https://fusionphoenix.org/2024/05/18/initramfs_boot_fail/"/>
+    <id>https://fusionphoenix.org/2024/05/18/initramfs_boot_fail/</id>
     <published>2024-05-18T15:25:38.000Z</published>
     <updated>2024-05-24T15:40:31.000Z</updated>
     
@@ -58,19 +58,19 @@
     
     
     
-    <category term="内核" scheme="https://universesaurora.top/categories/%E5%86%85%E6%A0%B8/"/>
+    <category term="内核" scheme="https://fusionphoenix.org/categories/%E5%86%85%E6%A0%B8/"/>
     
     
-    <category term="内核" scheme="https://universesaurora.top/tags/%E5%86%85%E6%A0%B8/"/>
+    <category term="内核" scheme="https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/"/>
     
-    <category term="initramfs" scheme="https://universesaurora.top/tags/initramfs/"/>
+    <category term="initramfs" scheme="https://fusionphoenix.org/tags/initramfs/"/>
     
   </entry>
   
   <entry>
     <title>Apple Clangd 掉坑记</title>
-    <link href="https://universesaurora.top/2023/05/19/clangd_vsc_fault/"/>
-    <id>https://universesaurora.top/2023/05/19/clangd_vsc_fault/</id>
+    <link href="https://fusionphoenix.org/2023/05/19/clangd_vsc_fault/"/>
+    <id>https://fusionphoenix.org/2023/05/19/clangd_vsc_fault/</id>
     <published>2023-05-19T07:51:21.000Z</published>
     <updated>2023-05-19T12:33:45.000Z</updated>
     
@@ -82,21 +82,21 @@
     
     
     
-    <category term="杂谈" scheme="https://universesaurora.top/categories/%E6%9D%82%E8%B0%88/"/>
+    <category term="杂谈" scheme="https://fusionphoenix.org/categories/%E6%9D%82%E8%B0%88/"/>
     
     
-    <category term="vscode" scheme="https://universesaurora.top/tags/vscode/"/>
+    <category term="vscode" scheme="https://fusionphoenix.org/tags/vscode/"/>
     
-    <category term="clangd" scheme="https://universesaurora.top/tags/clangd/"/>
+    <category term="clangd" scheme="https://fusionphoenix.org/tags/clangd/"/>
     
-    <category term="llvm" scheme="https://universesaurora.top/tags/llvm/"/>
+    <category term="llvm" scheme="https://fusionphoenix.org/tags/llvm/"/>
     
   </entry>
   
   <entry>
     <title>Linux 内核网络中的 sk_buff 数据结构</title>
-    <link href="https://universesaurora.top/2023/04/21/skbuff_repost/"/>
-    <id>https://universesaurora.top/2023/04/21/skbuff_repost/</id>
+    <link href="https://fusionphoenix.org/2023/04/21/skbuff_repost/"/>
+    <id>https://fusionphoenix.org/2023/04/21/skbuff_repost/</id>
     <published>2023-04-21T02:22:53.000Z</published>
     <updated>2023-04-21T08:03:10.000Z</updated>
     
@@ -108,23 +108,23 @@
     
     
     
-    <category term="内核" scheme="https://universesaurora.top/categories/%E5%86%85%E6%A0%B8/"/>
+    <category term="内核" scheme="https://fusionphoenix.org/categories/%E5%86%85%E6%A0%B8/"/>
     
     
-    <category term="网络" scheme="https://universesaurora.top/tags/%E7%BD%91%E7%BB%9C/"/>
+    <category term="网络" scheme="https://fusionphoenix.org/tags/%E7%BD%91%E7%BB%9C/"/>
     
-    <category term="内核" scheme="https://universesaurora.top/tags/%E5%86%85%E6%A0%B8/"/>
+    <category term="内核" scheme="https://fusionphoenix.org/tags/%E5%86%85%E6%A0%B8/"/>
     
-    <category term="Linux" scheme="https://universesaurora.top/tags/Linux/"/>
+    <category term="Linux" scheme="https://fusionphoenix.org/tags/Linux/"/>
     
-    <category term="sk_buff" scheme="https://universesaurora.top/tags/sk-buff/"/>
+    <category term="sk_buff" scheme="https://fusionphoenix.org/tags/sk-buff/"/>
     
   </entry>
   
   <entry>
     <title>nvdimm 技术与编程模型概览</title>
-    <link href="https://universesaurora.top/2022/07/18/nvdimm_intro/"/>
-    <id>https://universesaurora.top/2022/07/18/nvdimm_intro/</id>
+    <link href="https://fusionphoenix.org/2022/07/18/nvdimm_intro/"/>
+    <id>https://fusionphoenix.org/2022/07/18/nvdimm_intro/</id>
     <published>2022-07-18T08:45:16.000Z</published>
     <updated>2023-04-18T05:49:02.000Z</updated>
     
@@ -142,19 +142,19 @@
     
     
     
-    <category term="硬件" scheme="https://universesaurora.top/categories/%E7%A1%AC%E4%BB%B6/"/>
+    <category term="硬件" scheme="https://fusionphoenix.org/categories/%E7%A1%AC%E4%BB%B6/"/>
     
     
-    <category term="硬件" scheme="https://universesaurora.top/tags/%E7%A1%AC%E4%BB%B6/"/>
+    <category term="硬件" scheme="https://fusionphoenix.org/tags/%E7%A1%AC%E4%BB%B6/"/>
     
-    <category term="nvdimm" scheme="https://universesaurora.top/tags/nvdimm/"/>
+    <category term="nvdimm" scheme="https://fusionphoenix.org/tags/nvdimm/"/>
     
   </entry>
   
   <entry>
     <title>小探 GI global-metadata</title>
-    <link href="https://universesaurora.top/2022/06/10/gi_research_metadata/"/>
-    <id>https://universesaurora.top/2022/06/10/gi_research_metadata/</id>
+    <link href="https://fusionphoenix.org/2022/06/10/gi_research_metadata/"/>
+    <id>https://fusionphoenix.org/2022/06/10/gi_research_metadata/</id>
     <published>2022-06-10T12:07:34.000Z</published>
     <updated>2022-07-18T08:42:29.000Z</updated>
     
@@ -173,19 +173,19 @@
     
     
     
-    <category term="逆向" scheme="https://universesaurora.top/categories/%E9%80%86%E5%90%91/"/>
+    <category term="逆向" scheme="https://fusionphoenix.org/categories/%E9%80%86%E5%90%91/"/>
     
     
-    <category term="逆向" scheme="https://universesaurora.top/tags/%E9%80%86%E5%90%91/"/>
+    <category term="逆向" scheme="https://fusionphoenix.org/tags/%E9%80%86%E5%90%91/"/>
     
-    <category term="游戏" scheme="https://universesaurora.top/tags/%E6%B8%B8%E6%88%8F/"/>
+    <category term="游戏" scheme="https://fusionphoenix.org/tags/%E6%B8%B8%E6%88%8F/"/>
     
   </entry>
   
   <entry>
     <title>序</title>
-    <link href="https://universesaurora.top/2022/05/28/preface/"/>
-    <id>https://universesaurora.top/2022/05/28/preface/</id>
+    <link href="https://fusionphoenix.org/2022/05/28/preface/"/>
+    <id>https://fusionphoenix.org/2022/05/28/preface/</id>
     <published>2022-05-28T16:05:54.000Z</published>
     <updated>2022-05-29T03:22:33.000Z</updated>
     
@@ -196,10 +196,10 @@
     
     
     
-    <category term="随笔" scheme="https://universesaurora.top/categories/%E9%9A%8F%E7%AC%94/"/>
+    <category term="随笔" scheme="https://fusionphoenix.org/categories/%E9%9A%8F%E7%AC%94/"/>
     
     
-    <category term="随笔" scheme="https://universesaurora.top/tags/%E9%9A%8F%E7%AC%94/"/>
+    <category term="随笔" scheme="https://fusionphoenix.org/tags/%E9%9A%8F%E7%AC%94/"/>
     
   </entry>
   
