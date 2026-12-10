@@ -6,9 +6,9 @@ export type Post = CollectionEntry<'posts'>;
 /** A post's address. */
 export const postUrl = (id: string) => `/posts/${id}/`;
 /** Inline style that lets a post's title glide between the lists and the post (view transitions). */
-export const titleTransition = (id: string) => `view-transition-name: post-${id}`;
+export const titleTransition = (id: string) => `view-transition-name: post-${id}; view-transition-class: title`;
 /** The same for its number. */
-export const numberTransition = (id: string) => `view-transition-name: no-${id}`;
+export const numberTransition = (id: string) => `view-transition-name: no-${id}; view-transition-class: number`;
 
 /**
  * A post's number, shown on the front page, the article list and the post: the oldest published
