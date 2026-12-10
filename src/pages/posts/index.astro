@@ -1,12 +1,14 @@
 ---
-// Every post, newest first, grouped by year. The tag buttons filter the list on this page;
+// Every post, newest first, grouped by year, set like the front page's contents: number, title,
+// a dotted leader, the date; the tags under the title. The tag buttons filter the list on this page;
 // without JavaScript all posts stay listed.
 import Base from '../../layouts/Base.astro';
 import Mixed from '../../components/Mixed.astro';
-import { getPosts, formatMonthDay, yearOf, tagUrl, postUrl, titleTransition } from '../../lib/posts.ts';
+import { getPosts, formatMonthDay, yearOf, tagUrl, postUrl, titleTransition, numberTransition, postNumber } from '../../lib/posts.ts';
 
 const posts = await getPosts();
 const years = Map.groupBy(posts, (p) => yearOf(p.data.date));
+const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
 const tags = [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
   .map(([t, list]) => ({ tag: t, count: list.length }))
   .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
@@ -23,8 +25,12 @@ const tags = [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
       <ol>
         {list.map((p) => (
           <li class="entry" data-tags={p.data.tags.join('\n')}>
-            <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
-            <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
+            <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
+            <div class="entry-line">
+              <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
+              <span class="leader" aria-hidden="true"></span>
+              <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
+            </div>
             <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)} data-tag={t}><Mixed text={t} /></a>)}</p>
           </li>
         ))}

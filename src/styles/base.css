@@ -254,8 +254,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .dog-ear:focus-visible { --size: 3.8rem; outline-offset: -4px; }
 /* ---------- Front page ---------- */
 
-/* Post numbers: lining figures, in the accent colour, larger the more prominent the post. */
-:is(.lead-no, .story-no, .contents-no) {
+/*
+ * Post numbers (here, on the article list and on the post): lining figures in the accent colour,
+ * larger the more prominent the post.
+ */
+.post-no {
   font-variant-numeric: lining-nums tabular-nums; color: var(--accent); line-height: 1;
 }
 
@@ -336,15 +339,33 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media (min-width: 48rem) { .year { grid-template-columns: 7rem 1fr; } }
 .year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
 .year ol { list-style: none; margin: 0; padding: 0; }
-.entry { display: grid; grid-template-columns: 6.5em 1fr; gap: 0 1rem; padding-block: .7rem; border-bottom: 1px solid var(--rule); }
+/* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
+.entry {
+  display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
+  align-items: baseline; gap: .15rem 1rem;
+  padding-block: .8rem; border-bottom: 1px solid var(--rule);
+}
 .entry:last-child { border-bottom: 0; }
-.entry time { color: var(--soft); font-size: .85em; padding-top: .2em; }
+.entry-no { grid-area: no; font-size: 1.05em; }
+.entry-line { grid-area: line; display: flex; align-items: baseline; gap: 1rem; }
 .entry-title { font-size: 1.05em; }
-.entry .kicker { grid-column: 2; margin-top: .1rem; }
+.entry time { flex: none; color: var(--soft); font-size: .85em; }
+.entry .kicker { grid-area: tags; }
+/* On a phone the title takes the whole line, and the date moves to the end of the tags. */
+@media (max-width: 40rem) {
+  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' '. tags date'; column-gap: .8rem; }
+  .entry-line { display: contents; }
+  .entry-title { grid-area: title; }
+  .entry time { grid-area: date; }
+}
 
 /* ---------- Article ---------- */
 
 .article-head { padding-block: 3.5rem 2.5rem; }
+/* The post's number beside its tags, as in the front page's columns. */
+.article-top { display: flex; align-items: baseline; gap: .9rem; }
+.article-top .kicker { min-width: 0; }
+.article-no { font-size: clamp(2rem, 4.5vw, 2.6rem); }
 .article-head h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.3; margin: .6rem 0 1.2rem; }
 .byline { color: var(--soft); font-size: 1rem; letter-spacing: .03em; }
 
