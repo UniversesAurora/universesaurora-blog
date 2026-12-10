@@ -1,6 +1,7 @@
 ---
-// The front page, set like a newspaper's: the latest post as the lead story, the next ones in
-// columns below it, and the rest as a short list.
+// The front page, set like a magazine's contents: every post carries its number (the oldest is
+// 01), set large. The latest post leads on a tinted panel, the next three follow in columns, and
+// the rest are listed like a book's contents, with dotted leaders running to the date.
 import Base from '../layouts/Base.astro';
 import { getPosts, excerpt, formatDate, readingMinutes, tagUrl } from '../lib/posts.ts';
 
@@ -9,22 +10,24 @@ const [lead, ...rest] = posts;
 const stories = rest.slice(0, 3);
 const older = rest.slice(3);
 const vt = (id: string) => `view-transition-name: post-${id}`;
+const no = (i: number) => String(posts.length - i).padStart(2, '0');
 ---
 <Base front>
   {lead && (
     <article class="lead">
-      <div>
+      <p class="lead-no" aria-hidden="true">{no(0)}</p>
+      <div class="lead-head">
         <p class="kicker f-heavy">{lead.data.tags.slice(0, 2).map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
         <h2 class="lead-title"><a href={`/posts/${lead.id}/`} style={vt(lead.id)}>{lead.data.title}</a></h2>
+        <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
       </div>
       <p class="dek has-initial">{excerpt(lead, 160)}</p>
-      <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
     </article>
   )}
   <div class="stories">
-    {stories.map((p) => (
+    {stories.map((p, i) => (
       <article class="story">
-        <p class="kicker f-heavy">{p.data.tags.slice(0, 1).map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
+        <p class="story-top"><span class="story-no" aria-hidden="true">{no(i + 1)}</span><span class="kicker f-heavy">{p.data.tags.slice(0, 1).map((t) => <a href={tagUrl(t)}>{t}</a>)}</span></p>
         <h2 class="story-title"><a href={`/posts/${p.id}/`} style={vt(p.id)}>{p.data.title}</a></h2>
         <p class="dek">{excerpt(p, 90)}</p>
         <p class="meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time></p>
@@ -32,13 +35,17 @@ const vt = (id: string) => `view-transition-name: post-${id}`;
     ))}
   </div>
   {older.length > 0 && (
-    <section>
+    <section class="contents">
       <h2 class="section-label f-heavy">更早</h2>
-      <ol class="older">
-        {older.map((p) => (
-          <li class="entry">
-            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}><span>{p.data.title}</span></a>
+      <ol class="contents-list">
+        {older.map((p, i) => (
+          <li>
+            <a href={`/posts/${p.id}/`} style={vt(p.id)}>
+              <span class="contents-no" aria-hidden="true">{no(i + 4)}</span>
+              <span class="contents-title f-heavy">{p.data.title}</span>
+              <span class="leader" aria-hidden="true"></span>
+              <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+            </a>
           </li>
         ))}
       </ol>
