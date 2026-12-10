@@ -438,7 +438,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
    * A thumb-index tab on the right edge of the page, like those cut into a dictionary: the
    * section mark and the number of the section being read, as beside the headings.
    */
-  position: fixed; right: 0; bottom: calc(5.5rem + env(safe-area-inset-bottom)); z-index: 20;
+  position: fixed; right: 0; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 20;
   height: 2.4rem; padding: 0 .75rem 0 .8rem;
   display: flex; align-items: center; gap: .25em;
   border: 0; border-radius: .4rem 0 0 .4rem;
