@@ -57,7 +57,7 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 {/* The toolbar's colour follows the paper; a theme the reader chose with the corner overrides the system's. */}
 <meta name="theme-color" content={LIGHT.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: light)">
 <meta name="theme-color" content={DARK.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: dark)">
-<script is:inline>try{var t=localStorage.getItem('theme');if(t&&(t==='dark')===matchMedia('(prefers-color-scheme: dark)').matches){localStorage.removeItem('theme');t=null}if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
+<script is:inline>try{var t=localStorage.getItem('theme');if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
 <style is:inline set:html={COLOUR_CSS} />
 {import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
@@ -118,7 +118,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
   var root = document.documentElement;
   var system = matchMedia('(prefers-color-scheme: dark)');
   // The corner only remembers a theme that differs from the system's: turning it back to the
-  // system's colour, or the system coming round to the reader's choice, follows the system again.
+  // system's colour follows the system again. Only the reader's click forgets a choice.
   var setTheme = function (theme) {
     if (theme) root.dataset.theme = theme; else delete root.dataset.theme;
     document.querySelectorAll('meta[name=theme-color]').forEach(function (m) {
@@ -138,10 +138,8 @@ document.addEventListener('touchstart', function () {}, { passive: true });
     root.classList.add('theming');
     document.startViewTransition(apply).finished.finally(function () { root.classList.remove('theming') });
   });
-  system.addEventListener('change', function () {
-    if (root.dataset.theme === (system.matches ? 'dark' : 'light')) setTheme(null);
-    if (!root.dataset.theme) tellGiscus(system.matches);
-  });
+  // While following the system, comments change colour with it.
+  system.addEventListener('change', function () { if (!root.dataset.theme) tellGiscus(system.matches) });
 })();
 </script>
 <slot name="end" />
