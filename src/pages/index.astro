@@ -11,13 +11,16 @@ const [lead, ...rest] = posts;
 const stories = rest.slice(0, 3);
 const older = rest.slice(3);
 const no = (i: number) => postNumber(posts, i);
+// The lead has room for a full line of tags: four take about 190px, and the panel is at least
+// 280px wide on the narrowest phones. A post with more shows only its first four.
+const LEAD_TAGS = 4;
 ---
 <Base front>
   {lead && (
     <article class="lead">
       <p class="post-no lead-no" aria-hidden="true" style={numberTransition(lead.id)}>{no(0)}</p>
       <div class="lead-head">
-        <p class="kicker f-heavy">{lead.data.tags.slice(0, 2).map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
+        <p class="kicker f-heavy">{lead.data.tags.slice(0, LEAD_TAGS).map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
         <h2 class="lead-title"><a href={postUrl(lead.id)} style={titleTransition(lead.id)}>{lead.data.title}</a></h2>
         <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
       </div>
