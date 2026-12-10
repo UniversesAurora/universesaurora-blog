@@ -2,6 +2,15 @@
 
 给维护这个博客的人和编程助手看的约定。面向访客的介绍见 `README.md`。
 
+## redesign 分支
+
+这个分支把博客重建成 Astro 网站，目标和决策见 `DESIGN.md`，动手前先读它；确认了新的决策就更新进去。
+
+- `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。
+- Hexo 的配置、脚本和样式已从这个分支删掉，`src` 上还有。`source/` 是旧站的文章和图片，等迁移进新结构后删除。
+- 部署流程（`.github/workflows/`）只在 `src` 上运行，这个分支推送不会发布。上线时再改成新的构建，把本分支快进合入 `src`。
+- 下面各节是旧 Hexo 站的约定，迁移完成后按新网站重写；其中写文章、加载速度、Cloudflare 的要求仍然适用。
+
 ## 构建和检查
 
 - `npm ci`，然后 `npm run server` 本地预览，`npm run build` 构建到 `public/`。
