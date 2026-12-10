@@ -83,6 +83,8 @@ h1, h2, h3, h4, h5, h6, strong, b, th, dt, .f-heavy {
   font-family: var(--font-heavy);
   font-weight: 600;
 }
+/* Italic set by class, not by <em>: the font cutter (src/lib/fonts/collect.ts) looks for it. */
+.f-italic { font-style: italic; }
 h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; margin: 0; }
 /* Titles break at spaces and punctuation rather than inside a word: "内核" stays together. */
 h1, h2, h3, .entry-title, .pager span { word-break: keep-all; overflow-wrap: anywhere; }
@@ -193,7 +195,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   letter-spacing: .12em;
 }
 .masthead-title a { text-decoration: none; }
-.masthead .motto { margin-top: .5rem; font-size: .875rem; font-style: italic; letter-spacing: .03em; color: var(--soft); }
+.masthead .motto { margin-top: .5rem; font-size: .875rem; letter-spacing: .03em; color: var(--soft); }
 .masthead .site-nav { padding-bottom: .2rem; }
 @media (max-width: 48rem) { .masthead { padding-right: 2.4rem; } }
 
@@ -714,7 +716,7 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 }
 .portrait img:hover { filter: none; }
 .portrait figcaption { margin-top: 1rem; font-size: .9rem; line-height: 1.6; color: var(--soft); }
-.portrait figcaption .motto { font-style: italic; display: block; margin-top: .3rem; overflow-wrap: anywhere; }
+.portrait figcaption .motto { display: block; margin-top: .3rem; overflow-wrap: anywhere; }
 .prose .links { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--ink); font-size: .95em; }
 .links li { border-bottom: 1px solid var(--rule); }
 .links a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; }
