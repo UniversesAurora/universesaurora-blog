@@ -22,7 +22,7 @@
 
 ## 加载速度
 
-读者主要在国内，常用 iPad 上的 Safari。新加的东西不要拖慢首屏：
+读者主要在国内，手机和平板上的浏览器很多是 Safari 内核（iPhone、iPad 上的浏览器都是）。新加的东西不要拖慢首屏：
 
 - 网页字体的样式表用 `media="print" onload="this.media='all'"` 异步加载（见 `scripts/theme-style.js`）。Safari 会一直白屏，等可见文字用到的网络字体下载完，网络慢时能白屏十几秒。
 - 统计、计数之类的第三方脚本加进 `scripts/load-late.js`，等页面加载完再请求。
