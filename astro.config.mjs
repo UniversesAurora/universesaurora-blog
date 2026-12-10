@@ -5,6 +5,7 @@ import { callouts } from './src/lib/markdown/callouts.ts';
 import { math } from './src/lib/markdown/math.ts';
 import { figures } from './src/lib/markdown/figures.ts';
 import { sidenotes } from './src/lib/markdown/sidenotes.ts';
+import { initial } from './src/lib/markdown/initial.ts';
 import siteFonts from './src/lib/fonts/integration.ts';
 import legacyRedirects from './src/lib/redirects.ts';
 import imageSizes from './src/lib/image-sizes.ts';
@@ -25,7 +26,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       mdastPlugins: [callouts],
-      hastPlugins: [math, figures, sidenotes],
+      hastPlugins: [math, figures, sidenotes, initial],
       features: {
         gfm: { footnotes: { label: '注释' } },
         math: true,

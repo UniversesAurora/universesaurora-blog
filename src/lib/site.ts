@@ -1,12 +1,13 @@
 // Site-wide facts used by the layout, the feed and the pages.
 export const SITE = {
   title: '浮枕星海',
-  description: '浮枕的个人博客：内核、逆向、网络和其他折腾记录。',
   author: '浮枕',
   motto: 'Kernel panic at 0xffff467573696f6e',
   founded: new Date('2022-05-28T16:51:00+08:00'),
   /** Footer epigraph (Japanese). */
   epigraph: '世界は、あなたのスキで目覚め、変わってゆくものなのですから……',
+  /** Used where a page has no description of its own: search results, feeds, the share card. */
+  get description() { return this.epigraph; },
   license: { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans' },
   mastodon: 'https://mastodon.social/@universesaurora',
   /** Cloudflare Web Analytics site token (public: it is in every page). */
