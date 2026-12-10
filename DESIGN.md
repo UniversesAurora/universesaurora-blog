@@ -173,7 +173,7 @@
 - 搜索页（Pagefind，只索引文章正文；搜索页列出全站字体文件，搜索结果里的字也能用上网络字体）。
 - Cloudflare Web Analytics：页面加载完才请求，只在 `fusionphoenix.org` 上加载，预览和本地不统计。
 - Cloudflare Workers：`wrangler.jsonc`，只放静态文件。`redesign` 推送后部署到 `next.fusionphoenix.org`（`PREVIEW=1` 构建，带 noindex，robots.txt 禁止抓取）；`src` 推送后部署到正式域名。
-- 迁移后清理（2026-12-10）：删了 GitHub 的 `github-pages` 部署环境及其部署记录、Pages 工作流的运行记录、Cloudflare 上 GitHub Pages 的域名验证 TXT 记录；`page` 分支留作旧站存档。
+- 迁移后清理（2026-12-10）：删了 GitHub 的 `github-pages` 部署环境及其部署记录、Pages 工作流的全部运行记录和构建产物（最后 43 条运行、30 个产物约 92 MB 是当天稍晚补删的）、新域名上 GitHub Pages 的域名验证 TXT 记录；`page` 分支留作旧站存档。
 ## 上线步骤（2026-12-10 已全部完成，留作记录）
 
 1. 确认 `next.fusionphoenix.org` 上一切正常，真机看过。

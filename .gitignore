@@ -17,5 +17,4 @@ node_modules/
 Thumbs.db
 
 # Local files kept out of the repository
-.archive/
 .wrangler/
