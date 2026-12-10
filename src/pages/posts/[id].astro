@@ -209,7 +209,9 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
         });
       }
-      update();
+      // First measured once the page has been drawn: measuring now would make the browser lay
+      // the page out before its first paint, and at the top there is nothing to mark yet.
+      requestAnimationFrame(function () { setTimeout(update) });
     }
     // Load comments when the reader gets near them.
     var box = document.getElementById('comments');
