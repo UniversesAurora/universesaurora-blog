@@ -35,11 +35,23 @@ export const DARK: Palette = {
 /** paperDeep → --paper-deep */
 const cssName = (key: string) => `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
+const vars = (p: Palette, underside: Palette) =>
+  (Object.keys(p) as (keyof Palette)[]).map((k) => `${cssName(k)}:${p[k]}`).join(';') + `;--underside:${underside.paper}`;
+
 /**
- * The colours as CSS variables, each holding its light and its dark value; the page's
- * color-scheme (the reader's system, or the folded corner) picks one. --underside is the other
- * theme's paper, seen under the folded corner.
+ * Selectors for the dark theme: the reader's system asks for it and the folded corner has not
+ * overridden it, or the corner chose it. Rules elsewhere that depend on the theme (code colours
+ * in base.css) use the same two conditions.
  */
-export const COLOUR_CSS = `:root{${(Object.keys(LIGHT) as (keyof Palette)[])
-  .map((k) => `${cssName(k)}:light-dark(${LIGHT[k]},${DARK[k]})`)
-  .join(';')};--underside:light-dark(${DARK.paper},${LIGHT.paper})}`;
+const DARK_ROOT = ":root[data-theme='dark']";
+const SYSTEM_DARK_ROOT = ":root:not([data-theme='light'])";
+
+/**
+ * The colours as CSS variables: the light ones by default, the dark ones under either condition.
+ * --underside is the other theme's paper, seen under the folded corner. (Written with plain
+ * variables rather than CSS light-dark(), which Safari has only since 17.5.)
+ */
+export const COLOUR_CSS =
+  `:root{${vars(LIGHT, DARK)}}` +
+  `${DARK_ROOT}{${vars(DARK, LIGHT)}}` +
+  `@media (prefers-color-scheme:dark){${SYSTEM_DARK_ROOT}{${vars(DARK, LIGHT)}}}`;

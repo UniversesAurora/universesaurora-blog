@@ -13,8 +13,6 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     /** Summary for the front page, the feed and search engines; defaults to the opening text. */
     description: z.string().optional(),
-    /** Address of the post on the old Hexo site, which now redirects here. */
-    legacy: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

@@ -3,7 +3,6 @@ title: nvdimm 技术与编程模型概览
 date: 2022-07-18T16:45:16+08:00
 updated: 2023-04-18T13:49:02+08:00
 tags: [硬件, nvdimm]
-legacy: /2022/07/18/nvdimm_intro/
 ---
 
 nvdimm，即非易失性双列直插式内存模块（non-volatile DIMM），相对于传统的易失性内存，nvdimm 在断电后其中的内容也不会消失。

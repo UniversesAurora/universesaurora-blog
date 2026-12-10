@@ -15,7 +15,7 @@
 :root {
   /* A plus, as a mask: drawn as vectors, so both strokes come out the same weight at any scale. */
   --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  /* The colours themselves are variables from src/lib/palette.ts; this picks light or dark. */
+  /* Form controls and scrollbars follow the theme; the colours are variables from src/lib/palette.ts. */
   color-scheme: light dark;
 
   --font-text: 'Source Serif 4', 'Source Serif 4 Fallback', 'Zhuque Fangsong', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
@@ -71,6 +71,9 @@ h1, h2, h3, h4, h5, h6, strong, b, th, dt, .f-heavy {
   font-family: var(--font-heavy);
   font-weight: 600;
 }
+/* Labels are tracked out for Chinese; Latin words in them are marked lang="en" (src/lib/latin.ts)
+   and keep their own spacing. */
+[lang|='en'] { letter-spacing: normal; }
 /* Italic set by class, not by <em>: the font cutter (src/lib/fonts/collect.ts) looks for it. */
 .f-italic { font-style: italic; }
 h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; margin: 0; }
@@ -95,18 +98,30 @@ a { color: inherit; }
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible) {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
+}
+@media (hover: hover) {
+  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):hover {
+    color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
+  }
 }
 :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):is(:hover, :focus-visible),
-a:is(:hover, :focus-visible) > :is(.entry-title > span, .pager a > span, .links .name),
-a.entry-title:is(:hover, :focus-visible) > span {
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
+a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
+a.entry-title:focus-visible > span {
   color: var(--accent); background-size: 100% 1px;
+}
+@media (hover: hover) {
+  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
+  a:hover > :is(.entry-title > span, .pager a > span, .links .name),
+  a.entry-title:hover > span {
+    color: var(--accent); background-size: 100% 1px;
+  }
 }
 .site-nav a[aria-current] { background-size: 100% 1px; }
 .entry-title, .pager a, .links a { text-decoration: none; }
@@ -148,8 +163,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   letter-spacing: .14em;
   color: var(--accent);
 }
-/* Chinese is tracked out; a word in Latin letters keeps its own spacing. */
-.kicker a[lang='en'] { letter-spacing: .02em; }
 
 .meta { color: var(--soft); font-size: .85em; }
 /* A middle dot between the parts of a date line or a byline. */
@@ -199,37 +212,42 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .site-foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .3em 1.4em; margin-bottom: .75rem; letter-spacing: .05em; }
 
 /*
- * The theme switch is the page's top-right corner, peeled down: under it lies the other theme's
- * paper. The flap is the back of the page, shaded as if it rolls up towards its tip; it casts a
- * shadow on the paper underneath and on the page below.
+ * The theme switch is the page's top-right corner, folded down the way a page is turned from the
+ * top: the fold runs at 30° to the top edge, so the corner is long along the top and short down
+ * the side, and covers little of the page. Under it lies the other theme's paper. The flap is
+ * the corner reflected across the fold: the back of the page, shaded as if it rolls up towards
+ * its tip, casting a shadow on the paper underneath and on the page below.
+ *
+ * With the fold at 30°, a box --size wide: the fold meets the right edge 57.7% of the width
+ * down (tan 30°), the tip lands half the width in and 86.6% of the width down (sin 60°), which
+ * is the box's height. Across the 30° gradients below, the tip is at 20% and the fold at 60%.
  */
 .dog-ear {
-  --size: 2.75rem;
+  --size: 2.6rem;
   --back: color-mix(in oklab, var(--paper-deep) 80%, var(--ink));
   position: fixed; top: 0; right: 0; z-index: 5;
-  width: var(--size); height: var(--size); padding: 0; border: 0;
+  width: var(--size); height: calc(var(--size) * .866); padding: 0; border: 0;
   background: none; cursor: pointer;
-  filter: drop-shadow(-3px 4px 4px rgb(0 0 0 / .22)) drop-shadow(-1px 1px 1px rgb(0 0 0 / .12));
+  filter: drop-shadow(-2px 3px 3px rgb(0 0 0 / .2)) drop-shadow(-1px 1px 1px rgb(0 0 0 / .1));
   transition: width .4s var(--ease), height .4s var(--ease);
 }
 .dog-ear::before, .dog-ear::after { content: ''; position: absolute; inset: 0; }
 /* What the corner uncovers, darkened along the fold where the flap shades it. */
 .dog-ear::before {
   background:
-    linear-gradient(45deg, transparent 50%, rgb(0 0 0 / .32) 50%, rgb(0 0 0 / .08) 60%, transparent 72%),
+    linear-gradient(30deg, transparent 60%, rgb(0 0 0 / .32) 60%, rgb(0 0 0 / .08) 71%, transparent 85%),
     var(--underside);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 66.67%);
 }
-/* The flap: dark at the crease, a highlight where it turns, lighter at the lifted tip. */
+/* The flap: dark at the crease, a highlight where it turns, lighter at the lifted, rounded tip. */
 .dog-ear::after {
-  background: linear-gradient(45deg,
-    var(--paper) 0%, var(--paper-deep) 18%, var(--paper) 30%, var(--paper-deep) 40%, var(--back) 50%);
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-  clip-path: shape(from 0% 0%, line to 0% 62%, curve to 38% 100% with 2% 96%, line to 100% 100%, close);
+  background: linear-gradient(30deg,
+    var(--paper) 20%, var(--paper-deep) 34%, var(--paper) 44%, var(--paper-deep) 52%, var(--back) 60%);
+  clip-path: polygon(0 0, 100% 66.67%, 50% 100%);
+  clip-path: shape(from 0% 0%, line to 100% 66.67%, line to 60% 93.33%, curve to 42.5% 85% with 50% 100%, close);
 }
-.dog-ear:hover, .dog-ear:focus-visible { --size: 3.6rem; }
-.dog-ear:focus-visible { outline-offset: -4px; }
-
+@media (hover: hover) { .dog-ear:hover { --size: 3.4rem; } }
+.dog-ear:focus-visible { --size: 3.4rem; outline-offset: -4px; }
 /* ---------- Front page ---------- */
 
 /* Post numbers: lining figures, in the accent colour, larger the more prominent the post. */
@@ -284,7 +302,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .contents-title { font-size: 1.1em; transition: color .25s; }
 .leader { flex: 1; min-width: 2rem; border-bottom: 2px dotted var(--rule); translate: 0 -.3em; }
 .contents-list time { flex: none; font-size: .85em; color: var(--soft); }
-.contents-list a:is(:hover, :focus-visible) .contents-title { color: var(--accent); }
+.contents-list a:focus-visible .contents-title { color: var(--accent); }
+@media (hover: hover) {
+  .contents-list a:hover .contents-title { color: var(--accent); }
+}
 @media (max-width: 40rem) {
   .contents-list a { flex-wrap: wrap; row-gap: .2rem; }
   .leader { display: none; }
@@ -292,7 +313,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .more { margin-top: 1.75rem; }
 .more span { display: inline-block; color: var(--accent); transition: translate .3s var(--ease); }
-.more a:hover span { translate: .3em 0; }
+@media (hover: hover) { .more a:hover span { translate: .3em 0; } }
 
 /* ---------- Article list ---------- */
 
@@ -303,7 +324,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   text-decoration: none; padding: .1em .75em; border: 1px solid var(--rule); border-radius: 2em;
   transition: border-color .2s, background-color .2s, color .2s;
 }
-.tag-filter a:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .tag-filter a:hover { border-color: var(--accent); color: var(--accent); } }
 .tag-filter a[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tag-filter sup { font-size: .7em; margin-left: .25em; color: inherit; opacity: .7; }
 
@@ -370,7 +391,10 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .toc-row { display: flex; align-items: flex-start; gap: .25em; }
 /* The number hangs: a title that wraps continues under its own text. */
 .toc a { flex: 1; min-width: 0; text-decoration: none; color: var(--soft); display: grid; grid-template-columns: auto 1fr; padding-block: .1em; transition: color .25s, translate .3s var(--ease); }
-.toc a:is(:hover, :focus-visible) { color: var(--accent); translate: .25em 0; }
+.toc a:focus-visible { color: var(--accent); translate: .25em 0; }
+@media (hover: hover) {
+  .toc a:hover { color: var(--accent); translate: .25em 0; }
+}
 .toc a[aria-current='true'] { color: var(--ink); }
 .toc-n { margin-right: .5em; color: var(--accent); font-variant-numeric: oldstyle-nums; }
 .toc li li .toc-n { opacity: .8; }
@@ -379,7 +403,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   border: 0; border-radius: 3px; padding: 0; background: none; color: var(--soft); cursor: pointer;
   transition: color .2s, background-color .2s;
 }
-.toc-twisty:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+@media (hover: hover) { .toc-twisty:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 .toc-twisty svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate .3s var(--ease); }
 .open > .toc-row > .toc-twisty svg { rotate: 90deg; }
 /* Folding: the subsections' height slides between nothing and their own. */
@@ -457,7 +481,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   width: 2rem; height: 2rem; border: 0; padding: 0; cursor: pointer; rotate: 45deg;
   background: var(--soft); -webkit-mask: var(--plus) center / 1rem no-repeat; mask: var(--plus) center / 1rem no-repeat;
 }
-.toc-close:hover { background: var(--accent); }
+@media (hover: hover) { .toc-close:hover { background: var(--accent); } }
 @media (min-width: 88rem) { .toc-fab, .toc-sheet { display: none; } }
 
 /* Reading progress: a hairline down the left edge of the window. */
@@ -506,15 +530,18 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   transition: opacity .2s;
 }
 .prose .anchor:not([data-n])::before { margin-right: .4em; }
-.prose .anchor:hover { color: var(--ink); }
+@media (hover: hover) { .prose .anchor:hover { color: var(--ink); } }
 .prose :is(h3, h4, h5, h6) > .anchor::before { opacity: 0; }
-.prose :is(h3, h4, h5, h6):hover > .anchor::before { opacity: .8; }
+@media (hover: hover) { .prose :is(h3, h4, h5, h6):hover > .anchor::before { opacity: .8; } }
 /* The section jumped to glows for a moment. */
 .prose :is(h2, h3, h4, h5, h6):target { animation: arrived 1.8s var(--ease); }
 @keyframes arrived { from { background: var(--glow); } to { background: transparent; } }
-.prose h3 { font-size: 1.2em; margin-top: 2em; }
-.prose h4, .prose h5, .prose h6 { font-size: 1em; margin-top: 1.8em; }
-.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: .7em; }
+/* Each level a step smaller; the sixth, which has no number, is set at text size in the softer ink. */
+.prose h3 { font-size: 1.25em; margin-top: 2em; }
+.prose h4 { font-size: 1.1em; margin-top: 1.8em; }
+.prose h5 { font-size: 1em; margin-top: 1.6em; }
+.prose h6 { font-size: .92em; margin-top: 1.5em; color: var(--soft); }
+.prose :is(h2, h3, h4, h5, h6) + * { margin-top: .7em; }
 
 .prose ul, .prose ol { padding-left: 1.5em; }
 .prose li + li { margin-top: .35em; }
@@ -586,7 +613,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .copy svg, .code-wrap svg { width: .95rem; height: .95rem; }
 .copy .done, .copy[data-done] .idle { display: none; }
 .copy[data-done] .done { display: block; }
-.copy:hover, .copy[data-done], .code-wrap:hover, .code-wrap[aria-pressed='true'] { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+.copy[data-done], .code-wrap[aria-pressed='true'] { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+@media (hover: hover) { :is(.copy, .code-wrap):hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 /* Wrapped code: long lines continue on the next line, under their own text, not the number. */
 .code-block.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 3.3em; text-indent: -3.3em; }
@@ -600,7 +628,9 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 }
 .code-block pre code { font-size: 1em; }
 /* Shiki writes both themes' colours; show the one that matches the page. */
-.astro-code, .astro-code span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
+.astro-code, .astro-code span { color: var(--shiki-light); }
+:root[data-theme='dark'] :is(.astro-code, .astro-code span) { color: var(--shiki-dark); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) :is(.astro-code, .astro-code span) { color: var(--shiki-dark); } }
 /* Both themes set the same styles (comments in italic), written as variables too. Chinese in a
    comment stays upright: slanting it by machine looks broken. */
 .astro-code span { font-style: var(--shiki-light-font-style, inherit); font-weight: var(--shiki-light-font-weight, inherit); }
@@ -631,7 +661,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   color: var(--accent); font-family: var(--font-text); font-size: .8rem; letter-spacing: .12em; cursor: pointer;
   transition: color .2s, background-color .2s;
 }
-.unfold:hover { color: var(--ink); background: color-mix(in oklab, var(--glow) 40%, transparent); }
+@media (hover: hover) { .unfold:hover { color: var(--ink); background: color-mix(in oklab, var(--glow) 40%, transparent); } }
 
 /* Figures are numbered like in a paper; the caption is the image's alt text. */
 .prose figure { margin: 2em 0; }
@@ -695,8 +725,9 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
   .sidenote-number { color: var(--accent); font-variant-numeric: oldstyle-nums; margin-right: .2em; }
   .sidenote-number::after { content: '.'; }
   /* Pointing at a note's mark lights up the note beside it. */
-  sup:has([data-footnote-ref]:hover) + .sidenote, sup:has([data-footnote-ref]:focus-visible) + .sidenote {
-    color: var(--ink); border-left-color: var(--accent); background: var(--glow);
+  sup:has([data-footnote-ref]:focus-visible) + .sidenote { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+  @media (hover: hover) {
+    sup:has([data-footnote-ref]:hover) + .sidenote { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
   }
   .footnotes { display: none; }
 }
@@ -755,7 +786,7 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
   filter: saturate(.5) sepia(.2) contrast(.92) brightness(1.04);
   transition: filter .6s var(--ease);
 }
-.portrait img:hover { filter: none; }
+@media (hover: hover) { .portrait img:hover { filter: none; } }
 .portrait figcaption { font-size: .9rem; line-height: 1.6; color: var(--soft); }
 /* The name, set larger in ink, over where the author lives. */
 .portrait figcaption > .f-heavy { display: block; font-size: 1.6rem; line-height: 1.3; letter-spacing: .12em; color: var(--ink); }
@@ -770,7 +801,10 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .links li { border-bottom: 1px solid var(--rule); }
 .links a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; }
 .links .url { color: var(--soft); font-size: .85em; overflow-wrap: anywhere; text-align: right; transition: color .25s; }
-.links a:is(:hover, :focus-visible) .url { color: var(--accent); }
+.links a:focus-visible .url { color: var(--accent); }
+@media (hover: hover) {
+  .links a:hover .url { color: var(--accent); }
+}
 
 /* ---------- 404 ---------- */
 

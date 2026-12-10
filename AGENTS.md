@@ -21,7 +21,7 @@
 ## 写文章
 
 - 文章放 `src/content/posts/<网址名>/index.md`，网址是 `/posts/<网址名>/`。图片放同一文件夹，用 WebP，用 `./图片.webp` 引用，替代文字会成为图注。不用图床和外站图片。
-- 头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`；从旧站迁来的文章还有 `legacy`（旧网址，用来生成 301 跳转）。
+- 头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`。
 - 正文标题从 `##` 开始，编号自动生成（最多四级）。提示框写 `:::note[标题]` / `:::warning[标题]`，结尾 `:::`。公式直接写 `$…$`、`$$…$$`，构建时转成 MathML。代码块在语言后面写 `showLineNumbers` 显示行号。
 - 测试页 `src/content/posts/style-test/` 是草稿（`draft: true`）：草稿只在本地和预览站生成页面，不进列表、订阅、站点地图和搜索。改了正文样式，用它把所有元素看一遍。
 - 评论（giscus）按「文章标题 - 浮枕星海」对应仓库 Discussions 里的讨论（Announcements 分类）。改了文章标题，要把对应讨论的标题也改掉。仓库上要一直装着 giscus App。
@@ -30,6 +30,8 @@
 
 - 字体全部自托管，构建时按每页实际用到的字裁剪（`src/lib/fonts/`）。
 - `src/lib/fonts/collect.ts` 里哪些元素用半粗字体、斜体，要和 `src/styles/base.css` 一致，否则裁剪会漏字：用 CSS 设成半粗或斜体的元素，加 `f-heavy` / `f-italic` 类，不要在样式里单独写 `font-weight` / `font-style`。页面脚本写出来的文字（按钮文字等）要加进 `collect.ts` 的 `SCRIPT_TEXT`。
+- 拉开字距的中文标签里可能出现英文（标签、代码语言名、提示框标题、链接名）时，英文要标上 `lang="en"`，样式表会让它恢复正常字距：模板里用 `src/components/Mixed.astro`，Markdown 插件里用 `src/lib/latin.ts` 的 `markLatin`。
+- 悬停效果写在 `@media (hover: hover)` 里，键盘焦点（`:focus-visible`）的样式写在外面：手机上点过的东西不会一直停在悬停状态。
 - 裁剪只看得到网页里的文字和 `placeholder`/`value` 属性：用 CSS 换字体或生成文字的地方（比如 `::first-letter` 首字下沉，靠 `has-initial` 类标出；`content: attr(...)` 写出的编号）也要让 `collect.ts` 知道。
 
 ## 加载速度
@@ -45,7 +47,7 @@
 
 - 网站是 Workers 上的静态文件：`fusionphoenix.org` 和 `www` 是 Worker 的自定义域名，不要再给这两个名字加 DNS 记录。一条 Redirect Rule 把 `www` 和 http 跳到 `https://fusionphoenix.org`。
 - 不需要缓存规则：缓存头写在 `public/_headers`，带哈希的文件（`/_astro/`、`/fonts/`）长期缓存，页面每次验证。
-- 旧网址的 301 跳转由 `src/pages/[redirects].ts` 在构建时生成到 `dist/_redirects`（来自文章的 `legacy` 和标签）。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
+- 旧网址的 301 跳转写在 `public/_redirects`：旧站已经不变了，这是一份固定的清单，新文章不用加。标签和分类页用一条带占位符的规则（`/tags/:tag/`）跳到按标签筛选的文章列表。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
 - Web Analytics 的统计脚本由 `src/layouts/Base.astro` 插入。Cloudflare 自己的自动插入（区域设置 `rum`）和邮件地址混淆（Email Obfuscation）都要保持关闭，否则它们会往页面里插脚本。用 curl 默认请求头看不到 Cloudflare 插入的脚本，要带浏览器的 `Accept: text/html` 才看得到。
 
 ## 依赖更新

@@ -3,7 +3,6 @@ title: Apple Clangd 掉坑记
 date: 2023-05-19T15:51:21+08:00
 updated: 2023-05-19T20:33:45+08:00
 tags: [杂谈, vscode, clangd, llvm]
-legacy: /2023/05/19/clangd_vsc_fault/
 ---
 
 clangd 是 llvm 项目推出的 C/C++ 语言服务器，通过 LSP（Language Server Protocal）协议向编辑器如 vscode/vim/emacs 提供语法补全、错误检测、跳转、格式化等等功能。据说是比 vscode 自己的 IntelliSense 更好一些，我开始用 clangd 的时候 IntelliSense 貌似还不支持使用 `compile_commands.js` 文件辅助代码分析，因此并没有具体对比过两者的差异。
