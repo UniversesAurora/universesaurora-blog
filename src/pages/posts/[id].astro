@@ -35,8 +35,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     </header>
     <div class="article-body">
       {showToc && <Toc headings={toc} side />}
+      {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
       <div class="prose">
-        {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
         <Content />
       </div>
     </div>

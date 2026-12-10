@@ -13,6 +13,8 @@
 /* ---------- Colours ---------- */
 
 :root {
+  /* A plus, as a mask: drawn as vectors, so both strokes come out the same weight at any scale. */
+  --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1v10M1 6h10' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
   color-scheme: light dark;
   /* Warm paper, ink with a little violet in it, and a plum accent ("紫墨"). */
   --paper: light-dark(#f4eee2, #1c1a1d);
@@ -406,7 +408,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
  * Beside the contents runs a thin rail; a marker on it shows the section being read and slides,
  * overshooting a little, to the next one as the reader moves on (script in posts/[id].astro).
  */
-.toc-side > ol { border-left: 1px solid var(--rule); padding-left: 1rem; }
+.toc > ol { border-left: 1px solid var(--rule); padding-left: 1rem; }
 .toc-marker {
   position: absolute; left: 0; top: 0; width: 3px; margin-left: -1px;
   height: var(--h, 0); translate: 0 var(--y, 0);
@@ -415,14 +417,15 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 }
 .toc-marker.on { opacity: 1; }
 
-.toc-inline { margin-bottom: 2.5rem; border-block: 1px solid var(--rule); font-size: 1rem; }
+/* As wide as the text below it; the type size is set inside, since the measure is in em. */
+.toc-inline { max-width: var(--measure); margin-bottom: 2.5rem; border-block: 1px solid var(--rule); }
+.toc-inline > * { font-size: 1rem; line-height: 1.6; }
 .toc-inline summary { cursor: pointer; padding-block: .6rem; letter-spacing: .2em; color: var(--soft); list-style: none; }
 .toc-inline summary::-webkit-details-marker { display: none; }
-/* A plus drawn from two bars, so it turns into a cross about its own centre. */
+/* A plus that turns into a cross about its own centre. */
 .toc-inline summary::before {
-  content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .6em; vertical-align: .05em;
-  background: linear-gradient(var(--accent), var(--accent)) center / 100% 1.5px no-repeat,
-              linear-gradient(var(--accent), var(--accent)) center / 1.5px 100% no-repeat;
+  content: ''; display: inline-block; width: .7em; height: .7em; margin-right: .6em; vertical-align: -.02em;
+  background: var(--accent); -webkit-mask: var(--plus) center / contain no-repeat; mask: var(--plus) center / contain no-repeat;
   transition: rotate .25s var(--ease);
 }
 .toc-inline[open] summary::before { rotate: 45deg; }
@@ -452,12 +455,12 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   padding-block: .9rem .6rem; margin-bottom: .4rem; background: var(--paper);
   border-bottom: 1px solid var(--rule); letter-spacing: .2em; color: var(--soft);
 }
-/* A cross drawn from two bars, like the plus on the contents at the top. */
+/* The same plus as on the contents at the top, turned into a cross. */
 .toc-close {
   width: 2rem; height: 2rem; border: 0; padding: 0; cursor: pointer; rotate: 45deg;
-  background: linear-gradient(var(--ink), var(--ink)) center / .9rem 1.5px no-repeat,
-              linear-gradient(var(--ink), var(--ink)) center / 1.5px .9rem no-repeat;
+  background: var(--soft); -webkit-mask: var(--plus) center / 1rem no-repeat; mask: var(--plus) center / 1rem no-repeat;
 }
+.toc-close:hover { background: var(--accent); }
 .toc-sheet a[aria-current='true'] { color: var(--accent); }
 @media (min-width: 88rem) { .toc-fab, .toc-sheet { display: none; } }
 
