@@ -17,11 +17,11 @@ export const SITE = {
   /** Built for next.fusionphoenix.org (PREVIEW=1): kept out of search engines. */
   preview: Boolean(process.env.PREVIEW),
   social: [
+    { name: 'Twitter', url: 'https://x.com/universesaurora' },
     { name: 'Mastodon', url: 'https://mastodon.social/@universesaurora', me: true },
     { name: 'Bluesky', url: 'https://bsky.app/profile/universesaurora.bsky.social' },
     { name: 'Telegram', url: 'https://t.me/universesaurora' },
     { name: 'GitHub', url: 'https://github.com/UniversesAurora' },
-    { name: 'Twitter', url: 'https://x.com/universesaurora' },
     { name: 'Mail', url: 'mailto:universesaurora@gmail.com' },
   ],
   giscus: {
