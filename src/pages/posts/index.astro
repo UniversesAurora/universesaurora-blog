@@ -53,7 +53,10 @@ const tags = [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
         show(tag);
       });
     });
-    show(new URLSearchParams(location.search).get('tag'));
+    // A link to a tag no post has any more (a deleted post's) shows the whole list.
+    var tag = new URLSearchParams(location.search).get('tag');
+    if (tag && ![].some.call(links, function (a) { return a.dataset.tag === tag })) { tag = ''; history.replaceState(null, '', location.pathname) }
+    show(tag);
   })();
   </script>
 </Base>
