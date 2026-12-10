@@ -4,8 +4,8 @@
 
 ## 分支和发布
 
-- `src`：默认分支，推送就会发布正式站 <https://fusionphoenix.org>。不要把临时测试的提交推到 `src`。
-- `redesign`：预览分支，推送会发布到 <https://next.fusionphoenix.org>（不进搜索引擎，草稿也会生成）。改动较大时先推这里看，没问题再把 `src` 快进到它。
+- `src`：默认分支，推送就会发布正式站 <https://fusionphoenix.org>。日常改动（样式、修正、小功能）在本地构建、检查过后直接提交到 `src` 推送发布，不用先上预览站，也不用再问要不要发布。不要把临时测试的提交推到 `src`。
+- `redesign`：预览分支，推送会发布到 <https://next.fusionphoenix.org>（不进搜索引擎，草稿也会生成）。只在需要线上预览时用：看草稿文章，或者大的改版、大版本升级。用之前先把它快进到 `src`，看完没问题再把 `src` 快进到它。
 - 两个分支整合只用 rebase 或快进，不用 merge。
 - 部署（`.github/workflows/deploy.yml`）：CI 构建后用 wrangler 部署到 Cloudflare Workers，配置在 `wrangler.jsonc`。用到仓库 Secret `CLOUDFLARE_WORKERS_TOKEN` 和变量 `CLOUDFLARE_ACCOUNT_ID`。Pull Request 只构建不部署。
 - `page` 分支是旧 GitHub Pages 留下的产物，已不再使用；GitHub Pages 已关闭。
