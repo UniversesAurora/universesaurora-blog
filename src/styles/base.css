@@ -881,6 +881,15 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 /* Pages fade into one another, and a post's title glides into place when it is opened. */
 @view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: var(--ease); }
+/*
+ * A title or number sits in boxes of different shapes on the two pages (the home page's large
+ * number fills a wide column, the post's sits in a small box beside the tags). By default both
+ * pictures are stretched to the box's width as it changes, which blows the text up. Numbers scale
+ * by height instead (their lines are as tall as the type, so this follows the type size); titles
+ * rewrap from page to page, so they keep their own size and only fade while they move.
+ */
+::view-transition-old(*.number), ::view-transition-new(*.number) { block-size: 100%; inline-size: auto; }
+::view-transition-old(*.title), ::view-transition-new(*.title) { block-size: auto; inline-size: auto; }
 
 /* Switching theme: the new paper spreads out from the folded corner. */
 :root.theming::view-transition-old(root) { animation: none; }
