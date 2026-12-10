@@ -141,53 +141,57 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       addEventListener('scroll', place, { passive: true });
       place();
       fab.addEventListener('click', function () {
-        var hs = document.querySelectorAll('.prose :is(h2, h3, h4, h5)[id]'), cur = null;
-        hs.forEach(function (h) { if (h.getBoundingClientRect().top < innerHeight * .3) cur = h; });
-        sheet.querySelectorAll('a').forEach(function (a) {
-          var on = !!cur && a.getAttribute('href') === '#' + cur.id;
-          a.setAttribute('aria-current', String(on));
-          if (on) for (var li = a.closest('li').parentElement.closest('li'); li; li = li.parentElement.closest('li')) setOpen(li, true);
-        });
         sheet.showModal();
-        var on = sheet.querySelector('a[aria-current="true"]');
-        if (on) on.scrollIntoView({ block: 'center' });
+        update();
       });
       sheet.addEventListener('click', function (e) {
         if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
       });
     }
-    // Highlight the section being read in the contents.
-    var links = document.querySelectorAll('.toc-side a'), marker = document.querySelector('.toc-marker');
-    if (links.length) {
-      var nav = marker.parentElement, folds = nav.querySelectorAll('li.kids');
+    // Highlight the section being read in every copy of the contents: beside the text, at the
+    // top of it, and in the sheet on narrow screens.
+    var navs = [].slice.call(document.querySelectorAll('nav.toc'));
+    var update = function () {};
+    if (navs.length) {
       // The headings the contents list, in order (not the hidden footnotes heading).
-      var heads = [].map.call(links, function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))) }).filter(Boolean);
-      var update = function () {
+      var heads = [].map.call(navs[0].querySelectorAll('a'), function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))) }).filter(Boolean);
+      var boards = navs.map(function (nav) {
+        return { nav: nav, links: nav.querySelectorAll('a'), folds: nav.querySelectorAll('li.kids'), marker: nav.querySelector('.toc-marker'),
+          box: nav.classList.contains('toc-side') ? nav : nav.closest('.toc-sheet') };
+      });
+      update = function () {
         var current = heads.filter(function (h) { return h.getBoundingClientRect().top < innerHeight * 0.3 }).pop();
-        var on = null;
-        links.forEach(function (a) {
-          if (current && decodeURIComponent(a.hash.slice(1)) === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
-          else a.removeAttribute('aria-current');
-        });
         var folded = false;
-        folds.forEach(function (li) {
-          var holds = !!on && li.contains(on) && li.querySelector(':scope > .toc-row > a') !== on;
-          if (li.dataset.by === 'reader') { if (!holds && !li.classList.contains('open')) delete li.dataset.by; return; }
-          if (holds && !li.classList.contains('open')) { setOpen(li, true); li.dataset.by = 'auto'; folded = true; }
-          else if (!holds && li.dataset.by === 'auto') { setOpen(li, false); delete li.dataset.by; folded = true; }
+        boards.forEach(function (b) {
+          var on = null;
+          b.links.forEach(function (a) {
+            if (current && decodeURIComponent(a.hash.slice(1)) === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
+            else a.removeAttribute('aria-current');
+          });
+          b.folds.forEach(function (li) {
+            var holds = !!on && li.contains(on) && li.querySelector(':scope > .toc-row > a') !== on;
+            if (li.dataset.by === 'reader') { if (!holds && !li.classList.contains('open')) delete li.dataset.by; return; }
+            if (holds && !li.classList.contains('open')) { setOpen(li, true); li.dataset.by = 'auto'; folded = true; }
+            else if (!holds && li.dataset.by === 'auto') { setOpen(li, false); delete li.dataset.by; folded = true; }
+          });
+          // Inside a section the reader closed, mark the outermost closed section instead.
+          if (on) for (var p = on.closest('li').parentElement.closest('li'); p && b.nav.contains(p); p = p.parentElement.closest('li'))
+            if (!p.classList.contains('open')) on = p.querySelector(':scope > .toc-row > a');
+          // Hidden contents (folded away, or a closed sheet) have nothing to measure.
+          if (!b.nav.offsetParent) return;
+          b.marker.classList.toggle('on', !!on);
+          if (!on) return;
+          b.marker.style.setProperty('--y', on.offsetTop + 'px');
+          b.marker.style.setProperty('--h', on.offsetHeight + 'px');
+          // Keep the current entry in view when the contents scroll on their own.
+          if (b.box && b.box.scrollHeight > b.box.clientHeight) {
+            var br = b.box.getBoundingClientRect(), r = on.getBoundingClientRect();
+            if (r.top < br.top + br.height * .15 || r.bottom > br.bottom)
+              b.box.scrollBy({ top: r.top - br.top - br.height / 3, behavior: 'smooth' });
+          }
         });
-        // Sections slide open and shut; put the marker right again once they have.
+        // Sections slide open and shut; put the markers right again once they have.
         if (folded) setTimeout(update, 400);
-        // Inside a section the reader closed, mark the outermost closed section instead.
-        if (on) for (var p = on.closest('li').parentElement.closest('li'); p && nav.contains(p); p = p.parentElement.closest('li'))
-          if (!p.classList.contains('open')) on = p.querySelector(':scope > .toc-row > a');
-        marker.classList.toggle('on', !!on);
-        if (!on) return;
-        marker.style.setProperty('--y', on.offsetTop + 'px');
-        marker.style.setProperty('--h', on.offsetHeight + 'px');
-        // Keep the current entry in view when the contents are taller than the window.
-        if (on.offsetTop < nav.scrollTop || on.offsetTop + on.offsetHeight > nav.scrollTop + nav.clientHeight)
-          nav.scrollTo({ top: on.offsetTop - nav.clientHeight / 3, behavior: 'smooth' });
       };
       var queued = false;
       addEventListener('scroll', function () {
@@ -198,6 +202,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       // Also after the browser has jumped to a #section in the address.
       addEventListener('load', function () { setTimeout(update, 120) });
       addEventListener('hashchange', update);
+      document.querySelectorAll('.toc-inline').forEach(function (d) { d.addEventListener('toggle', update) });
       addEventListener('toc-fold', function () { update(); setTimeout(update, 400) });
       update();
     }
