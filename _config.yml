@@ -83,11 +83,18 @@ markdown:
     permalinkSymbol: '¶'
     case: 1
     separator: '-'
-  # Only the plugins the posts use. hexo-renderer-markdown-it bundles more (abbr, container, deflist,
-  # emoji, ins, mark, sub, sup, attrs); add one here when a post needs it.
   plugins:
+    - markdown-it-abbr
     - markdown-it-cjk-breaks
+    - markdown-it-container
+    - markdown-it-deflist
+    - markdown-it-emoji
     - markdown-it-footnote
+    - markdown-it-ins
+    - markdown-it-mark
+    - markdown-it-sub
+    - markdown-it-sup
+    - markdown-it-attrs
 
 feed:
   enable: true
