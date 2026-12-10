@@ -38,7 +38,7 @@ const vt = (id: string) => `view-transition-name: post-${id}`;
         {older.map((p) => (
           <li class="entry">
             <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}>{p.data.title}</a>
+            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}><span>{p.data.title}</span></a>
           </li>
         ))}
       </ol>

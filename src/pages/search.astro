@@ -34,7 +34,7 @@ import Base from '../layouts/Base.astro';
       const results = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
       status.textContent = results.length ? `找到 ${search.results.length} 篇` : '没有找到相关文章。';
       list.innerHTML = results.map((r) =>
-        `<li><a class="entry-title" href="${esc(r.url)}">${esc(r.meta.title ?? r.url)}</a><p>${r.excerpt}</p></li>`).join('');
+        `<li><a class="entry-title" href="${esc(r.url)}"><span>${esc(r.meta.title ?? r.url)}</span></a><p>${r.excerpt}</p></li>`).join('');
     }
     input.addEventListener('input', () => run(input.value));
     input.addEventListener('focus', () => load().catch(() => {}), { once: true });

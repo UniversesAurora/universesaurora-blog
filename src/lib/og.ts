@@ -8,7 +8,7 @@ import { readFont } from './fonts/fetch.ts';
 import { getPosts, formatDate, readingMinutes, type Post } from './posts.ts';
 import { SITE } from './site.ts';
 
-const C = { paper: '#f4eee2', deep: '#e6dcc8', ink: '#2b2621', soft: '#5c5348', accent: '#a8402c', rule: '#d9cfbe' };
+const C = { paper: '#f4eee2', deep: '#e6dcd0', ink: '#2a2330', soft: '#5d5363', accent: '#7a3b6c', rule: '#dbd0c4' };
 const W = 1200, H = 630;
 
 type El = { type: string; props: Record<string, unknown> };

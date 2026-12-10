@@ -3,11 +3,14 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
 import { SITE } from '../../lib/site.ts';
-import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, type Post } from '../../lib/posts.ts';
+import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post, i) => ({ params: { id: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+  return [
+    ...posts.map((post, i) => ({ params: { id: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } })),
+    ...(await getDrafts()).map((post) => ({ params: { id: post.id }, props: { post } })),
+  ];
 }
 interface Props { post: Post; newer?: Post; older?: Post }
 const { post, newer, older } = Astro.props;
@@ -21,7 +24,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
 <Base title={title} description={excerpt(post)} type="article" section="posts" image={`/og/${post.id}.png`} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
-  <article data-pagefind-body class:list={{ "with-toc": showToc }}>
+  <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc }}>
     <header class="article-head">
       <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
       <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
@@ -52,25 +55,32 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   <dialog class="zoom" aria-label="图片放大"><img alt="" /></dialog>
   <script is:inline slot="end">
   (function () {
-    // Copy buttons on code blocks.
-    document.querySelectorAll('.prose pre').forEach(function (pre) {
+    // Copy buttons on code blocks, and folding for long ones.
+    var icon = function (cls, d) { return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' };
+    var copyIcons = icon('idle', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>') + icon('done', '<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+    document.querySelectorAll('.code-block').forEach(function (block) {
+      var pre = block.querySelector('pre');
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'copy'; b.textContent = '复制';
+      b.type = 'button'; b.className = 'copy'; b.title = b.ariaLabel = '复制代码'; b.innerHTML = copyIcons;
       b.addEventListener('click', function () {
         navigator.clipboard.writeText(pre.querySelector('code').innerText).then(function () {
-          b.textContent = '已复制'; b.dataset.done = '';
-          setTimeout(function () { b.textContent = '复制'; delete b.dataset.done }, 1600);
+          b.dataset.done = ''; b.title = b.ariaLabel = '已复制';
+          setTimeout(function () { delete b.dataset.done; b.title = b.ariaLabel = '复制代码' }, 1600);
         });
       });
-      pre.append(b);
-      // Fold blocks longer than 24 lines.
+      block.querySelector('.code-head').append(b);
+      // Blocks longer than 24 lines scroll inside the frame until opened.
       var lines = pre.querySelectorAll('.line').length;
       if (lines > 24) {
-        pre.classList.add('folded');
+        block.classList.add('folded');
+        pre.tabIndex = 0;
+        pre.addEventListener('scroll', function () {
+          block.classList.toggle('at-end', pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4);
+        }, { passive: true });
         var u = document.createElement('button');
         u.type = 'button'; u.className = 'unfold'; u.textContent = '展开全部 ' + lines + ' 行';
-        u.addEventListener('click', function () { pre.classList.remove('folded'); u.remove() });
-        pre.after(u);
+        u.addEventListener('click', function () { block.classList.remove('folded'); u.remove() });
+        block.append(u);
       }
     });
     // Click an image to see it large; click again or press Esc to close.
@@ -83,15 +93,25 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     });
     zoom.addEventListener('click', function () { zoom.close() });
     // Highlight the section being read in the contents.
-    var links = document.querySelectorAll('.toc-side a');
+    var links = document.querySelectorAll('.toc-side a'), marker = document.querySelector('.toc-marker');
     if (links.length) {
-      var heads = [].slice.call(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+      var nav = marker.parentElement;
+      // The headings the contents list, in order (not the hidden footnotes heading).
+      var heads = [].map.call(links, function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))) }).filter(Boolean);
       var update = function () {
         var current = heads.filter(function (h) { return h.getBoundingClientRect().top < innerHeight * 0.3 }).pop();
+        var on = null;
         links.forEach(function (a) {
-          if (current && decodeURIComponent(a.hash.slice(1)) === current.id) a.setAttribute('aria-current', 'true');
+          if (current && decodeURIComponent(a.hash.slice(1)) === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
           else a.removeAttribute('aria-current');
         });
+        marker.classList.toggle('on', !!on);
+        if (!on) return;
+        marker.style.setProperty('--y', on.offsetTop + 'px');
+        marker.style.setProperty('--h', on.offsetHeight + 'px');
+        // Keep the current entry in view when the contents are taller than the window.
+        if (on.offsetTop < nav.scrollTop || on.offsetTop + on.offsetHeight > nav.scrollTop + nav.clientHeight)
+          nav.scrollTo({ top: on.offsetTop - nav.clientHeight / 3, behavior: 'smooth' });
       };
       var queued = false;
       addEventListener('scroll', function () {
@@ -99,6 +119,9 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         queued = true;
         requestAnimationFrame(function () { queued = false; update() });
       }, { passive: true });
+      // Also after the browser has jumped to a #section in the address.
+      addEventListener('load', function () { setTimeout(update, 120) });
+      addEventListener('hashchange', update);
       update();
     }
     // Load comments when the reader gets near them.
@@ -109,7 +132,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       var c = JSON.parse(box.dataset.giscus), root = document.documentElement;
       var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       var s = document.createElement('script');
-      var attrs = { repo: c.repo, 'repo-id': c.repoId, category: c.category, 'category-id': c.categoryId, mapping: 'specific', term: c.term, strict: '0', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: dark ? 'noborder_dark' : 'noborder_light', lang: 'zh-CN', loading: 'lazy' };
+      var attrs = { repo: c.repo, 'repo-id': c.repoId, category: c.category, 'category-id': c.categoryId, mapping: 'specific', term: c.term, strict: '0', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: location.origin + '/giscus/' + (dark ? 'dark' : 'light') + '.css', lang: 'zh-CN', loading: 'lazy' };
       for (var k in attrs) s.setAttribute('data-' + k, attrs[k]);
       s.src = 'https://giscus.app/client.js'; s.crossOrigin = 'anonymous'; s.async = true;
       box.querySelector('.comments-hint').remove();

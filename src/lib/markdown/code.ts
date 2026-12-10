@@ -1,0 +1,42 @@
+// Code blocks get a frame at build time: a header with the language's name (the copy button is
+// added to it by the page script), and line numbers when the fence asks for them:
+//
+//   ```c showLineNumbers
+//
+// Shiki runs this on each highlighted block; the block Astro puts in the page is the first child
+// of the root, so wrapping the <pre> here wraps it in the page.
+import type { ShikiTransformer } from 'shiki';
+
+const NAMES: Record<string, string> = {
+  bash: 'Bash', sh: 'Shell', shell: 'Shell', zsh: 'Zsh', powershell: 'PowerShell', ps1: 'PowerShell', bat: 'Batch',
+  c: 'C', cpp: 'C++', csharp: 'C#', cs: 'C#', rust: 'Rust', go: 'Go', java: 'Java', python: 'Python', py: 'Python',
+  js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', html: 'HTML', css: 'CSS',
+  json: 'JSON', yaml: 'YAML', yml: 'YAML', toml: 'TOML', ini: 'INI', xml: 'XML', sql: 'SQL', diff: 'Diff',
+  log: 'Log', makefile: 'Makefile', dockerfile: 'Dockerfile', nginx: 'Nginx', asm: 'Assembly', md: 'Markdown',
+  markdown: 'Markdown', plaintext: '文本', text: '文本', txt: '文本',
+};
+
+const el = (tagName: string, className: string, children: any[] = []) =>
+  ({ type: 'element', tagName, properties: { className: [className] }, children });
+
+export const codeFrame: ShikiTransformer = {
+  name: 'code-frame',
+  pre(node) {
+    const meta: any = this.options.meta;
+    const raw = typeof meta === 'string' ? meta : meta?.__raw ?? '';
+    if (/\bshowLineNumbers\b/.test(raw)) this.addClassToHast(node, 'line-numbers');
+  },
+  // Diffs: added and removed lines get a tint as well as their colour.
+  line(node, n) {
+    if (this.options.lang !== 'diff') return;
+    const first = this.source.split('\n')[n - 1]?.[0];
+    if (first === '+') this.addClassToHast(node, 'diff-add');
+    else if (first === '-') this.addClassToHast(node, 'diff-del');
+  },
+  root(root) {
+    const lang = String(this.options.lang ?? 'plaintext').toLowerCase();
+    const name = NAMES[lang] ?? lang.charAt(0).toUpperCase() + lang.slice(1);
+    const head = el('div', 'code-head', [el('span', 'code-lang', [{ type: 'text', value: name }])]);
+    root.children = [el('div', 'code-block', [head, ...root.children]) as any];
+  },
+};

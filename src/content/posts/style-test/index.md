@@ -1,0 +1,245 @@
+---
+title: 样式测试：正文里能出现的所有元素
+date: 2026-12-10T12:00:00+08:00
+tags: [测试, Markdown]
+description: 把文章里可能出现的元素都排一遍，用来检查样式。只在本地和预览站生成，正式站不会有这一页。
+draft: true
+---
+
+这一页把文章正文里能写出来的元素都排一遍，用来检查样式。它是草稿：只在本地和预览站生成，哪里都不列出，也不进搜索。正文第一段的第一个字会下沉，段末是收尾符号。中英文混排时，English words、数字 2024 和 `inline code` 都应该和汉字对齐。
+
+## 文字格式
+
+**粗体**、*斜体*、***粗斜体***、~~删除线~~、<mark>高亮标记</mark>、<kbd>Ctrl</kbd> + <kbd>C</kbd> 按键、<abbr title="Linux Kernel">内核</abbr>缩写。上标 x^2^ 和下标 H~2~O。行内代码 `struct sk_buff *skb`，行内链接 [站内文章](/posts/bonjour-fix/)、[外部链接](https://www.kernel.org/) 和自动链接 <https://fusionphoenix.org>。
+
+Latin text with *italic*, **bold** and “curly quotes” — an em dash, an ellipsis… and numbers 0123456789.
+
+这是一个很长的段落，用来看行距、字距和换行是否舒服。阅读障碍友好的排版要求行距宽松、段落之间留空、不用两端对齐，所以每一行的右边缘会参差不齐，这是有意为之。段落足够长时，读者的视线从行尾回到下一行行首，应该不费力，也不会跳行。再多写几句，让它在手机上也能折成五六行，方便观察。
+
+## 标题层级
+
+二级标题前面有小节编号，点编号可以跳转到这一节（地址栏会带上这一节的链接）。
+
+### 三级标题
+
+三级标题会出现在目录的第二层。
+
+#### 四级标题
+
+四级标题不进目录。
+
+##### 五级标题
+
+五级标题。
+
+###### 六级标题
+
+六级标题，一般用不到。
+
+## 列表
+
+无序列表：
+
+- 第一项
+- 第二项，里面有**粗体**和 `代码`
+  - 嵌套的第一项
+  - 嵌套的第二项
+    - 第三层
+- 第三项
+
+有序列表：
+
+1. 下载内核源码
+2. 配置 `.config`
+   1. 打开 `CONFIG_NVDIMM`
+   2. 关掉不需要的驱动
+3. 编译并安装
+
+任务列表：
+
+- [x] 已经完成的事
+- [ ] 还没做的事
+
+定义列表：
+
+sk_buff
+: 内核网络栈里表示一个数据包的结构体。
+
+initramfs
+: 内核启动时最先挂载的内存文件系统。
+: 第二条释义。
+
+## 引用
+
+> 引用块：别人的话，或者原文摘录。
+>
+> 第二段引用。
+>
+> > 嵌套的引用。
+>
+> — 引用出处
+
+## 提示框
+
+:::note[注意]
+普通提示框，用来补充说明。里面也可以有 `代码` 和[链接](/about/)。
+:::
+
+:::tip[小技巧]
+建议类的提示。
+:::
+
+:::warning[内容已过时！]
+警告类的提示：文章内容可能已经不适用。
+:::
+
+:::danger[危险操作]
+危险类的提示：这样做可能会丢数据。
+:::
+
+:::note
+没有标题的提示框。
+:::
+
+## 代码
+
+短代码：
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("hello, world\n");
+    return 0;
+}
+```
+
+带行号的代码（在代码块语言后面写 `showLineNumbers`）：
+
+```python showLineNumbers
+def fib(n: int) -> int:
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fib(i) for i in range(10)])
+```
+
+超过 24 行的代码会折叠，折叠时可以在框里上下滚动，点下面的按钮展开全部：
+
+```c showLineNumbers
+struct sk_buff {
+	union {
+		struct {
+			/* These two members must be first to match sk_buff_head. */
+			struct sk_buff		*next;
+			struct sk_buff		*prev;
+
+			union {
+				struct net_device	*dev;
+				/* Some protocols might use this space to store information,
+				 * while device pointer would be NULL.
+				 * UDP receive path is one user.
+				 */
+				unsigned long		dev_scratch;
+			};
+		};
+		struct rb_node		rbnode; /* used in netem, ip4 defrag, and tcp stack */
+		struct list_head	list;
+		struct llist_node	ll_node;
+	};
+
+	struct sock		*sk;
+
+	union {
+		ktime_t		tstamp;
+		u64		skb_mstamp_ns; /* earliest departure time */
+	};
+	/*
+	 * This is the control buffer. It is free to use for every
+	 * layer. Please put your private variables there. If you
+	 * want to keep them across layers you have to do a skb_clone()
+	 * first. This is owned by whoever has the skb queued ATM.
+	 */
+	char			cb[48] __aligned(8);
+
+	unsigned int		len,
+				data_len;
+	__u16			mac_len,
+				hdr_len;
+};
+```
+
+很长的一行不换行，横向滚动：
+
+```bash
+qemu-system-x86_64 -machine pc,nvdimm=on -m 4G,slots=4,maxmem=32G -object memory-backend-file,id=mem1,share=on,mem-path=/tmp/nvdimm,size=4G -device nvdimm,id=nvdimm1,memdev=mem1 -kernel bzImage -append "console=ttyS0 root=/dev/sda"
+```
+
+差异：
+
+```diff
+-	if (len > sizeof(buf))
++	if (len >= sizeof(buf))
+ 		return -EINVAL;
+```
+
+没有语言的代码：
+
+```
+plain text block
+没有语法高亮
+```
+
+## 表格
+
+| 字段 | 类型 | 说明 |
+|:---|:---:|---:|
+| `next` | `struct sk_buff *` | 下一个包 |
+| `len` | `unsigned int` | 数据长度 |
+| `cb` | `char[48]` | 各层私有的控制块，可以放任何东西 |
+
+## 数学公式
+
+行内公式 $E = mc^2$，以及 $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ 这样带求和号的。
+
+独立公式：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+$$
+\mathbf{A} = \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix}, \quad \det \mathbf{A} = a_{11}a_{22} - a_{12}a_{21}
+$$
+
+## 图片
+
+单独一行的图片会变成带编号的插图，替代文字成为图注，点击可以放大：
+
+![Windows 事件查看器里的错误日志](./screenshot.webp)
+
+## 脚注
+
+正文里的脚注标号[^1]，宽屏时注释排在右边页边，窄屏时收在文末。再来一个更长的注释[^long]。
+
+[^1]: 第一条脚注。
+[^long]: 第二条脚注，内容比较长，用来看旁注在页边折成多行时的样子，以及里面的[链接](https://example.com)和 `代码`。
+
+## 其他
+
+折叠内容：
+
+<details>
+<summary>点击展开</summary>
+
+折叠起来的内容，可以放不常用的细节。
+
+</details>
+
+分隔线：
+
+---
+
+分隔线之后的最后一段，段末有收尾符号。

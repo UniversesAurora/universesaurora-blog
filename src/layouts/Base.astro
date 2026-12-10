@@ -19,8 +19,6 @@ interface Props {
   published?: Date;
   modified?: Date;
 }
-// TEMPORARY: the palette bar for choosing among candidate colours, on preview builds only.
-const showPalettes = SITE.preview || import.meta.env.DEV;
 const { title, description = SITE.description, type = 'website', front = false, section, image = '/og/site.png', published, modified, allFonts = false } = Astro.props;
 const fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -39,14 +37,14 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;var p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p}catch(e){}</script>
+<script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 {import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
 {SITE.preview && <meta name="robots" content="noindex">}
 <meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1c1a1d" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" href="/atom.xml" title={SITE.title}>
@@ -96,29 +94,12 @@ document.querySelector('.dog-ear').addEventListener('click', function () {
   var next = dark ? 'light' : 'dark';
   var apply = function () { root.dataset.theme = next; try { localStorage.setItem('theme', next) } catch (e) {} };
   var frame = document.querySelector('.giscus-frame');
-  if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: next === 'dark' ? 'noborder_dark' : 'noborder_light' } } }, 'https://giscus.app');
+  if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: location.origin + '/giscus/' + next + '.css' } } }, 'https://giscus.app');
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
   root.classList.add('theming');
   document.startViewTransition(apply).finished.finally(function () { root.classList.remove('theming') });
 });
 </script>
-{showPalettes && (
-  <div class="palette-bar f-heavy" role="group" aria-label="配色（预览）">
-    {[['', '原配色'], ['a', '紫墨'], ['b', '丁香'], ['c', '桑葚'], ['d', '暮色']].map(([k, n]) => <button type="button" data-palette={k}>{n}</button>)}
-  </div>
-  <script is:inline>
-  (function () {
-    var root = document.documentElement, buttons = document.querySelectorAll('.palette-bar button');
-    var mark = function () { buttons.forEach(function (b) { b.setAttribute('aria-pressed', String((root.dataset.palette || '') === b.dataset.palette)); }); };
-    buttons.forEach(function (b) { b.addEventListener('click', function () {
-      if (b.dataset.palette) root.dataset.palette = b.dataset.palette; else delete root.dataset.palette;
-      try { localStorage.setItem('palette', b.dataset.palette) } catch (e) {}
-      mark();
-    }); });
-    mark();
-  })();
-  </script>
-)}
 <slot name="end" />
 <script is:inline define:vars={{ host: SITE.host, token: SITE.analytics }}>
 // Cloudflare Web Analytics, requested only after the page has finished loading.
