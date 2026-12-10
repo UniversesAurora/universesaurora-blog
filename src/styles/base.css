@@ -287,7 +287,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 /* The next posts, in columns, each under its number and a short rule. */
 .stories { display: grid; gap: 0 3rem; margin-top: 1rem; }
-.story { display: grid; gap: .6rem; align-content: start; padding-block: 2rem; }
+.story { position: relative; display: grid; gap: .6rem; align-content: start; padding-block: 2rem; }
 .story-top { display: flex; align-items: baseline; gap: .9rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
 .story-no { font-size: 2.4rem; }
 @media (min-width: 48rem) {
@@ -318,6 +318,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .leader { display: none; }
   .contents-list time { width: 100%; padding-left: calc(2.2em * 1.05 + 1rem); }
 }
+/*
+ * A whole post on the front page or the article list opens it, not just its title: the title's
+ * link is stretched over the panel, column or line. The tag links sit above it and still go to
+ * their tag. Pointing anywhere on the post underlines its title.
+ */
+:is(.lead, .story, .entry) { isolation: isolate; }
+:is(.lead-title, .story-title) a::after, .entry-title::after { content: ''; position: absolute; inset: 0; }
+:is(.lead, .story, .entry) .kicker a { position: relative; z-index: 1; }
+/* The leader is drawn over the link (it is shifted up), so clicks go through it. */
+.entry .leader { pointer-events: none; }
+
 .more { margin-top: 1.75rem; }
 .more span { display: inline-block; color: var(--accent); transition: translate .3s var(--ease); }
 @media (hover: hover) { .more a:hover span { translate: .3em 0; } }
@@ -341,7 +352,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .year ol { list-style: none; margin: 0; padding: 0; }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
-  display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
+  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
   align-items: baseline; gap: .15rem 1rem;
   padding-block: .8rem; border-bottom: 1px solid var(--rule);
 }
@@ -370,10 +381,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .byline { color: var(--soft); font-size: 1rem; letter-spacing: .03em; }
 
 /*
- * Where the text sits. A single column of text is centred on the page. Notes in the right margin
- * (from 66rem) move it left so that they balance it; from 88rem the contents take a column on
- * the left, and the notes, if any, the space on the right. Without contents, the text stays in
- * the middle and the notes hang in the right margin.
+ * Where the text sits. A single column of text is centred on the page. The contents come first:
+ * from 72rem they take a column on the left, and footnotes stay a list at the end; only from
+ * 99rem, with room for both (contents 17rem, text, notes 17rem past it), do the notes move into
+ * the right margin. A post without contents
+ * has its notes in the margin from 66rem, the text moved left to balance them; from 88rem the
+ * text stays in the middle and the notes hang in the margin.
  */
 .article-body { position: relative; }
 .article-head, .article-body, .colophon, .pager, .comments { max-width: var(--measure); margin-inline: auto; }
@@ -381,17 +394,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 @media (min-width: 88rem) { main:has(> .no-toc) { --measure: 38em; } }
 @media (min-width: 66rem) and (width < 88rem) {
-  .with-notes :is(.article-head, .article-body, .colophon), .with-notes ~ :is(.pager, .comments) { margin-inline: 0; }
-  .with-notes .article-head { max-width: 52rem; }
-  .with-notes .article-body { max-width: none; padding-right: 17rem; }
+  .no-toc.with-notes :is(.article-head, .article-body, .colophon), .no-toc.with-notes ~ :is(.pager, .comments) { margin-inline: 0; }
+  .no-toc.with-notes .article-head { max-width: 52rem; }
+  .no-toc.with-notes .article-body { max-width: none; padding-right: 17rem; }
 }
 .toc-side { display: none; }
-@media (min-width: 88rem) {
+@media (min-width: 72rem) {
   .with-toc :is(.article-head, .article-body, .colophon), .with-toc ~ :is(.pager, .comments) { margin-inline: 0; }
   .with-toc .article-head { max-width: 52rem; }
   /*
-   * Contents, text, and what is left over on the right. The page is 68rem wide whenever the
-   * contents are beside the text, so the contents take a fixed 17rem, aligned with the title, and
+   * Contents, text, and what is left over on the right. The page is up to 68rem wide, so the so the contents take a fixed 17rem, aligned with the title, and
    * the space they need comes out of the empty right-hand side, not the margin.
    */
   .with-toc .article-body { max-width: none; display: grid; grid-template-columns: 17rem var(--measure) 1fr; column-gap: 3rem; }
@@ -507,7 +519,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   background: var(--soft); -webkit-mask: var(--plus) center / 1rem no-repeat; mask: var(--plus) center / 1rem no-repeat;
 }
 @media (hover: hover) { .toc-close:hover { background: var(--accent); } }
-@media (min-width: 88rem) { .toc-fab, .toc-sheet { display: none; } }
+@media (min-width: 72rem) { .toc-fab, .toc-sheet { display: none; } }
 
 /* Reading progress: a hairline down the left edge of the window. */
 .progress {
@@ -717,7 +729,10 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 math { font-family: var(--font-math); font-size: 1.05em; }
 math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
 
-/* Footnotes: a list at the end on narrow screens, notes in the right margin on wide ones. */
+/*
+ * Footnotes: a list at the end, or notes in the right margin where there is room (see "Where the
+ * text sits" above): from 66rem in a post without contents, from 99rem in one with contents.
+ */
 .prose sup { line-height: 0; }
 [data-footnote-ref] {
   text-decoration: none !important;
@@ -727,8 +742,10 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 }
 [data-footnote-ref]::before { content: '['; }
 [data-footnote-ref]::after { content: ']'; }
-.sidenote { display: none; }
-.footnotes { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .85em; color: var(--soft); }
+.sidenote { display: var(--sidenotes, none); }
+@media (min-width: 66rem) { .no-toc { --sidenotes: block; --footnotes: none; } }
+@media (min-width: 99rem) { article { --sidenotes: block; --footnotes: none; } }
+.footnotes { display: var(--footnotes, block); margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .85em; color: var(--soft); }
 .footnotes h2 { font-size: .875rem; letter-spacing: .2em; margin: 0 0 .8rem; color: var(--soft); }
 .footnotes ol { padding-left: 1.5em; }
 .footnotes li::marker { font-variant-numeric: oldstyle-nums; }
@@ -738,7 +755,6 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 @media (min-width: 66rem) {
   .sidenote {
-    display: block;
     float: right; clear: right;
     width: 14rem; margin-right: -17rem;
     margin-block: .3rem .9rem;
@@ -754,7 +770,6 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
   @media (hover: hover) {
     sup:has([data-footnote-ref]:hover) + .sidenote { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
   }
-  .footnotes { display: none; }
 }
 
 /* ---------- Article footer ---------- */
