@@ -57,7 +57,7 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 {/* The toolbar's colour follows the paper; a theme the reader chose with the corner overrides the system's. */}
 <meta name="theme-color" content={LIGHT.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: light)">
 <meta name="theme-color" content={DARK.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: dark)">
-<script is:inline>try{var t=localStorage.getItem('theme');if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
+<script is:inline>try{var t=localStorage.getItem('theme');if(t&&(t==='dark')===matchMedia('(prefers-color-scheme: dark)').matches){localStorage.removeItem('theme');t=null}if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
 <style is:inline set:html={COLOUR_CSS} />
 {import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
@@ -114,21 +114,35 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 // Safari on iPhone and iPad shows :active (the touch feedback in base.css) only when the page
 // listens for touches.
 document.addEventListener('touchstart', function () {}, { passive: true });
-document.querySelector('.dog-ear').addEventListener('click', function () {
+(function () {
   var root = document.documentElement;
-  var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  var next = dark ? 'light' : 'dark';
-  var apply = function () {
-    root.dataset.theme = next;
-    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = m.dataset[next] });
-    try { localStorage.setItem('theme', next) } catch (e) {}
+  var system = matchMedia('(prefers-color-scheme: dark)');
+  // The corner only remembers a theme that differs from the system's: turning it back to the
+  // system's colour, or the system coming round to the reader's choice, follows the system again.
+  var setTheme = function (theme) {
+    if (theme) root.dataset.theme = theme; else delete root.dataset.theme;
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) {
+      m.content = m.dataset[theme || (m.media.indexOf('dark') >= 0 ? 'dark' : 'light')];
+    });
+    try { theme ? localStorage.setItem('theme', theme) : localStorage.removeItem('theme') } catch (e) {}
   };
-  var frame = document.querySelector('.giscus-frame');
-  if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: location.origin + '/giscus/' + next + '.css' } } }, 'https://giscus.app');
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
-  root.classList.add('theming');
-  document.startViewTransition(apply).finished.finally(function () { root.classList.remove('theming') });
-});
+  var tellGiscus = function (dark) {
+    var frame = document.querySelector('.giscus-frame');
+    if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: location.origin + '/giscus/' + (dark ? 'dark' : 'light') + '.css' } } }, 'https://giscus.app');
+  };
+  document.querySelector('.dog-ear').addEventListener('click', function () {
+    var dark = !(root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+    var apply = function () { setTheme(dark === system.matches ? null : dark ? 'dark' : 'light') };
+    tellGiscus(dark);
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    root.classList.add('theming');
+    document.startViewTransition(apply).finished.finally(function () { root.classList.remove('theming') });
+  });
+  system.addEventListener('change', function () {
+    if (root.dataset.theme === (system.matches ? 'dark' : 'light')) setTheme(null);
+    if (!root.dataset.theme) tellGiscus(system.matches);
+  });
+})();
 </script>
 <slot name="end" />
 <script is:inline define:vars={{ host: SITE.host, token: SITE.analytics }}>
