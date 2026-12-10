@@ -42,7 +42,7 @@ plugins:
 ## 用到的服务
 
 - 评论：[giscus](https://giscus.app)，存在本仓库的 GitHub Discussions 里
-- 统计：Google Analytics、Cloudflare Web Analytics、不蒜子
+- 统计：Cloudflare Web Analytics、不蒜子
 - CDN：npmmirror、jsDelivr、Google Fonts
 
 ## CI
