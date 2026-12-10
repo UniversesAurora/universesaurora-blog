@@ -1,6 +1,7 @@
 ---
 // The page frame: <head>, the site header (or the front page's masthead), and the footer.
 import '../styles/base.css';
+import Mixed from '../components/Mixed.astro';
 import { SITE } from '../lib/site.ts';
 import { LIGHT, DARK, COLOUR_CSS } from '../lib/palette.ts';
 import { PLACEHOLDER, PLACEHOLDER_ALL, devFontFaces } from '../lib/fonts/integration.ts';
@@ -105,7 +106,7 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 <footer class="site-foot">
   <div class="wrap">
     <p class="epigraph" lang="ja">{SITE.epigraph}</p>
-    <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={s.rel}>{s.name}</a>)}</nav>
+    <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={s.rel}><Mixed text={s.name} /></a>)}</nav>
     <p>© <span class="oldstyle">{years}</span> {SITE.author} · 文章以 <a href={SITE.license.url}>{SITE.license.name}</a> 发布</p>
   </div>
 </footer>

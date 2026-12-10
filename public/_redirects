@@ -1,0 +1,44 @@
+# Addresses of the old Hexo site (until 2026-12-10), sent to their new pages with a 301.
+# Cloudflare reads this file; the first rule that matches wins. The old site no longer
+# changes, so this list does not grow: new posts need nothing here.
+
+# Posts: /YYYY/MM/DD/slug/ became /posts/slug/.
+/2024/09/29/bonjour_fix/ /posts/bonjour-fix/ 301
+/2024/09/29/bonjour_fix/index.html /posts/bonjour-fix/ 301
+/2024/09/29/bonjour_fix /posts/bonjour-fix/ 301
+/2024/05/18/initramfs_boot_fail/ /posts/initramfs-boot-fail/ 301
+/2024/05/18/initramfs_boot_fail/index.html /posts/initramfs-boot-fail/ 301
+/2024/05/18/initramfs_boot_fail /posts/initramfs-boot-fail/ 301
+/2023/05/19/clangd_vsc_fault/ /posts/clangd-vsc-fault/ 301
+/2023/05/19/clangd_vsc_fault/index.html /posts/clangd-vsc-fault/ 301
+/2023/05/19/clangd_vsc_fault /posts/clangd-vsc-fault/ 301
+/2023/04/21/skbuff_repost/ /posts/skbuff-repost/ 301
+/2023/04/21/skbuff_repost/index.html /posts/skbuff-repost/ 301
+/2023/04/21/skbuff_repost /posts/skbuff-repost/ 301
+/2022/07/18/nvdimm_intro/ /posts/nvdimm-intro/ 301
+/2022/07/18/nvdimm_intro/index.html /posts/nvdimm-intro/ 301
+/2022/07/18/nvdimm_intro /posts/nvdimm-intro/ 301
+/2022/06/10/gi_research_metadata/ /posts/gi-research-metadata/ 301
+/2022/06/10/gi_research_metadata/index.html /posts/gi-research-metadata/ 301
+/2022/06/10/gi_research_metadata /posts/gi-research-metadata/ 301
+/2022/05/28/preface/ /posts/preface/ 301
+/2022/05/28/preface/index.html /posts/preface/ 301
+/2022/05/28/preface /posts/preface/ 301
+
+# Tag and category pages open the article list filtered to that tag. The old site wrote
+# "_" in tag addresses as "-" (sk_buff became sk-buff).
+/tags/sk-buff/ /posts/?tag=sk_buff 301
+/tags/sk-buff/* /posts/?tag=sk_buff 301
+/categories/sk-buff/ /posts/?tag=sk_buff 301
+/categories/sk-buff/* /posts/?tag=sk_buff 301
+/tags/:tag/ /posts/?tag=:tag 301
+/tags/:tag/* /posts/?tag=:tag 301
+/categories/:tag/ /posts/?tag=:tag 301
+/categories/:tag/* /posts/?tag=:tag 301
+
+# Everything else.
+/about.html /about/ 301
+/archives/* /posts/ 301
+/tags/ /posts/ 301
+/categories/ /posts/ 301
+/page/* /posts/ 301

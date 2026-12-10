@@ -3,7 +3,6 @@ title: Linux 内核网络中的 sk_buff 数据结构
 date: 2023-04-21T10:22:53+08:00
 updated: 2023-04-21T16:03:10+08:00
 tags: [内核, Linux, 网络, sk_buff]
-legacy: /2023/04/21/skbuff_repost/
 ---
 
 本文转载自 [houmin.cc](https://houmin.cc/)，原文已被删除，但因为之前阅读此文感觉说明较为清楚（后来查了下主要参考的是 Understanding Linux Network Internals 这本书），因此为方便今后查看，从 [wayback machine](https://web.archive.org/web/20220529013919/https://houmin.cc/posts/bec07334/) 找到并转载了这篇文章。文章内容可能有补充修正。

@@ -2,8 +2,9 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
+import Mixed from '../../components/Mixed.astro';
 import { SITE } from '../../lib/site.ts';
-import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, tagLang, postUrl, titleTransition, type Post } from '../../lib/posts.ts';
+import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -29,7 +30,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   <div class="progress" aria-hidden="true"></div>
   <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
-      <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)} lang={tagLang(t)}>{t}</a>)}</p>
+      <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
       <h1 style={titleTransition(post.id)}>{title}</h1>
       <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
     </header>

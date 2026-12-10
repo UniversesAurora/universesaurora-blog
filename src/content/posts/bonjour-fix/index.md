@@ -2,7 +2,6 @@
 title: Bonjour 不 Bon：修复 Bonjour 中存在的 IPv6 栈溢出 bug
 date: 2024-09-30T07:15:16+08:00
 tags: [逆向, 网络, 代理, Bonjour]
-legacy: /2024/09/29/bonjour_fix/
 ---
 
 闲话少说，如果你在使用基于由 Apple 提供的 Bonjour 协议的服务（例如通过网络刷新 AltStore 应用，iTunes WiFi 同步等）时遇到无法正常连接的问题，并且查看 Windows 事件查看器的 Windows 日志中发现此应用程序错误（异常代码和错误偏移量一致）：

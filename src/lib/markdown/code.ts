@@ -41,7 +41,10 @@ export const codeFrame: ShikiTransformer = {
     const lang = String(this.options.lang ?? 'plaintext').toLowerCase();
     // Plain text shows no name.
     const name = NAMES[lang] ?? lang.charAt(0).toUpperCase() + lang.slice(1);
-    const head = el('div', 'code-head', [el('span', 'code-lang f-heavy', [{ type: 'text', value: name }])]);
+    const label = el('span', 'code-lang f-heavy', [{ type: 'text', value: name }]);
+    // Language names are Latin: marked so, the label's letter-spacing does not pull them apart.
+    (label.properties as Record<string, unknown>).lang = 'en';
+    const head = el('div', 'code-head', [label]);
     root.children = [el('div', 'code-block', [head, ...root.children]) as any];
   },
 };

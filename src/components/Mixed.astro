@@ -1,0 +1,8 @@
+---
+// Text that may mix Chinese and Latin words: the Latin words are marked lang="en", so tracked
+// labels do not pull them apart (see src/lib/latin.ts).
+import { latinRuns } from '../lib/latin.ts';
+interface Props { text: string }
+const { text } = Astro.props;
+---
+{latinRuns(text).map((r) => (r.latin ? <span lang="en">{r.text}</span> : r.text))}
