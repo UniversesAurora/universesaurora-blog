@@ -12,31 +12,9 @@ head:
         display: standalone
         icons:
             -
-                src: ''
-                sizes: ''
-                type: 
-    open_graph:
-        title: 
-        url: 
-        image: 
-        site_name: 
-        author: 
-        description: 
-        twitter_card: 
-        twitter_id: 
-        twitter_site: 
-        fb_admins: 
-        fb_app_id: 
-    structured_data:
-        title: 
-        description: 
-        url: 
-        author: 
-        publisher: 
-        publisher_logo: 
-        image: 
-    meta:
-        - ''
+                src: /img/avatar.png
+                sizes: 384x384
+                type: image/png
     rss: /atom.xml
 navbar:
     menu:
@@ -45,7 +23,6 @@ navbar:
         分类: /categories
         标签: /tags
         关于: /about
-    links: 
 footer:
     copyright: 世界は、あなたのスキで目覚め、変わってゆくものなのですから...
     links:
@@ -159,42 +136,23 @@ plugins:
     # Off: it hid the whole page until its script loaded. custom.styl animates the cards instead.
     animejs: false
     back_to_top: true
-    baidu_analytics:
-        tracking_id: 
-    bing_webmaster:
-        tracking_id: 
     busuanzi: true
-    cnzz:
-        id: 
-        web_id: 
-    cookie_consent:
-        type: info
-        theme: edgeless
-        static: false
-        position: bottom-right
-        policyLink: https://www.cookiesandyou.com/
     gallery: true
     google_analytics:
         tracking_id: G-26RDFLGWGM
-    hotjar:
-        site_id: 
-    katex: false
     # Off by default: it is 330 KB. A post with formulas turns it on in its front-matter
     # (`plugins:` / `  mathjax: true`), so only that page loads it.
     mathjax: false
-    outdated_browser: false
     progressbar: true
-    statcounter:
-        project: 
-        security: 
-    twitter_conversion_tracking:
-        pixel_id: 
 providers:
     # npmmirror (Alibaba's npm mirror) is the fastest from mainland China (~0.1 s), but only serves
-    # packages on its allowlist. The two that aren't come from jsDelivr's Gcore endpoint (~0.7 s).
+    # packages on its allowlist; justified-gallery isn't, so it comes from jsDelivr's Gcore endpoint.
     cdn: https://registry.npmmirror.com/${package}/${version}/files/${filename}
     cdn_overrides:
-        cookieconsent: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
         justified-gallery: https://gcore.jsdelivr.net/npm/${package}@${version}/${filename}
+        # Newer than the versions the theme asks for. Check for new releases when updating the theme.
+        highlight.js: https://registry.npmmirror.com/${package}/11.12.0/files/${filename}
+        jquery: https://registry.npmmirror.com/${package}/4.1.0/files/${filename}
+        pace-js: https://registry.npmmirror.com/${package}/1.3.1/files/${filename}
     fontcdn: google
     iconcdn: https://registry.npmmirror.com/@fortawesome/fontawesome-free/7.3.1/files/css/all.min.css
