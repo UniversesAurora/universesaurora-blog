@@ -58,7 +58,7 @@ const textOf = (node: Node): string =>
 
 export function collectPageText(html: string): PageText {
   const out = Object.fromEntries(
-    (['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-cjk', 'math', 'math-cjk'] as Role[]).map((r) => [r, new Set<string>()]),
+    (['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk'] as Role[]).map((r) => [r, new Set<string>()]),
   ) as PageText;
   const add = (text: string, heavy: boolean, italic: boolean) => {
     for (const ch of text) {
@@ -70,10 +70,11 @@ export function collectPageText(html: string): PageText {
   };
   // Code: Roboto Mono draws Latin text, LXGW WenKai Mono Chinese; other symbols (box drawing)
   // are left to the system's monospaced font, whose widths suit them better.
-  const addMono = (text: string) => {
+  // Comments are italic: Shiki marks them with --shiki-light-font-style:italic. Chinese stays upright.
+  const addMono = (text: string, italic: boolean) => {
     for (const ch of text) {
       if (/\s/.test(ch)) continue;
-      if (isLatin(ch.codePointAt(0)!)) out.mono.add(ch);
+      if (isLatin(ch.codePointAt(0)!)) out[italic ? 'mono-italic' : 'mono'].add(ch);
       else if (isCjk(ch)) out['mono-cjk'].add(ch);
     }
   };
@@ -89,13 +90,14 @@ export function collectPageText(html: string): PageText {
   const walk = (node: Node, heavy: boolean, italic: boolean, mode: 'text' | 'mono' | 'math' = 'text') => {
     if (node.type === TEXT_NODE) {
       const text = decode(node.value);
-      if (mode === 'mono') return addMono(text);
+      if (mode === 'mono') return addMono(text, italic);
       if (mode === 'math') return addMath(text, false);
       return add(text, heavy, italic);
     }
     if (node.type === ELEMENT_NODE) {
       if (SKIP.has(node.name)) return;
-      if (mode === 'text' && MONO_TAGS.has(node.name)) mode = 'mono';
+      if (mode === 'text' && MONO_TAGS.has(node.name)) { mode = 'mono'; italic = false; }
+      if (mode === 'mono' && /font-style:\s*italic/.test(node.attributes?.style ?? '')) italic = true;
       if (node.name === 'math') mode = 'math';
       // The radical sign is drawn by the browser from the font, not written in the page.
       if (node.name === 'msqrt' || node.name === 'mroot') out.math.add('\u221a');

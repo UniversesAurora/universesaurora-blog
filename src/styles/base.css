@@ -543,6 +543,10 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose pre code { font-size: 1em; }
 /* Shiki writes both themes' colours; show the one that matches the page. */
 .astro-code, .astro-code span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
+/* Both themes set the same styles (comments in italic), written as variables too. Chinese in a
+   comment stays upright: slanting it by machine looks broken. */
+.astro-code span { font-style: var(--shiki-light-font-style, inherit); font-weight: var(--shiki-light-font-weight, inherit); }
+.astro-code { font-synthesis-style: none; }
 /* Line numbers, for blocks whose fence says showLineNumbers; they are not copied. */
 .prose pre.line-numbers code { counter-reset: line; }
 .prose pre.line-numbers .line::before {

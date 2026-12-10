@@ -87,7 +87,7 @@ const SLICED = new Set<Role>(['body', 'heavy', 'mono-cjk', 'math-cjk']);
 /** Fonts for the first screen, preloaded; code and formulas load when they are drawn. */
 const PRELOAD = new Set<Role>(['latin', 'body', 'heavy']);
 
-const face = (font: FontSource, url: string, unicodeRange = font.role.startsWith('latin') || font.role === 'mono' ? LATIN_RANGE : undefined) =>
+const face = (font: FontSource, url: string, unicodeRange = font.role.startsWith('latin') || font.role === 'mono' || font.role === 'mono-italic' ? LATIN_RANGE : undefined) =>
   `@font-face{font-family:"${font.family}";src:url(${url}) format("woff2");font-weight:${font.weight};` +
   `font-style:${font.style ?? 'normal'};font-display:swap${unicodeRange ? `;unicode-range:${unicodeRange}` : ''}` +
   `${font.descriptors ? `;${font.descriptors}` : ''}}`;
