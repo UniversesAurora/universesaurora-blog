@@ -1,0 +1,45 @@
+---
+// Search runs in the browser with Pagefind: the index is built after the site (`pagefind --site
+// dist`) and downloaded in small pieces only when someone searches.
+import Base from '../layouts/Base.astro';
+---
+<Base title="搜索" section="search" description="搜索浮枕星海的文章。" allFonts>
+  <h1 class="page-title">搜索</h1>
+  <form class="search" role="search" action="/search/">
+    <label class="sr-only" for="q">搜索文章</label>
+    <input id="q" name="q" type="search" placeholder="输入关键词，比如 内核、Bonjour" autocomplete="off" enterkeyhint="search" />
+  </form>
+  <p class="search-status" aria-live="polite"></p>
+  <ol class="search-results"></ol>
+  <script type="module" is:inline slot="end">
+    const input = document.getElementById('q');
+    const status = document.querySelector('.search-status');
+    const list = document.querySelector('.search-results');
+    let pagefind;
+    const load = async () => {
+      if (!pagefind) {
+        pagefind = await import('/pagefind/pagefind.js');
+        await pagefind.options({ excerptLength: 36 });
+      }
+      return pagefind;
+    };
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    async function run(q) {
+      history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
+      if (!q.trim()) { status.textContent = ''; list.replaceChildren(); return; }
+      let pf;
+      try { pf = await load(); } catch { status.textContent = '搜索索引没有加载成功，请稍后再试。'; return; }
+      const search = await pf.debouncedSearch(q, {}, 200);
+      if (!search) return;
+      const results = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+      status.textContent = results.length ? `找到 ${search.results.length} 篇` : '没有找到相关文章。';
+      list.innerHTML = results.map((r) =>
+        `<li><a class="entry-title" href="${esc(r.url)}">${esc(r.meta.title ?? r.url)}</a><p>${r.excerpt}</p></li>`).join('');
+    }
+    input.addEventListener('input', () => run(input.value));
+    input.addEventListener('focus', () => load().catch(() => {}), { once: true });
+    document.querySelector('.search').addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) { input.value = q; run(q); } else input.focus();
+  </script>
+</Base>

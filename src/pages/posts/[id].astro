@@ -19,22 +19,22 @@ const changed = updated && formatDate(updated) !== formatDate(date) ? updated : 
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
-<Base title={title} description={excerpt(post)} type="article" section="posts" published={date} modified={updated}>
+<Base title={title} description={excerpt(post)} type="article" section="posts" image={`/og/${post.id}.png`} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
-  <article>
+  <article data-pagefind-body>
     <header class="article-head">
-      <p class="kicker f-heavy">{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
+      <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
       <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
-      <p class="byline"><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
+      <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
     </header>
     <div class="article-body">
       {showToc && <Toc headings={toc} side />}
       <div class="prose">
-        {showToc && <details class="toc-inline"><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
+        {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
         <Content />
       </div>
     </div>
-    <footer class="colophon">
+    <footer class="colophon" data-pagefind-ignore>
       <p>本文首发于 <time datetime={date.toISOString()}>{formatDate(date)}</time>{changed && <>，最后修改于 <time datetime={changed.toISOString()}>{formatDate(changed)}</time></>}。</p>
       <p>作者 {SITE.author}，以 <a href={SITE.license.url}>{SITE.license.name}</a> 协议发布：转载请署名，不得商用，改编后以相同协议发布。</p>
     </footer>

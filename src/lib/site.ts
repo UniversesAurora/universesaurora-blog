@@ -9,6 +9,12 @@ export const SITE = {
   epigraph: '世界は、あなたのスキで目覚め、変わってゆくものなのですから……',
   license: { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans' },
   mastodon: 'https://mastodon.social/@universesaurora',
+  /** Cloudflare Web Analytics site token (public: it is in every page). */
+  analytics: '4d3e356a5dac4d9fb2777c9d2540579b',
+  /** Only this host loads analytics, so previews and local builds are not counted. */
+  host: 'fusionphoenix.org',
+  /** Built for next.fusionphoenix.org (PREVIEW=1): kept out of search engines. */
+  preview: Boolean(process.env.PREVIEW),
   social: [
     { name: 'Mastodon', url: 'https://mastodon.social/@universesaurora', me: true },
     { name: 'Bluesky', url: 'https://bsky.app/profile/universesaurora.bsky.social' },

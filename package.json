@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -18,7 +18,11 @@
     "ultrahtml": "^1.7.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "fflate": "^0.8.4",
-    "subset-font": "^2.10.0"
+    "pagefind": "^1.6.0",
+    "satori": "^0.64.3",
+    "subset-font": "^2.10.0",
+    "wrangler": "^4.172.1"
   }
 }

@@ -1,0 +1,46 @@
+name: Deploy
+
+# The site is built with Astro and served by Cloudflare Workers (see wrangler.jsonc).
+#   push to src       → https://fusionphoenix.org
+#   push to redesign  → https://next.fusionphoenix.org (preview, kept out of search engines)
+#   pull requests     → built and checked, not deployed
+on:
+  push:
+    branches: [src, redesign]
+  pull_request:
+    branches: [src]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PREVIEW: ${{ github.ref_name != 'src' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      # The fonts (about 35 MB) are downloaded once and kept until their pinned versions change.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/site-fonts
+          key: site-fonts-${{ hashFiles('src/lib/fonts/sources.ts') }}
+      - run: npm run build
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name != 'pull_request'
+        env:
+          # Token scope: Workers Scripts and Workers Routes (edit) on this account and zone.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy ${{ github.ref_name == 'src' && ' ' || '--env preview' }}

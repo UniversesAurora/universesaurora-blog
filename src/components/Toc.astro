@@ -10,7 +10,7 @@ for (const h of headings) {
 }
 ---
 {side ? (
-  <nav class="toc toc-side" aria-label="目录">
+  <nav class="toc toc-side" aria-label="目录" data-pagefind-ignore>
     <p class="toc-title f-heavy">目录</p>
     <ol>{tree.map(({ h, children }) => <li><a href={`#${h.slug}`}>{h.text}</a>{children.length > 0 && <ol>{children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>}</li>)}</ol>
   </nav>

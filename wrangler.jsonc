@@ -1,0 +1,27 @@
+// Cloudflare Workers serves the built site (dist/) as static files: no Worker code runs.
+// dist/_redirects holds the 301s for the old addresses, dist/_headers the cache headers.
+//
+//   npx wrangler deploy --env preview   → https://next.fusionphoenix.org (build with PREVIEW=1)
+//   npx wrangler deploy                 → https://fusionphoenix.org (only from CI, on `src`)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fusionphoenix-blog",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "fusionphoenix.org", "custom_domain": true },
+    { "pattern": "www.fusionphoenix.org", "custom_domain": true }
+  ],
+  "env": {
+    "preview": {
+      "name": "fusionphoenix-blog-preview",
+      "routes": [{ "pattern": "next.fusionphoenix.org", "custom_domain": true }]
+    }
+  }
+}
