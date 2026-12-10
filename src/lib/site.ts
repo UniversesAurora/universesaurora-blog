@@ -2,7 +2,11 @@
 export const SITE = {
   title: '浮枕星海',
   author: '浮枕',
-  motto: 'Kernel panic at 0xffff467573696f6e',
+  /**
+   * A kernel address (x86-64, 4-level paging: canonical, in the upper half, 16-byte aligned):
+   * ffff, then ed7 (3799), then 6d6e 6795 (浮枕 in UTF-16), then a 0 for the alignment.
+   */
+  motto: 'Kernel panic at 0xffffed76d6e67950',
   /** Where the author lives, under the name on the about page (Japanese). */
   place: '中央図書館断絶の壁分室',
   founded: new Date('2022-05-28T16:51:00+08:00'),
