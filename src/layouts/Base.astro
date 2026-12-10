@@ -2,6 +2,7 @@
 // The page frame: <head>, the site header (or the front page's masthead), and the footer.
 import '../styles/base.css';
 import { SITE } from '../lib/site.ts';
+import { LIGHT, DARK, COLOUR_CSS } from '../lib/palette.ts';
 import { PLACEHOLDER, PLACEHOLDER_ALL, devFontFaces } from '../lib/fonts/integration.ts';
 
 interface Props {
@@ -45,21 +46,23 @@ const ld = front
       }
     : undefined;
 const ldJson = ld && JSON.stringify(ld).replace(/</g, '\\u003c');
-const years =`${new Date(SITE.founded).getFullYear()}–${new Date().getFullYear()}`;
+const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYear()}`;
 ---
 <!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+{/* The toolbar's colour follows the paper; a theme the reader chose with the corner overrides the system's. */}
+<meta name="theme-color" content={LIGHT.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: light)">
+<meta name="theme-color" content={DARK.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: dark)">
+<script is:inline>try{var t=localStorage.getItem('theme');if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
+<style is:inline set:html={COLOUR_CSS} />
 {import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
 {SITE.preview && <meta name="robots" content="noindex">}
-<meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1a1d" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -102,7 +105,7 @@ const years =`${new Date(SITE.founded).getFullYear()}–${new Date().getFullYear
 <footer class="site-foot">
   <div class="wrap">
     <p class="epigraph" lang="ja">{SITE.epigraph}</p>
-    <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={'me' in s && s.me ? 'me' : undefined}>{s.name}</a>)}</nav>
+    <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={s.rel}>{s.name}</a>)}</nav>
     <p>© <span class="oldstyle">{years}</span> {SITE.author} · 文章以 <a href={SITE.license.url}>{SITE.license.name}</a> 发布</p>
   </div>
 </footer>
@@ -111,7 +114,11 @@ document.querySelector('.dog-ear').addEventListener('click', function () {
   var root = document.documentElement;
   var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   var next = dark ? 'light' : 'dark';
-  var apply = function () { root.dataset.theme = next; try { localStorage.setItem('theme', next) } catch (e) {} };
+  var apply = function () {
+    root.dataset.theme = next;
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = m.dataset[next] });
+    try { localStorage.setItem('theme', next) } catch (e) {}
+  };
   var frame = document.querySelector('.giscus-frame');
   if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: location.origin + '/giscus/' + next + '.css' } } }, 'https://giscus.app');
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();

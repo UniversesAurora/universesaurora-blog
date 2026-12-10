@@ -7,8 +7,7 @@ import { FONTS } from './fonts/sources.ts';
 import { readFont } from './fonts/fetch.ts';
 import { getPosts, formatDate, readingMinutes, type Post } from './posts.ts';
 import { SITE } from './site.ts';
-
-const C = { paper: '#f4eee2', deep: '#e6dcd0', ink: '#2a2330', soft: '#5d5363', accent: '#7a3b6c', rule: '#dbd0c4' };
+import { LIGHT as C } from './palette.ts';
 const W = 1200, H = 630;
 
 type El = { type: string; props: Record<string, unknown> };
@@ -43,7 +42,7 @@ function frame(content: El[], footer: (El | string)[]): El {
       el('div', { flex: 1, flexDirection: 'column', justifyContent: 'center' }, ...content),
       el('div', { justifyContent: 'space-between', alignItems: 'center', paddingTop: 18, borderTop: `1px solid ${C.rule}`, fontSize: 24, color: C.soft, fontFamily: 'Latin, Body', fontWeight: 400 }, ...footer)),
     // The folded corner, as on the site.
-    el('div', { position: 'absolute', right: 0, bottom: 0, width: 72, height: 72, background: `linear-gradient(135deg, ${C.deep} 50%, ${C.ink} 50%)` }),
+    el('div', { position: 'absolute', right: 0, bottom: 0, width: 72, height: 72, background: `linear-gradient(135deg, ${C.paperDeep} 50%, ${C.ink} 50%)` }),
   );
 }
 

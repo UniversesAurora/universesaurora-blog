@@ -19,7 +19,7 @@ const show = (url: string) => url.replace(/^mailto:/, '').replace(/^https?:\/\//
     <div class="prose">
       <Content />
       <ul class="links">
-        {SITE.social.map((s) => <li><a href={s.url} rel={'me' in s && s.me ? 'me' : undefined}><span class="name f-heavy">{s.name}</span><span class="url" lang="en">{show(s.url)}</span></a></li>)}
+        {SITE.social.map((s) => <li><a href={s.url} rel={s.rel}><span class="name f-heavy">{s.name}</span><span class="url" lang="en">{show(s.url)}</span></a></li>)}
       </ul>
     </div>
   </div>

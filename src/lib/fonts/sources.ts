@@ -23,10 +23,14 @@ export interface FontSource {
 
 /**
  * latin, latin-italic, body, heavy: text (Source Serif 4, Zhuque Fangsong, Source Han Serif 600).
- * mono, mono-italic, mono-cjk: code (Roboto Mono and its italic for comments, LXGW WenKai Mono). math, math-cjk: formulas (STIX Two
- * Math, and Source Han Serif at 400 for Chinese in them).
+ * mono, mono-italic, mono-cjk: code (Roboto Mono and its italic for comments, LXGW WenKai Mono).
+ * math, math-cjk: formulas (STIX Two Math, and Source Han Serif at 400 for Chinese in them).
  */
-export type Role = 'latin' | 'latin-italic' | 'body' | 'heavy' | 'mono' | 'mono-italic' | 'mono-cjk' | 'math' | 'math-cjk';
+export const ROLES = ['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk'] as const;
+export type Role = (typeof ROLES)[number];
+/** Faces that draw Latin letters, so they also carry the word space; all but the maths font are
+ * limited to Latin text (LATIN_RANGE in integration.ts). */
+export const LATIN_ROLES = new Set<Role>(['latin', 'latin-italic', 'mono', 'mono-italic', 'math']);
 
 /**
  * Code mixes the two monospaced fonts: Roboto Mono's letters are 0.6em wide and LXGW WenKai

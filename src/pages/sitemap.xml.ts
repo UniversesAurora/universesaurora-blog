@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getPosts } from '../lib/posts.ts';
+import { getPosts, postUrl } from '../lib/posts.ts';
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
@@ -7,7 +7,7 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: '/', lastmod: posts[0]?.data.date },
     { loc: '/posts/', lastmod: posts[0]?.data.date },
     { loc: '/about/' },
-    ...posts.map((p) => ({ loc: `/posts/${p.id}/`, lastmod: p.data.updated ?? p.data.date })),
+    ...posts.map((p) => ({ loc: postUrl(p.id), lastmod: p.data.updated ?? p.data.date })),
   ];
   const body = `<?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -10,14 +10,13 @@ import { anchors } from './src/lib/markdown/anchors.ts';
 import { codeFrame } from './src/lib/markdown/code.ts';
 import { paperLight, paperDark } from './src/lib/markdown/shiki-themes.ts';
 import siteFonts from './src/lib/fonts/integration.ts';
-import legacyRedirects from './src/lib/redirects.ts';
 import imageSizes from './src/lib/image-sizes.ts';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: 'https://fusionphoenix.org',
   trailingSlash: 'always',
-  integrations: [siteFonts(), legacyRedirects(), imageSizes()],
+  integrations: [siteFonts(), imageSizes()],
   build: {
     // The CSS is small: put it in each page instead of making the browser fetch a file.
     inlineStylesheets: 'always',

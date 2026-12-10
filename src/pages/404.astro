@@ -17,6 +17,9 @@ import Base from '../layouts/Base.astro';
     <nav aria-label="去别处看看"><a href="/">首页</a><a href="/posts/">全部文章</a><a href="/search/">搜索</a></nav>
   </section>
   <script is:inline>
-  document.querySelector('.oops-path').textContent = decodeURIComponent(location.pathname);
+  // An address with broken escapes cannot be decoded; it is shown as it was typed.
+  var path = location.pathname;
+  try { path = decodeURIComponent(path) } catch (e) {}
+  document.querySelector('.oops-path').textContent = path;
   </script>
 </Base>

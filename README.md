@@ -26,6 +26,7 @@ npm run build         # 构建到 dist/
 |---|---|
 | `src/pages/`、`src/layouts/`、`src/components/` | 各个页面和页面框架 |
 | `src/styles/base.css` | 全部样式 |
+| `src/lib/palette.ts` | 配色 |
 | `src/lib/markdown/` | Markdown 扩展：小节编号、提示框、图注、旁注、公式、代码块 |
 | `src/lib/fonts/` | 字体下载和按页裁剪 |
 | `src/lib/og.ts` | 分享卡片图片 |

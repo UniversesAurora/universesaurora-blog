@@ -16,6 +16,9 @@ const NAMES: Record<string, string> = {
   markdown: 'Markdown', plaintext: '', text: '', txt: '',
 };
 
+/** The lines of the block being highlighted, split once rather than for every line. */
+let split = { source: '', lines: [] as string[] };
+
 const el = (tagName: string, className: string, children: any[] = []) =>
   ({ type: 'element', tagName, properties: { className: className.split(' ') }, children });
 
@@ -29,7 +32,8 @@ export const codeFrame: ShikiTransformer = {
   // Diffs: added and removed lines get a tint as well as their colour.
   line(node, n) {
     if (this.options.lang !== 'diff') return;
-    const first = this.source.split('\n')[n - 1]?.[0];
+    if (split.source !== this.source) split = { source: this.source, lines: this.source.split('\n') };
+    const first = split.lines[n - 1]?.[0];
     if (first === '+') this.addClassToHast(node, 'diff-add');
     else if (first === '-') this.addClassToHast(node, 'diff-del');
   },

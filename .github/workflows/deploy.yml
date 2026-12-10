@@ -30,7 +30,7 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      # The fonts (about 35 MB) are downloaded once and kept until their pinned versions change.
+      # The fonts (about 60 MB) are downloaded once and kept until their pinned versions change.
       - uses: actions/cache@v6
         with:
           path: node_modules/.cache/site-fonts

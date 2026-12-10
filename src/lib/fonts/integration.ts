@@ -11,7 +11,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import subsetFont from 'subset-font';
-import { FONTS, type FontSource } from './sources.ts';
+import { FONTS, LATIN_ROLES, type FontSource } from './sources.ts';
 import { fontFile, readFont } from './fetch.ts';
 import { collectPageText, type Role } from './collect.ts';
 
@@ -82,19 +82,33 @@ const range = (chars: Iterable<string>) => {
  * Chinese fonts (the same split as isLatin in collect.ts). */
 const LATIN_RANGE = 'U+20-B6,U+B8-24F,U+2000-2013,U+2016-2017,U+201A-201B,U+201E-2025,U+2027-206F,U+20AC,U+2122';
 
+/**
+ * Until Source Serif 4 arrives, Latin text is set in Times New Roman (on iPhones, Macs and
+ * Windows), scaled to Source Serif's average width and given its line metrics, so lines barely
+ * move when the font is swapped in. Measured with fontTools: average width of English text 0.4476em
+ * against 0.4011em; ascent 1.036, descent 0.335, no line gap. (Safari applies the size only.)
+ */
+const FALLBACK_METRICS = 'size-adjust:111.59%;ascent-override:92.84%;descent-override:30.02%;line-gap-override:0%';
+export const FALLBACK_FACES = [
+  ['normal', '400', 'Times New Roman', 'TimesNewRomanPSMT'],
+  ['italic', '400', 'Times New Roman Italic', 'TimesNewRomanPS-ItalicMT'],
+  ['normal', '600', 'Times New Roman Bold', 'TimesNewRomanPS-BoldMT'],
+].map(([style, weight, full, ps]) =>
+  `@font-face{font-family:"Source Serif 4 Fallback";src:local("${full}"),local("${ps}");font-style:${style};font-weight:${weight};unicode-range:${LATIN_RANGE};${FALLBACK_METRICS}}`,
+).join('');
 /** Chinese fonts: split into slices, each page lists the slices it needs. */
 const SLICED = new Set<Role>(['body', 'heavy', 'mono-cjk', 'math-cjk']);
 /** Fonts for the first screen, preloaded; code and formulas load when they are drawn. */
 const PRELOAD = new Set<Role>(['latin', 'body', 'heavy']);
 
-const face = (font: FontSource, url: string, unicodeRange = font.role.startsWith('latin') || font.role === 'mono' || font.role === 'mono-italic' ? LATIN_RANGE : undefined) =>
+const face = (font: FontSource, url: string, unicodeRange = LATIN_ROLES.has(font.role) && font.role !== 'math' ? LATIN_RANGE : undefined) =>
   `@font-face{font-family:"${font.family}";src:url(${url}) format("woff2");font-weight:${font.weight};` +
   `font-style:${font.style ?? 'normal'};font-display:swap${unicodeRange ? `;unicode-range:${unicodeRange}` : ''}` +
   `${font.descriptors ? `;${font.descriptors}` : ''}}`;
 
 /** @font-face rules that point at the full fonts, for the dev server. */
 export function devFontFaces(): string {
-  return FONTS.map((f) => face(f, `/@site-fonts/${f.id}.ttf`).replace('format("woff2")', 'format("truetype")')).join('');
+  return FALLBACK_FACES + FONTS.map((f) => face(f, `/@site-fonts/${f.id}.ttf`).replace('format("woff2")', 'format("truetype")')).join('');
 }
 
 async function htmlFiles(dir: string): Promise<string[]> {
@@ -157,7 +171,7 @@ export default function siteFonts(): AstroIntegration {
             .filter((s) => PRELOAD.has(s.font.role))
             .map((s) => `<link rel="preload" href="${s.url}" as="font" type="font/woff2" crossorigin>`)
             .join('');
-          await writeFile(file, html.replace(all ? PLACEHOLDER_ALL : PLACEHOLDER, `${preload}<style>${css}</style>`));
+          await writeFile(file, html.replace(all ? PLACEHOLDER_ALL : PLACEHOLDER, `${preload}<style>${FALLBACK_FACES}${css}</style>`));
           const bytes = needed.reduce((n, s) => n + s.bytes, 0);
           total += bytes;
           report.push(`${relative(root, file).replaceAll('\\', '/')}: ${used.length} files, ${(bytes / 1024).toFixed(0)} KB`);

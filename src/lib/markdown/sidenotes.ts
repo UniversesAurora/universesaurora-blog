@@ -6,7 +6,7 @@ import { defineHastPlugin } from 'satteri';
 const kids = (n: any): any[] => n.children ?? [];
 const isEl = (n: any, tag?: string) => n?.type === 'element' && (!tag || n.tagName === tag);
 const prop = (n: any, ...keys: string[]) => keys.map((k) => n.properties?.[k]).find((v) => v !== undefined);
-const plain = (n: any): any => JSON.parse(JSON.stringify(n));
+const plain = (n: any): any => structuredClone(n);
 
 function* walk(n: any): Generator<any> {
   yield n;

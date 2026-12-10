@@ -3,6 +3,11 @@ import { SITE } from './site.ts';
 
 export type Post = CollectionEntry<'posts'>;
 
+/** A post's address. */
+export const postUrl = (id: string) => `/posts/${id}/`;
+/** Inline style that lets a post's title glide between the lists and the post (view transitions). */
+export const titleTransition = (id: string) => `view-transition-name: post-${id}`;
+
 /** Published posts, newest first: what lists, feeds and the sitemap show. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', (p) => !p.data.draft);
@@ -27,10 +32,13 @@ export const formatDate = (d: Date) => `${part(d, { year: 'numeric' })} 年 ${pa
 export const formatMonthDay = (d: Date) => `${part(d, { month: 'numeric' })} 月 ${part(d, { day: 'numeric' })} 日`;
 export const yearOf = (d: Date) => Number(part(d, { year: 'numeric' }));
 
+/** A fenced code block in Markdown. */
+const FENCE = /^```[\s\S]*?^```/gm;
+
 /** Markdown body reduced to plain prose: no code, no headings, no markup. */
 function prose(md: string): string[] {
   return md
-    .replace(/^```[\s\S]*?^```/gm, '')
+    .replace(FENCE, '')
     .replace(/^:::[\s\S]*?^:::/gm, '')
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -59,8 +67,8 @@ export function excerpt(post: Post, max = 140): string {
 /** Minutes to read: about 400 Chinese characters or 200 English words a minute; code is skimmed. */
 export function readingMinutes(post: Post): number {
   const md = post.body ?? '';
-  const code = (md.match(/^```[\s\S]*?^```/gm) ?? []).join('\n');
-  const text = md.replace(/^```[\s\S]*?^```/gm, '');
+  const code = (md.match(FENCE) ?? []).join('\n');
+  const text = md.replace(FENCE, '');
   const cjk = (text.match(/[㐀-鿿]/g) ?? []).length;
   const words = (text.replace(/[㐀-鿿]/g, ' ').match(/[A-Za-z0-9_]+/g) ?? []).length;
   const codeLines = code.split('\n').length;
