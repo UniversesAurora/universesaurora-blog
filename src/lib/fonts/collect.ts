@@ -8,6 +8,11 @@ export type { Role };
 
 /** Text in these elements is not drawn (or not with the site's fonts). */
 const SKIP = new Set(['head', 'script', 'style', 'template', 'noscript', 'svg', 'textarea', 'annotation', 'annotation-xml']);
+/**
+ * Line breaks and tabs are not drawn. Every other space is: the ideographic space (U+3000) by the
+ * Chinese fonts, the no-break space by the Latin ones.
+ */
+const CONTROL_SPACE = /[\t\n\r\f\v]/;
 /** Text in these elements is drawn with the monospaced fonts. */
 const MONO_TAGS = new Set(['code', 'pre', 'kbd', 'samp']);
 /** Chinese characters and punctuation: in code and formulas, these come from the Chinese fonts. */
@@ -63,7 +68,7 @@ export function collectPageText(html: string): PageText {
   const add = (text: string, heavy: boolean, italic: boolean) => {
     for (const ch of text) {
       const cp = ch.codePointAt(0)!;
-      if (/\s/.test(ch)) continue;
+      if (CONTROL_SPACE.test(ch)) continue;
       if (isLatin(cp)) out[italic ? 'latin-italic' : 'latin'].add(ch);
       else out[heavy ? 'heavy' : 'body'].add(ch);
     }
@@ -73,14 +78,14 @@ export function collectPageText(html: string): PageText {
   // Comments are italic: Shiki marks them with --shiki-light-font-style:italic. Chinese stays upright.
   const addMono = (text: string, italic: boolean) => {
     for (const ch of text) {
-      if (/\s/.test(ch)) continue;
+      if (CONTROL_SPACE.test(ch)) continue;
       if (isLatin(ch.codePointAt(0)!)) out[italic ? 'mono-italic' : 'mono'].add(ch);
       else if (isCjk(ch)) out['mono-cjk'].add(ch);
     }
   };
   const addMath = (text: string, variable: boolean) => {
     for (const ch of text) {
-      if (/\s/.test(ch)) continue;
+      if (CONTROL_SPACE.test(ch)) continue;
       if (isCjk(ch)) { out['math-cjk'].add(ch); continue; }
       out.math.add(ch);
       const it = variable && mathItalic(ch);
@@ -123,6 +128,13 @@ export function collectPageText(html: string): PageText {
   };
   walk(parse(html), false, false);
   add(SCRIPT_TEXT, false, false);
+  // The word space, in every face that draws Latin text. Without it the browser takes the space
+  // from whichever system font comes next, which on some systems is a Chinese font with a space
+  // twice as wide.
+  for (const r of ['latin', 'latin-italic', 'mono', 'mono-italic', 'math'] as Role[]) {
+    out[r].add(' ');
+    out[r].add('\u00a0');
+  }
   // Characters that CSS draws with `content: "…"`, in any role.
   for (const m of html.matchAll(/content:\s*"((?:[^"\\]|\\.)*)"/g)) {
     const text = m[1].replace(/\\([\da-f]{1,6})\s?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));

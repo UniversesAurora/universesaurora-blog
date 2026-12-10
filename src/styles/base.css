@@ -354,12 +354,15 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 @media (min-width: 88rem) {
   .with-toc :is(.article-head, .article-body, .colophon), .with-toc ~ :is(.pager, .comments) { margin-inline: 0; }
   .with-toc .article-head { max-width: 52rem; }
-  .with-toc .article-body { max-width: none; display: grid; grid-template-columns: 13rem var(--measure) 1fr; column-gap: 3.5rem; }
-  .with-toc .colophon, .with-toc ~ :is(.pager, .comments) { margin-left: calc(13rem + 3.5rem); }
+  /*
+   * Contents, text, and what is left over on the right. The page is 68rem wide whenever the
+   * contents are beside the text, so the contents take a fixed 17rem, aligned with the title, and
+   * the space they need comes out of the empty right-hand side, not the margin.
+   */
+  .with-toc .article-body { max-width: none; display: grid; grid-template-columns: 17rem var(--measure) 1fr; column-gap: 3rem; }
+  .with-toc .colophon, .with-toc ~ :is(.pager, .comments) { margin-left: calc(17rem + 3rem); }
   .article-body > .prose { grid-column: 2; }
-  /* The contents reach left into the page margin (up to 6rem), so the text column stays put. */
   .toc-side {
-    margin-left: calc(-1 * clamp(2rem, (100vw - 68rem) / 2 - 3rem, 6rem));
     display: block; grid-column: 1; grid-row: 1;
     position: sticky; top: 2.5rem; align-self: start;
     max-height: calc(100vh - 5rem); overflow-y: auto; overflow-x: clip;
