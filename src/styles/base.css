@@ -857,6 +857,21 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
   .progress { display: none; }
 }
 
+/*
+ * Touch screens have no hover, so the hover effects above are only for a mouse or trackpad. A
+ * finger gets the same response while it presses, in place of the browser's grey tap
+ * highlight: it comes on at once and fades when the finger lifts, so nothing stays lit.
+ */
+@media (hover: none) {
+  :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
+  :is(a, button, summary):active { transition-duration: 0s; }
+  a:active, a:active > span, a:active .contents-title { color: var(--accent); }
+  a:not(.anchor, .entry-title, .pager a, .links a, [data-footnote-ref], [data-footnote-backref]):active { text-decoration-color: var(--accent); }
+  :is(.copy, .code-wrap, .unfold, .toc-twisty, .tag-filter a):active { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+  .toc-close:active { background: var(--accent); }
+  .dog-ear:active { --size: 2.6rem; }
+  .dog-ear:active::before, .dog-ear:active::after { transition-duration: .15s; }
+}
 @media print {
   html { background: none; }
   .site-head nav, .dog-ear, .progress, .toc-side, .toc-inline, .toc-fab, .comments, .pager, .code-tools, .unfold { display: none !important; }

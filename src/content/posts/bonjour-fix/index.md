@@ -22,7 +22,7 @@ tags: [逆向, 网络, 代理, Bonjour]
 
 那么[下载这个](https://1drv.ms/u/s!AiqwR6LDRXHbkytc6emn6FL0zUr3?e=rufbKu)修复后的 `mDNSResponder.exe`，替换掉 `C:\Program Files\Bonjour\mDNSResponder.exe`，然后去服务里重启 Bonjour 服务即可。如果是 AltStore 刷新不了的问题，还需要在这之后重启 Altserver。
 
-## 问题背景
+# 问题背景
 
 之前我在 Windows 上用代理软件一般不打开系统代理等设置，只通过 port 访问，然后通过 proxifier 或者手动设置 HTTP 代理（一般是命令行）方式访问代理。然而这种方式会带来一些问题：最主要就是有的软件用 HTTP 连不上用 SOCKS 却可以，或者反过来的情况，这就导致规则很难设置；还有就是有的规则要用全局有点规则要用分流导致要同时开两个代理软件等等。proxifier 有时候又会出现莫名奇妙地无法代理的问题，然后它这个软件原理又比较奇妙很难查明原因（不是用的系统设置中的代理设置，也没有创建网卡，感觉更像是注入），比如我最近代理 VRChat 的时候就有时候能用有时候用不了，查了半天也找不到原因...
 
@@ -36,7 +36,7 @@ tags: [逆向, 网络, 代理, Bonjour]
 
 然后我找到了[这个 issue](https://github.com/clash-verge-rev/clash-verge-rev/issues/1445)，于是尝试关闭代理自启然后重启，此时连接恢复正常。但打开代理软件后，刚开始 AltStore 还可以正常刷新，过一会之后就又连不上了。
 
-## 抓包分析
+# 抓包分析
 
 因为 AltServer 通过网络刷新应用需要通过 iTunes 开启 iOS 设备的“通过Wi-Fi 与此设备同步”选项，我知道它的工作原理其实是通过 Bonjour 协议发现设备。猜想是不是 Bonjour 协议在开了 TUN 之后不走物理网卡设备，或者 TUN 向 物理网卡转发导致了问题（我对 TUN 代理的工作原理不太熟悉，所以有很多猜想并不合理）。总之我打算用 Wireshark 抓包看下具体情况。
 
@@ -142,7 +142,7 @@ Multicast Domain Name System (response)
 
 在物理网卡上我抓到了来自 iOS 对 Altserver 的 mDNS 查询请求，但计算机并没有响应。
 
-## 谁是 Bonjour？
+# 谁是 Bonjour？
 
 到这里我想看下到底是谁在监听5353端口，通过 `netstat -abn` 我发现监听 UDP 5353端口的程序不止一个，不太确定 Apple 的 Bonjour 由谁回复：
 
@@ -170,7 +170,7 @@ Multicast Domain Name System (response)
 
 另外我发现 Clash for Windows 的 TUN 代理并不会导致 Bonjour 服务崩溃，这说明问题很可能并不出在 TUN 本身上。我又尝试更改 TUN 模式的设置，比如设置堆栈，自动全局路由，严格路由，DNS 劫持等等，但不管怎么改 `mDNSResponder.exe` 都会崩溃。
 
-## 逆向时间
+# 逆向时间
 
 为了搞明白问题出在哪里，我准备上 x64dbg 上分析一下。不过 `mDNSResponder.exe` 默认情况下是以服务程序模式执行的，没办法直接执行：
 
@@ -286,7 +286,7 @@ IPHLPAPI_DLL_LINKAGE ULONG GetAdaptersAddresses(
 
 ![修补文件对比](./ILtHKNnBpeDOgT8.webp)
 
-## 后话
+# 后话
 
 修好这个问题后我又去找了下，Bonjour 的源码其实已经被 Apple 公开了，感兴趣的可以去看下：
 
@@ -298,6 +298,6 @@ IPHLPAPI_DLL_LINKAGE ULONG GetAdaptersAddresses(
 
 那么就到这里吧，这些工作都是我一晚上肝出来的，说实话开始时没想到会走到通过逆向把它修好这步，感觉学到很多。
 
-## 参考
+# 参考
 
 [^1]: [Multicast DNS - Wikipedia](https://en.wikipedia.org/wiki/Multicast_DNS)
