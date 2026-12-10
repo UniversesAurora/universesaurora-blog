@@ -55,6 +55,15 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     <h2>评论</h2>
     <p class="comments-hint">评论区由 giscus 提供，滚动到这里时加载；需要 GitHub 账号留言。</p>
   </section>
+  {showToc && (
+    <>
+      <button type="button" class="toc-fab f-heavy" aria-haspopup="dialog">目录</button>
+      <dialog class="toc-sheet" aria-label="目录">
+        <div class="toc-sheet-head"><p class="f-heavy">目录</p><button type="button" class="toc-close" aria-label="关闭目录"></button></div>
+        <Toc headings={toc} />
+      </dialog>
+    </>
+  )}
   <dialog class="zoom" aria-label="图片放大"><img alt="" /></dialog>
   <script is:inline slot="end">
   (function () {
@@ -121,6 +130,32 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         dispatchEvent(new Event('toc-fold'));
       });
     });
+    // Narrow screens: once the contents at the top have scrolled away, a button brings them back
+    // as a sheet, opened at the section being read.
+    var fab = document.querySelector('.toc-fab'), sheet = document.querySelector('.toc-sheet');
+    if (fab) {
+      var top = document.querySelector('.toc-inline'), end = document.querySelector('.colophon');
+      var place = function () {
+        fab.classList.toggle('on', top.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > innerHeight * .6);
+      };
+      addEventListener('scroll', place, { passive: true });
+      place();
+      fab.addEventListener('click', function () {
+        var hs = document.querySelectorAll('.prose :is(h2, h3, h4, h5)[id]'), cur = null;
+        hs.forEach(function (h) { if (h.getBoundingClientRect().top < innerHeight * .3) cur = h; });
+        sheet.querySelectorAll('a').forEach(function (a) {
+          var on = !!cur && a.getAttribute('href') === '#' + cur.id;
+          a.setAttribute('aria-current', String(on));
+          if (on) for (var li = a.closest('li').parentElement.closest('li'); li; li = li.parentElement.closest('li')) setOpen(li, true);
+        });
+        sheet.showModal();
+        var on = sheet.querySelector('a[aria-current="true"]');
+        if (on) on.scrollIntoView({ block: 'center' });
+      });
+      sheet.addEventListener('click', function (e) {
+        if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
+      });
+    }
     // Highlight the section being read in the contents.
     var links = document.querySelectorAll('.toc-side a'), marker = document.querySelector('.toc-marker');
     if (links.length) {

@@ -273,12 +273,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* The next posts, in columns, each under its number and a short rule. */
 .stories { display: grid; gap: 0 3rem; margin-top: 1rem; }
 .story { display: grid; gap: .6rem; align-content: start; padding-block: 2rem; }
-.story + .story { border-top: 1px solid var(--rule); }
 .story-top { display: flex; align-items: baseline; gap: .9rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
 .story-no { font-size: 2.4rem; }
 @media (min-width: 48rem) {
   .stories { grid-template-columns: repeat(3, 1fr); }
-  .story + .story { border-top: 0; }
 }
 .story-title { font-size: 1.3em; }
 .story .dek { font-size: .9em; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -420,9 +418,48 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .toc-inline { margin-bottom: 2.5rem; border-block: 1px solid var(--rule); font-size: 1rem; }
 .toc-inline summary { cursor: pointer; padding-block: .6rem; letter-spacing: .2em; color: var(--soft); list-style: none; }
 .toc-inline summary::-webkit-details-marker { display: none; }
-.toc-inline summary::before { content: '+'; display: inline-block; width: 1.2em; color: var(--accent); transition: rotate .25s var(--ease); }
+/* A plus drawn from two bars, so it turns into a cross about its own centre. */
+.toc-inline summary::before {
+  content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .6em; vertical-align: .05em;
+  background: linear-gradient(var(--accent), var(--accent)) center / 100% 1.5px no-repeat,
+              linear-gradient(var(--accent), var(--accent)) center / 1.5px 100% no-repeat;
+  transition: rotate .25s var(--ease);
+}
 .toc-inline[open] summary::before { rotate: 45deg; }
 .toc-inline .toc { padding-bottom: .8rem; }
+
+/* The contents while reading, on narrow screens: a button at the bottom corner, and a sheet. */
+.toc-fab {
+  position: fixed; right: 1rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20;
+  padding: .45rem 1rem; border: 1px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: .9rem; letter-spacing: .2em;
+  box-shadow: 0 .3rem 1rem rgb(0 0 0 / .12);
+  opacity: 0; translate: 0 .75rem; pointer-events: none;
+  transition: opacity .3s, translate .3s var(--ease);
+}
+.toc-fab.on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.toc-sheet {
+  position: fixed; inset: auto 0 0; width: 100%; max-width: 40rem; max-height: 75vh; margin: 0 auto;
+  padding: 0 var(--gutter) calc(1.5rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+  border: 0; border-top: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  font-size: 1rem; line-height: 1.6;
+}
+.toc-sheet[open] { animation: sheet-up .3s var(--ease); }
+@keyframes sheet-up { from { translate: 0 100%; } }
+.toc-sheet::backdrop { background: rgb(0 0 0 / .35); }
+.toc-sheet-head {
+  position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;
+  padding-block: .9rem .6rem; margin-bottom: .4rem; background: var(--paper);
+  border-bottom: 1px solid var(--rule); letter-spacing: .2em; color: var(--soft);
+}
+/* A cross drawn from two bars, like the plus on the contents at the top. */
+.toc-close {
+  width: 2rem; height: 2rem; border: 0; padding: 0; cursor: pointer; rotate: 45deg;
+  background: linear-gradient(var(--ink), var(--ink)) center / .9rem 1.5px no-repeat,
+              linear-gradient(var(--ink), var(--ink)) center / 1.5px .9rem no-repeat;
+}
+.toc-sheet a[aria-current='true'] { color: var(--accent); }
+@media (min-width: 88rem) { .toc-fab, .toc-sheet { display: none; } }
 
 /* Reading progress: a hairline down the left edge of the window. */
 .progress {
@@ -710,18 +747,26 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 /* ---------- About ---------- */
 
-.about { display: grid; gap: 2.5rem; padding-top: 1rem; }
-@media (min-width: 60rem) { .about { grid-template-columns: 12rem var(--measure); column-gap: 4rem; } }
-.portrait { width: 9rem; }
+/* On narrow screens the portrait sits beside its caption, like a byline; from 60rem it takes a column. */
+.about { display: grid; gap: 1.5rem; padding-top: .5rem; }
+.portrait { display: flex; align-items: center; gap: 1.25rem; margin: 0; }
+.portrait img { flex: none; width: 6.5rem; }
+.portrait figcaption { margin-top: 0; }
+@media (min-width: 60rem) {
+  .about { grid-template-columns: 12rem var(--measure); column-gap: 4rem; padding-top: 1rem; }
+  .portrait { display: block; width: 9rem; }
+  .portrait img { width: 100%; }
+  .portrait figcaption { margin-top: 1rem; }
+}
 .portrait img {
-  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  display: block; height: auto; aspect-ratio: 1;
   border-radius: 2px; box-shadow: 0 0 0 1px var(--rule), .4rem .4rem 0 var(--paper-deep);
   /* Faded, like an old print; full colour when pointed at. */
   filter: saturate(.5) sepia(.2) contrast(.92) brightness(1.04);
   transition: filter .6s var(--ease);
 }
 .portrait img:hover { filter: none; }
-.portrait figcaption { margin-top: 1rem; font-size: .9rem; line-height: 1.6; color: var(--soft); }
+.portrait figcaption { font-size: .9rem; line-height: 1.6; color: var(--soft); }
 .portrait figcaption .motto { display: block; margin-top: .3rem; overflow-wrap: anywhere; }
 .prose .links { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--ink); font-size: .95em; }
 .links li { border-bottom: 1px solid var(--rule); }
@@ -778,7 +823,7 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 @media print {
   html { background: none; }
-  .site-head nav, .dog-ear, .progress, .toc-side, .toc-inline, .comments, .pager, .code-tools, .unfold { display: none !important; }
+  .site-head nav, .dog-ear, .progress, .toc-side, .toc-inline, .toc-fab, .comments, .pager, .code-tools, .unfold { display: none !important; }
   .code-block.folded pre { max-height: none; mask-image: none; }
   .article-body { display: block; padding: 0; }
   .sidenote { display: none !important; }
