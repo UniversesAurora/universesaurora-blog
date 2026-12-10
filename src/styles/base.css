@@ -419,7 +419,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .toc-marker.on { opacity: 1; }
 
 /* As wide as the text below it; the type size is set inside, since the measure is in em. */
-.toc-inline { max-width: var(--measure); margin-bottom: 2.5rem; border-top: 1px solid var(--rule); }
+.toc-inline { max-width: var(--measure); margin-bottom: 2.5rem; border-block: 1px solid var(--rule); }
 .toc-inline > * { font-size: 1rem; line-height: 1.6; }
 .toc-inline summary { cursor: pointer; padding-block: .6rem; letter-spacing: .2em; color: var(--soft); list-style: none; }
 .toc-inline summary::-webkit-details-marker { display: none; }
@@ -434,17 +434,21 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 
 /* The contents while reading, on narrow screens: a button at the bottom corner, and a sheet. */
 .toc-fab {
-  /* The section mark, with the number of the section being read, as beside the headings. */
-  position: fixed; right: 1rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20;
-  min-width: 2.75rem; height: 2.75rem; padding: 0 .7rem;
-  display: flex; align-items: center; justify-content: center; gap: .3em;
-  border: 1px solid var(--ink); border-radius: 2px;
-  background: var(--paper); color: var(--accent); cursor: pointer;
-  font: inherit; font-size: 1.1rem; line-height: 1; font-variant-numeric: oldstyle-nums;
-  box-shadow: .25rem .25rem 0 var(--paper-deep);
-  opacity: 0; translate: 0 .75rem; pointer-events: none;
-  transition: opacity .3s, translate .3s var(--ease);
+  /*
+   * A thumb-index tab on the right edge of the page, like those cut into a dictionary: the
+   * section mark and the number of the section being read, as beside the headings.
+   */
+  position: fixed; right: 0; bottom: calc(5.5rem + env(safe-area-inset-bottom)); z-index: 20;
+  height: 2.4rem; padding: 0 .75rem 0 .8rem;
+  display: flex; align-items: center; gap: .25em;
+  border: 0; border-radius: .4rem 0 0 .4rem;
+  background: var(--tab); color: var(--accent); cursor: pointer;
+  font: inherit; font-size: 1.05rem; line-height: 1; font-variant-numeric: oldstyle-nums;
+  opacity: 0; translate: 100% 0; pointer-events: none;
+  transition: opacity .3s, translate .35s var(--ease), background-color .2s;
 }
+.toc-fab { --tab: color-mix(in oklab, var(--paper), var(--accent) 13%); }
+.toc-fab:active { --tab: color-mix(in oklab, var(--paper), var(--accent) 22%); }
 .toc-fab-n:empty { display: none; }
 .toc-fab.on { opacity: 1; translate: 0 0; pointer-events: auto; }
 .toc-sheet {
@@ -458,8 +462,8 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .toc-sheet::backdrop { background: rgb(0 0 0 / .35); }
 .toc-sheet-head {
   position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;
-  padding-block: .9rem .6rem; margin-bottom: .4rem; background: var(--paper);
-  border-bottom: 1px solid var(--rule); letter-spacing: .2em; color: var(--soft);
+  padding-block: .9rem .4rem; background: var(--paper);
+  letter-spacing: .2em; color: var(--soft);
 }
 /* The same plus as on the contents at the top, turned into a cross. */
 .toc-close {
