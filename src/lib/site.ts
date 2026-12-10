@@ -21,7 +21,8 @@ export const SITE = {
     { name: 'Bluesky', url: 'https://bsky.app/profile/universesaurora.bsky.social' },
     { name: 'Telegram', url: 'https://t.me/universesaurora' },
     { name: 'GitHub', url: 'https://github.com/UniversesAurora' },
-    { name: '邮件', url: 'mailto:universesaurora@gmail.com' },
+    { name: 'Twitter', url: 'https://x.com/universesaurora' },
+    { name: 'Mail', url: 'mailto:universesaurora@gmail.com' },
   ],
   giscus: {
     repo: 'UniversesAurora/universesaurora-blog',

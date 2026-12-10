@@ -1,0 +1,19 @@
+---
+// One level of the contents tree (see Toc.astro).
+import type { TocEntry } from '../lib/sections.ts';
+interface Props { entries: TocEntry[]; open?: boolean }
+const { entries, open = false } = Astro.props;
+---
+<ol>
+  {entries.map((e) => (
+    <li class:list={{ kids: e.children.length > 0, open: open && e.children.length > 0 }}>
+      <div class="toc-row">
+        <a href={`#${e.slug}`}><span class="toc-n">{e.number}</span>{e.text}</a>
+        {e.children.length > 0 && (
+          <button type="button" class="toc-twisty" aria-expanded={String(open)} aria-label={`${open ? '收起' : '展开'}第 ${e.number} 节的小节`}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg></button>
+        )}
+      </div>
+      {e.children.length > 0 && <div class="toc-sub"><Astro.self entries={e.children} /></div>}
+    </li>
+  ))}
+</ol>

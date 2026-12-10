@@ -1,12 +1,18 @@
 ---
+// Not found. The address that failed is shown as a line of a kernel log, the way the author's
+// posts usually begin their troubleshooting; the timestamp is 404 seconds after boot.
 import Base from '../layouts/Base.astro';
 ---
-<Base title="此页已散佚" description="要找的页面不在这里。">
-  <section class="erratum">
+<Base title="找不到这一页" description="这个地址上没有内容。">
+  <section class="not-found">
     <p class="code oldstyle" aria-hidden="true">404</p>
-    <h1>更正启事</h1>
-    <p>本刊此前提到的这一页，经查已经散佚，或者从未付印。</p>
-    <p>给您带来不便，编辑部深表歉意。</p>
-    <nav aria-label="去别处看看"><a href="/">回到首页</a><a href="/posts/">浏览全部文章</a></nav>
+    <h1>找不到这一页</h1>
+    <pre class="oops" aria-label="内核日志样式的错误信息"><code>[  404.000000] BUG: unable to handle page request at <span class="oops-path">这个地址</span>
+[  404.000000] Hint: the link may be mistyped, or the post has moved.</code></pre>
+    <p>链接可能写错了，也可能文章换了地址。可以从下面这几处找找看：</p>
+    <nav aria-label="去别处看看"><a href="/">首页</a><a href="/posts/">全部文章</a><a href="/search/">搜索</a></nav>
   </section>
+  <script is:inline>
+  document.querySelector('.oops-path').textContent = decodeURIComponent(location.pathname);
+  </script>
 </Base>

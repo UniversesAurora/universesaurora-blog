@@ -108,12 +108,12 @@ a { color: inherit; }
 :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible) {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .erratum nav a) {
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .erratum nav a):is(:hover, :focus-visible),
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):is(:hover, :focus-visible),
 a:is(:hover, :focus-visible) > :is(.entry-title > span, .pager a > span, .links .name),
 a.entry-title:is(:hover, :focus-visible) > span {
   color: var(--accent); background-size: 100% 1px;
@@ -365,12 +365,36 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   .toc-inline { display: none; }
 }
 .toc-title { font-size: .875rem; letter-spacing: .2em; color: var(--soft); margin-bottom: .6rem; }
-.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
-.toc ol ol { padding-left: 1.1em; font-size: .95em; }
-.toc li { margin-block: .35em; }
-.toc a { text-decoration: none; color: var(--soft); display: block; padding-block: .1em; transition: color .25s, translate .3s var(--ease); }
+/*
+ * The contents are a tree: subsections sit indented on a fine guide line, a little smaller and
+ * paler at each level, and fold away behind the arrow at the end of their section's line.
+ */
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-block: .3em; }
+.toc-row { display: flex; align-items: flex-start; gap: .25em; }
+/* The number hangs: a title that wraps continues under its own text. */
+.toc a { flex: 1; min-width: 0; text-decoration: none; color: var(--soft); display: grid; grid-template-columns: auto 1fr; padding-block: .1em; transition: color .25s, translate .3s var(--ease); }
 .toc a:is(:hover, :focus-visible) { color: var(--accent); translate: .25em 0; }
 .toc a[aria-current='true'] { color: var(--ink); }
+.toc-n { margin-right: .5em; color: var(--accent); font-variant-numeric: oldstyle-nums; }
+.toc li li .toc-n { opacity: .8; }
+.toc-twisty {
+  flex: none; display: grid; place-items: center; width: 1.5em; height: 1.6em;
+  border: 0; border-radius: 3px; padding: 0; background: none; color: var(--soft); cursor: pointer;
+  transition: color .2s, background-color .2s;
+}
+.toc-twisty:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+.toc-twisty svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate .3s var(--ease); }
+.open > .toc-row > .toc-twisty svg { rotate: 90deg; }
+/* Folding: the subsections' height slides between nothing and their own. */
+.toc-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.open > .toc-sub { grid-template-rows: 1fr; }
+.toc-sub > ol {
+  min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .35s;
+  margin-left: .3em; padding-left: .9em; border-left: 1px dotted var(--rule); font-size: .94em;
+}
+.open > .toc-sub > ol { visibility: visible; transition-delay: 0s; }
+.toc-sub > ol > li:first-child { margin-top: .2em; }
 /*
  * Beside the contents runs a thin rail; a marker on it shows the section being read and slides,
  * overshooting a little, to the next one as the reader moves on (script in posts/[id].astro).
@@ -383,8 +407,6 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   transition: translate .6s cubic-bezier(.34, 1.4, .64, 1), height .6s cubic-bezier(.34, 1.4, .64, 1), opacity .3s;
 }
 .toc-marker.on { opacity: 1; }
-.toc > ol > li { counter-increment: toc; }
-.toc > ol > li > a::before { content: counter(toc) '. '; font-variant-numeric: oldstyle-nums; color: var(--accent); }
 
 .toc-inline { margin-bottom: 2.5rem; border-block: 1px solid var(--rule); font-size: 1rem; }
 .toc-inline summary { cursor: pointer; padding-block: .6rem; letter-spacing: .2em; color: var(--soft); list-style: none; }
@@ -407,7 +429,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 
 /* ---------- Prose ---------- */
 
-.prose { max-width: var(--measure); counter-reset: section figure; }
+.prose { max-width: var(--measure); counter-reset: figure; }
 .prose > * + * { margin-top: 1.05em; }
 
 /* The first letter of an article drops into the first lines. The paragraph holds it, so a
@@ -419,28 +441,18 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   font-family: var(--font-heavy); font-weight: 600; color: var(--accent);
 }
 
-.prose h2 { font-size: 1.45em; margin-top: 2.6em; counter-increment: section; position: relative; }
-/* Section numbers are links to the section (src/lib/markdown/anchors.ts). */
+.prose h2 { font-size: 1.45em; margin-top: 2.6em; }
+/* Section numbers (1, 1.2, 1.2.3, 1.2.3.4) are links to the section (src/lib/markdown/anchors.ts). */
 .prose .anchor {
+  margin-right: .55em;
   text-decoration: none; color: var(--accent);
   font-weight: 400; font-variant-numeric: oldstyle-nums; white-space: nowrap;
-  transition: color .2s, opacity .2s;
+  transition: color .2s;
 }
+.prose .anchor::before { content: attr(data-n); }
 .prose .anchor:hover { color: var(--ink); }
-.prose h2 > .anchor { margin-right: .5em; }
-.prose h2 > .anchor::before { content: '§' counter(section); }
-/* Level-3 headings show a § in the margin when pointed at. */
-.prose h3 { position: relative; }
-.prose h3 > .anchor { position: absolute; right: 100%; margin-right: .5em; opacity: 0; }
-.prose h3 > .anchor::before { content: '§'; }
-.prose h3:hover > .anchor { opacity: .7; }
-.prose h3 > .anchor:hover { opacity: 1; }
-@media (min-width: 64rem) {
-  .prose h2 > .anchor { position: absolute; right: 100%; margin-right: .6em; }
-}
-@media (hover: none) { .prose h3 > .anchor { display: none; } }
 /* The section jumped to glows for a moment. */
-.prose :is(h2, h3):target { animation: arrived 1.8s var(--ease); }
+.prose :is(h2, h3, h4, h5):target { animation: arrived 1.8s var(--ease); }
 @keyframes arrived { from { background: var(--glow); } to { background: transparent; } }
 .prose h3 { font-size: 1.2em; margin-top: 2em; }
 .prose h4, .prose h5, .prose h6 { font-size: 1em; margin-top: 1.8em; }
@@ -473,7 +485,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .prose mark { background: var(--glow); color: inherit; padding-inline: .1em; }
 
 /* Inline code and code blocks. */
-code, kbd, samp, pre { font-family: var(--font-mono); font-size: .86em; }
+code, kbd, samp, pre { font-family: var(--font-mono); font-size: .8em; }
 kbd {
   padding: .05em .4em; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px;
   background: var(--paper); font-size: .75em; white-space: nowrap;
@@ -682,15 +694,19 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 /* ---------- 404 ---------- */
 
-.erratum {
+.not-found {
   max-width: 34rem; margin: 5rem auto 0; padding: 2rem 2.25rem 2.25rem;
-  border: 3px double var(--ink);
   text-align: center;
 }
-.erratum .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: oldstyle-nums; }
-.erratum h1 { font-size: 1.4rem; letter-spacing: .5em; padding-left: .5em; margin: 1rem 0 1.25rem; }
-.erratum p + p { margin-top: .8rem; }
-.erratum nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.5rem; font-size: .9em; }
+.not-found .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: oldstyle-nums; }
+.not-found h1 { font-size: 1.4rem; letter-spacing: .2em; margin: .75rem 0 1.5rem; }
+.not-found .oops {
+  margin: 0 0 1.5rem; padding: .9rem 1.1rem; text-align: left;
+  background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+  font-size: .75rem; line-height: 1.7; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.oops-path { color: var(--accent); }
+.not-found nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.5rem; font-size: .9em; }
 
 /* ---------- Image zoom ---------- */
 
