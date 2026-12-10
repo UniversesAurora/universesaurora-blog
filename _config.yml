@@ -88,7 +88,6 @@ markdown:
     - markdown-it-cjk-breaks
     - markdown-it-container
     - markdown-it-deflist
-    - markdown-it-emoji
     - markdown-it-footnote
     - markdown-it-ins
     - markdown-it-mark
