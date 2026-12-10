@@ -48,3 +48,5 @@ plugins:
 ## CI
 
 `.github/workflows/pages.yml`：推送到 `src` 时构建、检查外部资源、发布；Pull Request 只构建和检查；每周自动检查一次外部资源是否还在。
+
+维护约定见 [AGENTS.md](AGENTS.md)。
