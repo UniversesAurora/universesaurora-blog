@@ -84,7 +84,7 @@
 - 首页做成报纸头版：报头式站名，最新一篇当头条（标签、大标题、开头一段做导语），接着三篇分栏，再往前的列成清单，最后链到「文章」页。
 - 动效克制：翻页淡入淡出、文章标题从列表滑到正文位置、链接下划线展开、页角翻开切换深浅色；都遵从「减少动态效果」。
 - 分享卡片（Open Graph 图片）以后在构建时用排版自动生成，不用封面图。原型暂时没有图片，只有文字信息。
-- 社交链接（Mastodon、Bluesky、Telegram、GitHub、Twitter、Mail）放在「关于」页和页脚，用文字链接，不用图标。上线时关掉 Cloudflare 的邮件地址混淆（Email Obfuscation），否则它会往页面里插脚本。
+- 社交链接（Twitter、Mastodon、Bluesky、Telegram、GitHub、Mail）放在「关于」页和页脚，用文字链接，不用图标。上线时关掉 Cloudflare 的邮件地址混淆（Email Obfuscation），否则它会往页面里插脚本。
 - Mastodon 认证：每页 `<head>` 里有 `<link rel="me">`，页脚和「关于」页的 Mastodon 链接带 `rel="me"`。Mastodon 资料里的博客链接指向首页，2026-12-09 验证通过。
 - 头像只放在「关于」页。
 - 网站只有中文。
