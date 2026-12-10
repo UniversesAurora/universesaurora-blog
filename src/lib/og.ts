@@ -47,7 +47,7 @@ function frame(content: El[], footer: (El | string)[]): El {
 
 // Tags as on the site: Chinese tracked out, Latin words at their normal spacing.
 const tag = (text: string) =>
-  el('div', {}, ...latinRuns(text).map((r) => el('span', { letterSpacing: r.latin ? 0 : 4 }, r.text)));
+  el('div', { alignItems: 'baseline' }, ...latinRuns(text).map((r) => el('span', { letterSpacing: r.latin ? 0 : 4 }, r.text)));
 
 async function render(node: El): Promise<Uint8Array> {
   fontsPromise ??= loadFonts();
@@ -91,7 +91,7 @@ export async function postCard(post: Post) {
   return render(frame([
     el('div', { alignItems: 'baseline', gap: 28, marginBottom: 18 },
       ...(number ? [el('div', { fontSize: 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
-      el('div', { gap: 26, fontSize: 30, color: C.accent, fontWeight: 600 }, ...post.data.tags.slice(0, 4).map(tag))),
+      el('div', { alignItems: 'baseline', gap: 26, fontSize: 30, color: C.accent, fontWeight: 600 }, ...post.data.tags.slice(0, 4).map(tag))),
     el('div', { flexDirection: 'column', fontSize: title.size, fontWeight: 600, lineHeight: 1.3 }, ...title.lines.map((line) => el('div', {}, line))),
   ], [
     el('div', {}, `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
