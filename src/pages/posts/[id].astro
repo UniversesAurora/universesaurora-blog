@@ -47,8 +47,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   </article>
   {(newer || older) && (
     <nav class="pager" aria-label="相邻文章">
-      {older && <a class="prev" href={`/posts/${older.id}/`}><small class="f-heavy">← 上一篇</small><span>{older.data.title}</span></a>}
-      {newer && <a class="next" href={`/posts/${newer.id}/`}><small class="f-heavy">下一篇 →</small><span>{newer.data.title}</span></a>}
+      {older && <a class="prev" href={`/posts/${older.id}/`}><small class="f-heavy">← 上一篇</small><span class="f-heavy">{older.data.title}</span></a>}
+      {newer && <a class="next" href={`/posts/${newer.id}/`}><small class="f-heavy">下一篇 →</small><span class="f-heavy">{newer.data.title}</span></a>}
     </nav>
   )}
   <section class="comments" id="comments" data-giscus={JSON.stringify(giscus)}>

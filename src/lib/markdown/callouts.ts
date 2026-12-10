@@ -12,7 +12,7 @@ export const callouts = defineMdastPlugin({
     const kind = KINDS.has(node.name) ? node.name : 'note';
     const [first, ...rest] = node.children as any[];
     const hasLabel = first?.type === 'paragraph' && first.data?.directiveLabel;
-    const title = hasLabel ? `<p class="callout-title">${escape(text(first))}</p>` : '';
+    const title = hasLabel ? `<p class="callout-title f-heavy">${escape(text(first))}</p>` : '';
     ctx.replaceNode(node, [
       { type: 'html', value: `<aside class="callout callout-${kind}">${title}<div class="callout-body">` },
       ...(hasLabel ? rest : node.children),
