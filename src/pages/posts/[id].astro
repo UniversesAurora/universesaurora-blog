@@ -21,7 +21,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
 <Base title={title} description={excerpt(post)} type="article" section="posts" image={`/og/${post.id}.png`} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
-  <article data-pagefind-body>
+  <article data-pagefind-body class:list={{ "with-toc": showToc }}>
     <header class="article-head">
       <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
       <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>

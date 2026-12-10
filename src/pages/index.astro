@@ -17,7 +17,7 @@ const vt = (id: string) => `view-transition-name: post-${id}`;
         <p class="kicker f-heavy">{lead.data.tags.slice(0, 2).map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
         <h2 class="lead-title"><a href={`/posts/${lead.id}/`} style={vt(lead.id)}>{lead.data.title}</a></h2>
       </div>
-      <p class="dek">{excerpt(lead, 160)}</p>
+      <p class="dek has-initial">{excerpt(lead, 160)}</p>
       <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
     </article>
   )}

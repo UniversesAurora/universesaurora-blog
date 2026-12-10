@@ -10,6 +10,8 @@ const SKIP = new Set(['head', 'script', 'style', 'template', 'noscript', 'code',
 /** Text in these elements uses the semibold fonts. */
 export const HEAVY_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'th', 'dt']);
 export const HEAVY_CLASS = 'f-heavy';
+/** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
+export const INITIAL_CLASS = 'has-initial';
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
 
 /**
@@ -31,6 +33,9 @@ export type PageText = Record<Role, Set<string>>;
 /** Text that page scripts write (button labels), so it is in the fonts too. */
 const SCRIPT_TEXT = '复制已复制展开全部行找到篇没有相关文章。搜索索引加载成功，请稍后再试0123456789';
 
+const textOf = (node: Node): string =>
+  node.type === TEXT_NODE ? node.value : (node.children ?? []).map(textOf).join('');
+
 export function collectPageText(html: string): PageText {
   const out: PageText = { latin: new Set(), 'latin-italic': new Set(), body: new Set(), heavy: new Set() };
   const add = (text: string, heavy: boolean, italic: boolean) => {
@@ -48,6 +53,16 @@ export function collectPageText(html: string): PageText {
       const cls = String(node.attributes?.class ?? '').split(/\s+/);
       heavy ||= HEAVY_TAGS.has(node.name) || cls.includes(HEAVY_CLASS);
       italic ||= ITALIC_TAGS.has(node.name);
+      // Text that is drawn but is not in a text node: placeholders and the values of buttons.
+      for (const attr of ['placeholder', 'value']) {
+        const v = node.attributes?.[attr];
+        if (typeof v === 'string') add(decode(v), heavy, italic);
+      }
+      // ::first-letter takes leading punctuation with the letter.
+      if (cls.includes(INITIAL_CLASS)) {
+        const m = decode(textOf(node)).trimStart().match(/^[\p{P}\s]*./u);
+        if (m) add(m[0], true, italic);
+      }
     }
     for (const c of node.children ?? []) walk(c, heavy, italic);
   };
