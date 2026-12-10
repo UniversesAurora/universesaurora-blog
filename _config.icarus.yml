@@ -44,7 +44,6 @@ navbar:
         归档: /archives
         分类: /categories
         标签: /tags
-        友链: /links
         关于: /about
     links: 
 footer:
@@ -150,12 +149,6 @@ widgets:
     -
         position: left
         type: tags
-    -
-        position: left
-        type: links
-        links:
-            Moeka: https://MoeClue.com/
-            小莫のBase: https://mou.best
     -
         position: right
         type: categories
