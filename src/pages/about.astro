@@ -14,7 +14,7 @@ const show = (url: string) => url.replace(/^mailto:/, '').replace(/^https?:\/\//
   <div class="about">
     <figure class="portrait">
       <Image src={avatar} alt="浮枕的头像" width={144} densities={[1, 2]} format="webp" loading="eager" />
-      <figcaption><span class="f-heavy">{SITE.author}</span><span class="motto" lang="en">{SITE.motto}</span></figcaption>
+      <figcaption><span class="f-heavy">{SITE.author}</span><span class="motto f-italic" lang="en">{SITE.motto}</span></figcaption>
     </figure>
     <div class="prose">
       <Content />

@@ -72,7 +72,7 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
   <header class="masthead wrap">
     <div>
       <h1 class="masthead-title"><a href="/">{SITE.title}</a></h1>
-      <p class="motto" lang="en">{SITE.motto}</p>
+      <p class="motto f-italic" lang="en">{SITE.motto}</p>
     </div>
     <nav class="site-nav f-heavy" aria-label="网站">{nav.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
   </header>

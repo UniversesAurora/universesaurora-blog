@@ -35,6 +35,8 @@ function mathItalic(ch: string): string | undefined {
 /** Text in these elements uses the semibold fonts. */
 export const HEAVY_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'th', 'dt']);
 export const HEAVY_CLASS = 'f-heavy';
+/** Elements set in italic by CSS rather than by <em> carry this class. */
+export const ITALIC_CLASS = 'f-italic';
 /** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
 export const INITIAL_CLASS = 'has-initial';
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
@@ -112,7 +114,7 @@ export function collectPageText(html: string): PageText {
       }
       const cls = String(node.attributes?.class ?? '').split(/\s+/);
       heavy ||= HEAVY_TAGS.has(node.name) || cls.includes(HEAVY_CLASS);
-      italic ||= ITALIC_TAGS.has(node.name);
+      italic ||= ITALIC_TAGS.has(node.name) || cls.includes(ITALIC_CLASS);
       // Text that is drawn but is not in a text node: placeholders and the values of buttons.
       for (const attr of ['placeholder', 'value']) {
         const v = node.attributes?.[attr];

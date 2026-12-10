@@ -28,7 +28,7 @@
 ## 字体
 
 - 字体全部自托管，构建时按每页实际用到的字裁剪（`src/lib/fonts/`）。
-- `src/lib/fonts/collect.ts` 里哪些元素用半粗字体，要和 `src/styles/base.css` 一致，否则裁剪会漏字。页面脚本写出来的文字（按钮文字等）要加进 `collect.ts` 的 `SCRIPT_TEXT`。
+- `src/lib/fonts/collect.ts` 里哪些元素用半粗字体、斜体，要和 `src/styles/base.css` 一致，否则裁剪会漏字：用 CSS 设成半粗或斜体的元素，加 `f-heavy` / `f-italic` 类，不要在样式里单独写 `font-weight` / `font-style`。页面脚本写出来的文字（按钮文字等）要加进 `collect.ts` 的 `SCRIPT_TEXT`。
 - 裁剪只看得到网页里的文字和 `placeholder`/`value` 属性：用 CSS 换字体或生成文字的地方（比如 `::first-letter` 首字下沉，靠 `has-initial` 类标出；`content: attr(...)` 写出的编号）也要让 `collect.ts` 知道。
 
 ## 加载速度
