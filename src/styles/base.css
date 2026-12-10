@@ -218,20 +218,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
  * the corner reflected across the fold: the back of the page, shaded as if it rolls up towards
  * its tip, casting a shadow on the paper underneath and on the page below.
  *
- * With the fold at 30°, a box --size wide: the fold meets the right edge 57.7% of the width
+ * With the fold at 30°, a corner --size wide: the fold meets the right edge 57.7% of the width
  * down (tan 30°), the tip lands half the width in and 86.6% of the width down (sin 60°), which
- * is the box's height. Across the 30° gradients below, the tip is at 20% and the fold at 60%.
+ * is the corner's height. Across the 30° gradients below, the tip is at 20% and the fold at 60%.
  */
 .dog-ear {
-  --size: 2.6rem;
+  --size: 1.8rem;
   --back: color-mix(in oklab, var(--paper-deep) 80%, var(--ink));
+  /* The button is larger than the corner it draws, so the small corner is still easy to tap. */
   position: fixed; top: 0; right: 0; z-index: 5;
-  width: var(--size); height: calc(var(--size) * .866); padding: 0; border: 0;
+  width: 2.75rem; height: 2.25rem; padding: 0; border: 0;
   background: none; cursor: pointer;
   filter: drop-shadow(-2px 3px 3px rgb(0 0 0 / .2)) drop-shadow(-1px 1px 1px rgb(0 0 0 / .1));
+}
+.dog-ear::before, .dog-ear::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: var(--size); height: calc(var(--size) * .866);
   transition: width .4s var(--ease), height .4s var(--ease);
 }
-.dog-ear::before, .dog-ear::after { content: ''; position: absolute; inset: 0; }
 /* What the corner uncovers, darkened along the fold where the flap shades it. */
 .dog-ear::before {
   background:
@@ -246,8 +250,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   clip-path: polygon(0 0, 100% 66.67%, 50% 100%);
   clip-path: shape(from 0% 0%, line to 100% 66.67%, line to 60% 93.33%, curve to 42.5% 85% with 50% 100%, close);
 }
-@media (hover: hover) { .dog-ear:hover { --size: 3.4rem; } }
-.dog-ear:focus-visible { --size: 3.4rem; outline-offset: -4px; }
+@media (hover: hover) { .dog-ear:hover { --size: 3.8rem; } }
+.dog-ear:focus-visible { --size: 3.8rem; outline-offset: -4px; }
 /* ---------- Front page ---------- */
 
 /* Post numbers: lining figures, in the accent colour, larger the more prominent the post. */
