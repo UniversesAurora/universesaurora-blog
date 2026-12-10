@@ -172,11 +172,11 @@ Multicast Domain Name System (response)
 
 于是我直接打开 Process Hacker 搜索 Bonjour，很快发现了一个叫做 `mDNSResponder.exe` 的程序，父进程是 `services.exe` ，他就是 Bonjour 服务。路径是 `C:\Program Files\Bonjour\mDNSResponder.exe`。
 
-![Bonjour 服务](https://s2.loli.net/2024/09/29/Hw4MRCloYxhWNjD.png)
+![Bonjour 服务](/img/posts/bonjour_fix/Hw4MRCloYxhWNjD.webp)
 
 打开 TUN 代理后，我发现 `mDNSResponder.exe` 很快就退出了。`C:\Program Files\Bonjour\` 目录下也没有发现有 log。因此我就去系统日志中寻找，于是找到了文章开头的错误日志。
 
-![错误日志](https://s2.loli.net/2024/09/29/kjrK9usXtPmbS1v.png)
+![错误日志](/img/posts/bonjour_fix/kjrK9usXtPmbS1v.webp)
 
 看起来 `mDNSResponder.exe` 并非正常退出，否则一般也不会触发日志记录，并且是应用程序崩溃事件。这也解释了为什么关闭代理也无法恢复正常：Bonjour 服务并不会自动重启。在我关闭代理并手动启动 Bonjour 服务和 Altserver 后，果然一切恢复了正常。搜了下网上还有其他人也遇到过相同的错误：[Bonjour Service Crashes when Eddie Active - Off-Topic - AirVPN](https://airvpn.org/forums/topic/51827-bonjour-service-crashes-when-eddie-active/)
 
@@ -228,7 +228,7 @@ mov 指令访问了一个不可访问的地址，这个地址就是 r8 寄存器
 
 这个地址是哪里呢，查看内存布局，可以看到该地址正好位于堆栈上方的只读内存段的开头。结合汇编和在 x64dbg 下的调试，这大概率是一个栈溢出错误。
 
-![内存布局](https://s2.loli.net/2024/09/30/hnYrCtyGOU4N6mv.png)
+![内存布局](/img/posts/bonjour_fix/hnYrCtyGOU4N6mv.webp)
 
 于是打开 IDA 开始分析，找到出错位置的伪代码如下：
 
@@ -276,7 +276,7 @@ IPHLPAPI_DLL_LINKAGE ULONG GetAdaptersAddresses(
 
 这个函数的定义具体见：[GetAdaptersAddresses function (iphlpapi.h) - Win32 apps | Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses)，简单来说它会返回系统中所有网卡的详细信息。其中 `0x3E` 为 Flags 参数，其中有一位是 `GAA_FLAG_INCLUDE_PREFIX`，表示要求系统返回 IPv6 和 IPv4 地址的 IP 地址前缀。所有程序调用这个 API 返回的内容应该是一样的，所以我在 Visual Studio 中写了个测试程序调用该 API 来 debug。`PIP_ADAPTER_ADDRESSES->FirstPrefix` 中保存的就是这些前缀了，对于 mihomo TUN 内容如下：
 
-![mihomo TUN 的 FirstPrefix 结构](https://s2.loli.net/2024/09/30/aDZ98hQgJ6LxS4w.png)
+![mihomo TUN 的 FirstPrefix 结构](/img/posts/bonjour_fix/aDZ98hQgJ6LxS4w.webp)
 
 可以看到所有 Prefix 通过 next 链接在一起，第二层 `PrefixLength` 为 `0x7e` 的 Prefix 就是问题所在，它并非8的倍数。
 
@@ -288,15 +288,15 @@ IPHLPAPI_DLL_LINKAGE ULONG GetAdaptersAddresses(
 
 这也就解释了为什么 Clash for Windows 的 TAP 模式不会崩溃，因为即便打开了 IPv6 功能，它的 TAP 网卡依然没有 IPv6 地址，因此就不会执行到错误处。下图为 Clash TAP 的 `FirstUnicastAddress`，可以看到只有一个 IPv4 类型的地址：
 
-![Clash 只有 IPv4 地址](https://s2.loli.net/2024/09/30/eOukEG253aK6MNi.png)
+![Clash 只有 IPv4 地址](/img/posts/bonjour_fix/eOukEG253aK6MNi.webp)
 
 那么如果关闭 mihomo 的 IPv6 功能呢？我测试了一下也不会报错，但查看网卡仍然有 IPv6 地址，此时查看所有 IPv6 Prefix 发现不再有非8倍数的 `PrefixLength` 了。另外物理网卡自动分配的 Prefix 长度也均为8的倍数。
 
 问题的解决方案也很简单，只要将生成掩码的循环的判断条件从不为0修改为大于0即可。对应到汇编代码即将下图的 `jne` 指令修改为 `jg`，对应到程序文件就是将 `0x9140` 偏移处的 `75` 修改为 `7F`。
 
-![崩溃处汇编指令](https://s2.loli.net/2024/09/30/Zuex8yAXFPf7js6.png)
+![崩溃处汇编指令](/img/posts/bonjour_fix/Zuex8yAXFPf7js6.webp)
 
-![修补文件对比](https://s2.loli.net/2024/09/30/ILtHKNnBpeDOgT8.png)
+![修补文件对比](/img/posts/bonjour_fix/ILtHKNnBpeDOgT8.webp)
 
 # 后话
 

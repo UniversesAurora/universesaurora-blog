@@ -2,8 +2,8 @@
 title: 关于
 date: 2022-05-28 16:51:00
 updated: 2022-05-28 16:51:05
-cover: https://cdn.pixabay.com/photo/2020/04/13/14/41/blue-rain-5038666_1280.jpg
-thumbnail: https://cdn.pixabay.com/photo/2020/04/13/14/41/blue-rain-5038666_1280.jpg
+cover: /img/covers/default.webp
+thumbnail: /img/thumbs/default.webp
 toc: true
 ---
 
