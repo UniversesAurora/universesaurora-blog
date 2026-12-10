@@ -7,6 +7,15 @@ export type Post = CollectionEntry<'posts'>;
 export const postUrl = (id: string) => `/posts/${id}/`;
 /** Inline style that lets a post's title glide between the lists and the post (view transitions). */
 export const titleTransition = (id: string) => `view-transition-name: post-${id}`;
+/** The same for its number. */
+export const numberTransition = (id: string) => `view-transition-name: no-${id}`;
+
+/**
+ * A post's number, shown on the front page, the article list and the post: the oldest published
+ * post is 01. `posts` is getPosts()'s list (newest first) and `i` the post's place in it. Drafts
+ * have no number.
+ */
+export const postNumber = (posts: Post[], i: number) => String(posts.length - i).padStart(2, '0');
 
 /** Published posts, newest first: what lists, feeds and the sitemap show. */
 export async function getPosts(): Promise<Post[]> {
