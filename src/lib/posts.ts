@@ -69,3 +69,6 @@ export function readingMinutes(post: Post): number {
 
 /** Link to the article list filtered to one tag. */
 export const tagUrl = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`;
+
+/** `lang` for a tag written in Latin letters, so it is not tracked out like Chinese ones. */
+export const tagLang = (tag: string) => (/^[\x20-\x7e]+$/.test(tag) ? 'en' : undefined);

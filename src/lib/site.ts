@@ -3,6 +3,8 @@ export const SITE = {
   title: '浮枕星海',
   author: '浮枕',
   motto: 'Kernel panic at 0xffff467573696f6e',
+  /** Where the author lives, under the name on the about page (Japanese). */
+  place: '中央図書館断絶の壁分室',
   founded: new Date('2022-05-28T16:51:00+08:00'),
   /** Footer epigraph (Japanese). */
   epigraph: '世界は、あなたのスキで目覚め、変わってゆくものなのですから……',

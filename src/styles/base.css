@@ -162,6 +162,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   letter-spacing: .14em;
   color: var(--accent);
 }
+/* Chinese is tracked out; a word in Latin letters keeps its own spacing. */
+.kicker a[lang='en'] { letter-spacing: .02em; }
 
 .meta { color: var(--soft); font-size: .85em; }
 .meta > * + *::before { content: '·'; margin: 0 .6em; color: var(--rule); }
@@ -779,9 +781,9 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 }
 .portrait img:hover { filter: none; }
 .portrait figcaption { font-size: .9rem; line-height: 1.6; color: var(--soft); }
-/* The name, set larger in ink, over the motto in small italic. */
+/* The name, set larger in ink, over where the author lives. */
 .portrait figcaption > .f-heavy { display: block; font-size: 1.6rem; line-height: 1.3; letter-spacing: .12em; color: var(--ink); }
-.portrait figcaption .motto { display: block; margin-top: .4rem; overflow-wrap: anywhere; }
+.portrait figcaption .place { display: block; margin-top: .4rem; letter-spacing: .05em; }
 .prose .links { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--ink); font-size: .95em; }
 .links li { border-bottom: 1px solid var(--rule); }
 .links a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; }
