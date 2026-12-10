@@ -16,6 +16,16 @@ function* walk(n: any): Generator<any> {
 export const sidenotes = defineHastPlugin({
   name: 'sidenotes',
   after(root, ctx) {
+    // The back links say ↩, which none of the site's fonts has and iOS draws as an emoji.
+    for (const n of walk(root)) {
+      if (isEl(n, 'a') && prop(n, 'dataFootnoteBackref', 'data-footnote-backref') !== undefined) {
+        // Their labels are in English too ("Back to reference 1").
+        const label = String(prop(n, 'ariaLabel', 'aria-label') ?? '').replace(/^Back to reference (.+)$/, '回到注释 $1 的引用处');
+        const properties = { ...n.properties };
+        delete properties['aria-label'];
+        ctx.replaceNode(n, { ...n, properties: { ...properties, ariaLabel: label }, children: kids(n).map((c: any) => (c.type === 'text' ? { ...c, value: c.value.replace('↩', '↑') } : c)) });
+      }
+    }
     const notes = new Map<string, any[]>();
     for (const n of walk(root)) {
       if (!isEl(n, 'li') || !String(prop(n, 'id') ?? '').startsWith('user-content-fn-')) continue;
