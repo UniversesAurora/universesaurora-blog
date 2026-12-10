@@ -17,7 +17,6 @@
 ## 写文章
 
 - 图片都放本站，用 WebP，不用图床和外站图片。文章里的图片放 `source/img/posts/<文章文件名>/`；封面放 `source/img/covers/<文件名>.webp`（宽不超过 1280），缩略图放 `source/img/thumbs/<文件名>.webp`（192×192），没有专门封面就用 `default.webp`（新建文章的模板已经填好）。侧栏的小图会把原图整张下载下来，所以缩略图要单独做小图。Logo 显示高度 28px，头像 128px，原图不用太大。
-- Markdown 只开了文章用到的插件（脚注、中文断行），其余在 `_config.yml` 的 `markdown.plugins` 里按需加。
 - MathJax 全站关闭，有公式的文章在头信息里写 `plugins:` / `mathjax: true`，只有这篇加载。
 - 评论（giscus）按页面标题对应仓库 Discussions 里的讨论（Announcements 分类）。改了文章标题，要把对应讨论的标题也改掉。仓库上要一直装着 giscus App。
 
