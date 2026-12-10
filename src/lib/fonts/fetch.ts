@@ -1,4 +1,5 @@
-// Downloads a pinned font once into node_modules/.cache/site-fonts and checks its hash.
+// Downloads a pinned font once into node_modules/.cache/site-fonts and checks its hash. Files
+// are kept under their hash, so two faces cut from one file share the download.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ const CACHE = join(process.cwd(), 'node_modules', '.cache', 'site-fonts');
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 
 export async function fontFile(font: FontSource): Promise<string> {
-  const path = join(CACHE, `${font.id}.ttf`);
+  const path = join(CACHE, `${font.sha256.slice(0, 16)}.ttf`);
   if (existsSync(path)) return path;
   await mkdir(CACHE, { recursive: true });
   const res = await fetch(font.url);

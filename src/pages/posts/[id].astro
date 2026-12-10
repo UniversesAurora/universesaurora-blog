@@ -18,13 +18,15 @@ const { Content, headings } = await render(post);
 const { title, date, updated, tags } = post.data;
 const toc = headings.filter((h) => h.depth <= 3 && h.slug !== 'footnote-label');
 const showToc = toc.filter((h) => h.depth === 2).length >= 3;
+// Footnotes become notes in the margin on wide screens.
+const hasNotes = /\[\^[^\]]+\]:/.test(post.body ?? '');
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
 <Base title={title} description={excerpt(post)} type="article" section="posts" image={`/og/${post.id}.png`} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
-  <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc }}>
+  <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
       <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
       <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
@@ -58,8 +60,17 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     // Copy buttons on code blocks, and folding for long ones.
     var icon = function (cls, d) { return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' };
     var copyIcons = icon('idle', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>') + icon('done', '<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+    var wrapIcon = icon('', '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4"/><path d="M15 15.5L12.5 18l2.5 2.5"/><path d="M4 18h5"/>');
     document.querySelectorAll('.code-block').forEach(function (block) {
-      var pre = block.querySelector('pre');
+      var pre = block.querySelector('pre'), tools = document.createElement('div');
+      tools.className = 'code-tools';
+      // Wrap long lines, for this block.
+      var w = document.createElement('button');
+      w.type = 'button'; w.className = 'code-wrap'; w.title = w.ariaLabel = '自动换行'; w.innerHTML = wrapIcon;
+      w.setAttribute('aria-pressed', 'false');
+      w.addEventListener('click', function () {
+        w.setAttribute('aria-pressed', String(block.classList.toggle('wrapped')));
+      });
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'copy'; b.title = b.ariaLabel = '复制代码'; b.innerHTML = copyIcons;
       b.addEventListener('click', function () {
@@ -68,7 +79,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           setTimeout(function () { delete b.dataset.done; b.title = b.ariaLabel = '复制代码' }, 1600);
         });
       });
-      block.querySelector('.code-head').append(b);
+      tools.append(w, b);
+      block.querySelector('.code-head').append(tools);
       // Blocks longer than 24 lines scroll inside the frame until opened.
       var lines = pre.querySelectorAll('.line').length;
       if (lines > 24) {

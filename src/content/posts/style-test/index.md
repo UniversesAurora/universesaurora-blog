@@ -185,11 +185,19 @@ qemu-system-x86_64 -machine pc,nvdimm=on -m 4G,slots=4,maxmem=32G -object memory
  		return -EINVAL;
 ```
 
-没有语言的代码：
+没有语言的代码（不显示语言名）；中英文混排时，一个汉字正好占两个英文字符的宽度，用空格对齐的内容不会错位：
 
 ```
-plain text block
-没有语法高亮
+IPv6 地址 . . . . . . . . . . : 2001:db8::200(首选)
+子网掩码  . . . . . . . . . . : 255.255.255.0
+DNS 服务器  . . . . . . . . . : 2001:db8::1
+Default Gateway . . . . . . . : 192.168.2.1
+```
+
+很长的一行可以点代码块右上角的换行按钮自动换行：
+
+```text
+这是一行很长很长的日志输出，内容超出了代码框的宽度：[2024-09-30 21:37:00] mDNSResponder: Bonjour service failed to register on interface en0 because of an IPv6 stack overflow in the packet handler.
 ```
 
 ## 表格
@@ -208,6 +216,10 @@ plain text block
 
 $$
 \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+$$
+\text{圆的面积} = \pi r^2, \qquad \text{当 } r = 2 \text{ 时，面积为 } 4\pi
 $$
 
 $$
