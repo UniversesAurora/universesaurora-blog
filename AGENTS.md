@@ -16,7 +16,8 @@
 
 ## 写文章
 
-- 封面放 `source/img/covers/<文件名>.webp`（宽不超过 1280），缩略图放 `source/img/thumbs/<文件名>.webp`（192×192）。不要引用外站大图：侧栏的小图也会把原图整张下载下来。Logo 显示高度 28px，头像 128px，原图不用太大。
+- 图片都放本站，用 WebP，不用图床和外站图片。文章里的图片放 `source/img/posts/<文章文件名>/`；封面放 `source/img/covers/<文件名>.webp`（宽不超过 1280），缩略图放 `source/img/thumbs/<文件名>.webp`（192×192），没有专门封面就用 `default.webp`（新建文章的模板已经填好）。侧栏的小图会把原图整张下载下来，所以缩略图要单独做小图。Logo 显示高度 28px，头像 128px，原图不用太大。
+- Markdown 只开了文章用到的插件（脚注、中文断行），其余在 `_config.yml` 的 `markdown.plugins` 里按需加。
 - MathJax 全站关闭，有公式的文章在头信息里写 `plugins:` / `mathjax: true`，只有这篇加载。
 - 评论（giscus）按页面标题对应仓库 Discussions 里的讨论（Announcements 分类）。改了文章标题，要把对应讨论的标题也改掉。仓库上要一直装着 giscus App。
 
@@ -28,6 +29,7 @@
 - 统计、计数之类的第三方脚本加进 `scripts/load-late.js`，等页面加载完再请求。
 - 只在部分页面用到的插件样式表，按 `scripts/async-plugin-css.js` 的办法异步加载。
 - CDN 优先 npmmirror（国内快）；npmmirror 没有的包在 `_config.icarus.yml` 的 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。
+- 不再维护的前端组件不要用，能关掉就关掉（比如已去掉的 cookieconsent 提示框）。
 - 测国内访问速度和第三方服务能不能用时，要用不经过代理、也不拦截统计类域名的网络，否则结果不准。
 
 ## Cloudflare
@@ -38,3 +40,5 @@
 ## 依赖更新
 
 Dependabot 每月提 PR：小版本合在一个 PR 里，CI 通过就可以合并；大版本（比如主题升级）单独提，先本地预览，确认外观没变再合并。
+
+页面从 CDN 加载的库版本大多由主题决定，Dependabot 管不到。`_config.icarus.yml` 的 `providers.cdn_overrides` 里给 highlight.js、jQuery、pace-js 指定了比主题更新的版本，升级主题或定期检查时，用 `npm view <包名> version` 看有没有新版本，改了之后在浏览器里试一遍代码高亮、复制、折叠、图片放大、搜索和返回顶部。
