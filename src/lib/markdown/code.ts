@@ -13,7 +13,7 @@ const NAMES: Record<string, string> = {
   js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', html: 'HTML', css: 'CSS',
   json: 'JSON', yaml: 'YAML', yml: 'YAML', toml: 'TOML', ini: 'INI', xml: 'XML', sql: 'SQL', diff: 'Diff',
   log: 'Log', makefile: 'Makefile', dockerfile: 'Dockerfile', nginx: 'Nginx', asm: 'Assembly', md: 'Markdown',
-  markdown: 'Markdown', plaintext: '文本', text: '文本', txt: '文本',
+  markdown: 'Markdown', plaintext: '', text: '', txt: '',
 };
 
 const el = (tagName: string, className: string, children: any[] = []) =>
@@ -35,6 +35,7 @@ export const codeFrame: ShikiTransformer = {
   },
   root(root) {
     const lang = String(this.options.lang ?? 'plaintext').toLowerCase();
+    // Plain text shows no name.
     const name = NAMES[lang] ?? lang.charAt(0).toUpperCase() + lang.slice(1);
     const head = el('div', 'code-head', [el('span', 'code-lang', [{ type: 'text', value: name }])]);
     root.children = [el('div', 'code-block', [head, ...root.children]) as any];

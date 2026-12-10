@@ -15,9 +15,25 @@ export interface FontSource {
   axes?: Record<string, number | { min: number; max: number; default?: number }>;
   /** OpenType features to keep; all are kept when unset. */
   features?: string[];
+  /** Extra @font-face descriptors, e.g. size-adjust. */
+  descriptors?: string;
   /** Which text the face draws (see collect.ts). */
-  role: 'latin' | 'latin-italic' | 'body' | 'heavy';
+  role: Role;
 }
+
+/**
+ * latin, latin-italic, body, heavy: text (Source Serif 4, Zhuque Fangsong, Source Han Serif 600).
+ * mono, mono-cjk: code (Roboto Mono, LXGW WenKai Mono). math, math-cjk: formulas (STIX Two
+ * Math, and Source Han Serif at 400 for Chinese in them).
+ */
+export type Role = 'latin' | 'latin-italic' | 'body' | 'heavy' | 'mono' | 'mono-cjk' | 'math' | 'math-cjk';
+
+/**
+ * Code mixes the two monospaced fonts: Roboto Mono's letters are 0.6em wide and LXGW WenKai
+ * Mono's Chinese 1em. Scaled to 0.55em and 1.1em, one Chinese character takes exactly two
+ * columns, so text aligned with spaces (tables printed by tools) stays aligned.
+ */
+const MONO_ADJUST = { latin: 'size-adjust:91.667%', cjk: 'size-adjust:110%' };
 
 /**
  * OpenType features kept in the Latin fonts: kerning, ligatures, accents, and old-style and
@@ -67,5 +83,44 @@ export const FONTS: FontSource[] = [
     weight: '600',
     axes: { wght: 600 },
     role: 'heavy',
+  },
+  {
+    id: 'roboto-mono',
+    family: 'Roboto Mono',
+    url: `${GOOGLE_FONTS}/robotomono/RobotoMono%5Bwght%5D.ttf`,
+    sha256: '66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b',
+    weight: '400',
+    axes: { wght: 400 },
+    features: ['ccmp', 'locl', 'mark', 'mkmk'],
+    descriptors: MONO_ADJUST.latin,
+    role: 'mono',
+  },
+  {
+    id: 'lxgw-wenkai-mono',
+    family: 'LXGW WenKai Mono',
+    url: 'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKaiMono-Regular.ttf',
+    sha256: '895ce1d2fa00d5ca3bec0329d38e3190454f4b5fa7b4733f491c419faf9753a1',
+    weight: '400',
+    descriptors: MONO_ADJUST.cjk,
+    role: 'mono-cjk',
+  },
+  {
+    // The STI Pub companies' (AMS, AIP, ACS, IEEE, Elsevier, Wiley) font for maths, with an
+    // OpenType MATH table: the browser builds fractions, roots and large brackets from it.
+    id: 'stix-two-math',
+    family: 'STIX Two Math',
+    url: `${GOOGLE_FONTS}/stixtwomath/STIXTwoMath-Regular.ttf`,
+    sha256: '562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de',
+    weight: '400',
+    role: 'math',
+  },
+  {
+    id: 'source-han-serif-text',
+    family: 'Source Han Serif Text',
+    url: `${GOOGLE_FONTS}/notoserifsc/NotoSerifSC%5Bwght%5D.ttf`,
+    sha256: '050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9',
+    weight: '400',
+    axes: { wght: 400 },
+    role: 'math-cjk',
   },
 ];

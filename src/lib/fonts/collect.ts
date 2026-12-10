@@ -2,11 +2,31 @@
 // cut down to exactly those characters. Keep the selectors here in step with the CSS that
 // assigns the fonts (src/styles/base.css: --font-heavy, code and math).
 import { parse, ELEMENT_NODE, TEXT_NODE, type Node } from 'ultrahtml';
+import type { Role } from './sources.ts';
 
-export type Role = 'latin' | 'latin-italic' | 'body' | 'heavy';
+export type { Role };
 
-/** Text in these elements is not drawn with the site's text fonts (or not drawn at all). */
-const SKIP = new Set(['head', 'script', 'style', 'template', 'noscript', 'code', 'pre', 'kbd', 'samp', 'math', 'svg', 'textarea']);
+/** Text in these elements is not drawn (or not with the site's fonts). */
+const SKIP = new Set(['head', 'script', 'style', 'template', 'noscript', 'svg', 'textarea', 'annotation', 'annotation-xml']);
+/** Text in these elements is drawn with the monospaced fonts. */
+const MONO_TAGS = new Set(['code', 'pre', 'kbd', 'samp']);
+/** Chinese characters and punctuation: in code and formulas, these come from the Chinese fonts. */
+const isCjk = (ch: string) => /[\p{Script=Han}\u3000-\u303f\uff00-\uffef\u2e80-\u2fdf]/u.test(ch);
+
+/**
+ * MathML draws a single-letter variable (<mi>x</mi>) in italic by switching to the letter's
+ * code point among the Mathematical Alphanumeric Symbols (x → 𝑥), so the maths font needs those.
+ */
+function mathItalic(ch: string): string | undefined {
+  const cp = ch.codePointAt(0)!;
+  if (ch === 'h') return '\u210e';
+  if (cp >= 0x41 && cp <= 0x5a) return String.fromCodePoint(0x1d434 + cp - 0x41);
+  if (cp >= 0x61 && cp <= 0x7a) return String.fromCodePoint(0x1d44e + cp - 0x61);
+  if (cp >= 0x391 && cp <= 0x3a9) return String.fromCodePoint(0x1d6e2 + cp - 0x391);
+  if (cp >= 0x3b1 && cp <= 0x3c9) return String.fromCodePoint(0x1d6fc + cp - 0x3b1);
+  if (cp === 0x131) return '\u{1d6a4}';
+  if (cp === 0x237) return '\u{1d6a5}';
+}
 /** Text in these elements uses the semibold fonts. */
 export const HEAVY_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'th', 'dt']);
 export const HEAVY_CLASS = 'f-heavy';
@@ -37,7 +57,9 @@ const textOf = (node: Node): string =>
   node.type === TEXT_NODE ? node.value : (node.children ?? []).map(textOf).join('');
 
 export function collectPageText(html: string): PageText {
-  const out: PageText = { latin: new Set(), 'latin-italic': new Set(), body: new Set(), heavy: new Set() };
+  const out = Object.fromEntries(
+    (['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-cjk', 'math', 'math-cjk'] as Role[]).map((r) => [r, new Set<string>()]),
+  ) as PageText;
   const add = (text: string, heavy: boolean, italic: boolean) => {
     for (const ch of text) {
       const cp = ch.codePointAt(0)!;
@@ -46,10 +68,41 @@ export function collectPageText(html: string): PageText {
       else out[heavy ? 'heavy' : 'body'].add(ch);
     }
   };
-  const walk = (node: Node, heavy: boolean, italic: boolean) => {
-    if (node.type === TEXT_NODE) return add(decode(node.value), heavy, italic);
+  // Code: Roboto Mono draws Latin text, LXGW WenKai Mono Chinese; other symbols (box drawing)
+  // are left to the system's monospaced font, whose widths suit them better.
+  const addMono = (text: string) => {
+    for (const ch of text) {
+      if (/\s/.test(ch)) continue;
+      if (isLatin(ch.codePointAt(0)!)) out.mono.add(ch);
+      else if (isCjk(ch)) out['mono-cjk'].add(ch);
+    }
+  };
+  const addMath = (text: string, variable: boolean) => {
+    for (const ch of text) {
+      if (/\s/.test(ch)) continue;
+      if (isCjk(ch)) { out['math-cjk'].add(ch); continue; }
+      out.math.add(ch);
+      const it = variable && mathItalic(ch);
+      if (it) out.math.add(it);
+    }
+  };
+  const walk = (node: Node, heavy: boolean, italic: boolean, mode: 'text' | 'mono' | 'math' = 'text') => {
+    if (node.type === TEXT_NODE) {
+      const text = decode(node.value);
+      if (mode === 'mono') return addMono(text);
+      if (mode === 'math') return addMath(text, false);
+      return add(text, heavy, italic);
+    }
     if (node.type === ELEMENT_NODE) {
       if (SKIP.has(node.name)) return;
+      if (mode === 'text' && MONO_TAGS.has(node.name)) mode = 'mono';
+      if (node.name === 'math') mode = 'math';
+      // The radical sign is drawn by the browser from the font, not written in the page.
+      if (node.name === 'msqrt' || node.name === 'mroot') out.math.add('\u221a');
+      if (mode === 'math' && node.name === 'mi' && !node.attributes?.mathvariant) {
+        const text = decode(textOf(node)).trim();
+        if ([...text].length === 1) addMath(text, true);
+      }
       const cls = String(node.attributes?.class ?? '').split(/\s+/);
       heavy ||= HEAVY_TAGS.has(node.name) || cls.includes(HEAVY_CLASS);
       italic ||= ITALIC_TAGS.has(node.name);
@@ -64,7 +117,7 @@ export function collectPageText(html: string): PageText {
         if (m) add(m[0], true, italic);
       }
     }
-    for (const c of node.children ?? []) walk(c, heavy, italic);
+    for (const c of node.children ?? []) walk(c, heavy, italic, mode);
   };
   walk(parse(html), false, false);
   add(SCRIPT_TEXT, false, false);

@@ -82,9 +82,15 @@ const range = (chars: Iterable<string>) => {
  * Chinese fonts (the same split as isLatin in collect.ts). */
 const LATIN_RANGE = 'U+20-B6,U+B8-24F,U+2000-2013,U+2016-2017,U+201A-201B,U+201E-2025,U+2027-206F,U+20AC,U+2122';
 
-const face = (font: FontSource, url: string, unicodeRange = font.role.startsWith('latin') ? LATIN_RANGE : undefined) =>
+/** Chinese fonts: split into slices, each page lists the slices it needs. */
+const SLICED = new Set<Role>(['body', 'heavy', 'mono-cjk', 'math-cjk']);
+/** Fonts for the first screen, preloaded; code and formulas load when they are drawn. */
+const PRELOAD = new Set<Role>(['latin', 'body', 'heavy']);
+
+const face = (font: FontSource, url: string, unicodeRange = font.role.startsWith('latin') || font.role === 'mono' ? LATIN_RANGE : undefined) =>
   `@font-face{font-family:"${font.family}";src:url(${url}) format("woff2");font-weight:${font.weight};` +
-  `font-style:${font.style ?? 'normal'};font-display:swap${unicodeRange ? `;unicode-range:${unicodeRange}` : ''}}`;
+  `font-style:${font.style ?? 'normal'};font-display:swap${unicodeRange ? `;unicode-range:${unicodeRange}` : ''}` +
+  `${font.descriptors ? `;${font.descriptors}` : ''}}`;
 
 /** @font-face rules that point at the full fonts, for the dev server. */
 export function devFontFaces(): string {
@@ -127,7 +133,7 @@ export default function siteFonts(): AstroIntegration {
         await mkdir(join(root, OUT_DIR), { recursive: true });
         const slices: Slice[] = [];
         for (const font of FONTS) {
-          const groups = font.role === 'body' || font.role === 'heavy'
+          const groups = SLICED.has(font.role)
             ? groupChars([...pages.values()].map((p) => p.text[font.role]))
             : [[...new Set([...pages.values()].flatMap((p) => [...p.text[font.role]]))]];
           const source = await readFont(font);
@@ -146,10 +152,9 @@ export default function siteFonts(): AstroIntegration {
           const all = html.includes(PLACEHOLDER_ALL);
           const needed = slices.filter((s) => [...text[s.font.role]].some((c) => s.chars.has(c)));
           const used = all ? slices : needed;
-          const css = used.map((s) => face(s.font, s.url, s.font.role === 'body' || s.font.role === 'heavy' ? range(s.chars) : undefined)).join('');
-          // Preload what the first screen needs: everything except italics.
+          const css = used.map((s) => face(s.font, s.url, SLICED.has(s.font.role) ? range(s.chars) : undefined)).join('');
           const preload = needed
-            .filter((s) => s.font.role !== 'latin-italic')
+            .filter((s) => PRELOAD.has(s.font.role))
             .map((s) => `<link rel="preload" href="${s.url}" as="font" type="font/woff2" crossorigin>`)
             .join('');
           await writeFile(file, html.replace(all ? PLACEHOLDER_ALL : PLACEHOLDER, `${preload}<style>${css}</style>`));

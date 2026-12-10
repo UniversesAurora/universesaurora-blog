@@ -4,7 +4,8 @@
  *
  * Colours: see DESIGN.md ("紫墨").
  *
- * Fonts: Latin text uses Source Serif 4; Chinese body text uses Zhuque Fangsong; headings, bold
+ * Fonts (src/lib/fonts/sources.ts): code uses Roboto Mono and LXGW WenKai Mono, formulas STIX Two
+ * Math. Latin text uses Source Serif 4; Chinese body text uses Zhuque Fangsong; headings, bold
  * and interface text use Source Han Serif at 600. Which elements count as "heavy" must match
  * HEAVY_TAGS and HEAVY_CLASS in src/lib/fonts/collect.ts, which cuts the fonts down.
  */
@@ -31,7 +32,10 @@
 
   --font-text: 'Source Serif 4', 'Zhuque Fangsong', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
   --font-heavy: 'Source Serif 4', 'Source Han Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace;
+  /* Code: Roboto Mono and LXGW WenKai Mono, sized so one Chinese character is two columns. */
+  --font-mono: 'Roboto Mono', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  /* Formulas: STIX Two Math; Chinese in them, Source Han Serif. */
+  --font-math: 'STIX Two Math', 'Source Han Serif Text', 'Cambria Math', math;
 
   --measure: 34em;
   --gutter: clamp(1.25rem, 5vw, 3rem);
@@ -123,6 +127,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 
 ::selection { background: var(--glow); color: var(--ink); }
+
+/* Scrollbars: thin, in the paper's own colours (code, tables, contents, the page). */
+:root { scrollbar-color: color-mix(in oklab, var(--soft) 50%, transparent) transparent; }
+* { scrollbar-width: thin; }
+/* Browsers without scrollbar-color (older Safari) use these. */
+::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 4px; background: color-mix(in oklab, var(--soft) 45%, transparent); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--soft) 70%, transparent); }
+::-webkit-scrollbar-corner { background: transparent; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -327,6 +340,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
  */
 .article-body { position: relative; }
 .article-head, .article-body, .colophon, .pager, .comments { max-width: var(--measure); margin-inline: auto; }
+/* Without contents beside it, the centred column is a little wider (38 instead of 34 characters). */
+main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
+@media (min-width: 88rem) { main:has(> .no-toc) { --measure: 38em; } }
 @media (min-width: 66rem) and (width < 88rem) {
   article:has(.sidenote) :is(.article-head, .article-body, .colophon), article:has(.sidenote) ~ :is(.pager, .comments) { margin-inline: 0; }
   article:has(.sidenote) .article-head { max-width: 52rem; }
@@ -342,7 +358,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .toc-side {
     display: block; grid-column: 1; grid-row: 1;
     position: sticky; top: 2.5rem; align-self: start;
-    max-height: calc(100vh - 5rem); overflow-y: auto;
+    max-height: calc(100vh - 5rem); overflow-y: auto; overflow-x: clip;
+    scrollbar-gutter: stable;
     font-size: 1rem; line-height: 1.6;
   }
   .toc-inline { display: none; }
@@ -456,7 +473,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .prose mark { background: var(--glow); color: inherit; padding-inline: .1em; }
 
 /* Inline code and code blocks. */
-code, kbd, samp, pre { font-family: var(--font-mono); font-size: .8em; }
+code, kbd, samp, pre { font-family: var(--font-mono); font-size: .86em; }
 kbd {
   padding: .05em .4em; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px;
   background: var(--paper); font-size: .75em; white-space: nowrap;
@@ -485,16 +502,20 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   font-size: .8rem; letter-spacing: .06em; color: var(--soft);
 }
 .code-lang { line-height: 2; }
-.copy {
+.code-tools { display: flex; gap: .15rem; margin-left: auto; }
+.copy, .code-wrap {
   display: grid; place-items: center;
   width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 3px;
   background: none; color: var(--soft); cursor: pointer;
   transition: color .2s, background-color .2s;
 }
-.copy svg { width: 1.05rem; height: 1.05rem; }
+.copy svg, .code-wrap svg { width: 1.05rem; height: 1.05rem; }
 .copy .done, .copy[data-done] .idle { display: none; }
 .copy[data-done] .done { display: block; }
-.copy:hover, .copy[data-done] { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+.copy:hover, .copy[data-done], .code-wrap:hover, .code-wrap[aria-pressed='true'] { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
+/* Wrapped code: long lines continue on the next line, under their own text, not the number. */
+.code-block.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 2.7em; text-indent: -2.7em; }
 .prose pre {
   margin: 0;
   padding: .9rem min(var(--gutter), 1.5rem) 1rem;
@@ -559,7 +580,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .task-list-item input { margin: 0 .5em 0 0; accent-color: var(--accent); vertical-align: -.1em; }
 
 /* Maths is MathML, drawn by the browser. */
-math { font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math; font-size: 1.05em; }
+math { font-family: var(--font-math); font-size: 1.05em; }
 math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
 
 /* Footnotes: a list at the end on narrow screens, notes in the right margin on wide ones. */
@@ -646,7 +667,8 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .portrait img {
   display: block; width: 100%; height: auto; aspect-ratio: 1;
   border-radius: 2px; box-shadow: 0 0 0 1px var(--rule), .4rem .4rem 0 var(--paper-deep);
-  filter: grayscale(1) sepia(.25) contrast(1.05);
+  /* Faded, like an old print; full colour when pointed at. */
+  filter: saturate(.5) sepia(.2) contrast(.92) brightness(1.04);
   transition: filter .6s var(--ease);
 }
 .portrait img:hover { filter: none; }
@@ -701,7 +723,7 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 @media print {
   html { background: none; }
-  .site-head nav, .dog-ear, .progress, .toc-side, .toc-inline, .comments, .pager, .copy, .unfold { display: none !important; }
+  .site-head nav, .dog-ear, .progress, .toc-side, .toc-inline, .comments, .pager, .code-tools, .unfold { display: none !important; }
   .code-block.folded pre { max-height: none; mask-image: none; }
   .article-body { display: block; padding: 0; }
   .sidenote { display: none !important; }
