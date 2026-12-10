@@ -18,6 +18,7 @@ const open = tree.length === 1;
   </nav>
 ) : (
   <nav class="toc" aria-label="目录">
+    <span class="toc-marker" aria-hidden="true"></span>
     <TocList entries={tree} open={open} />
   </nav>
 )}

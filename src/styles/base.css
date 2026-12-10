@@ -409,6 +409,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
  * overshooting a little, to the next one as the reader moves on (script in posts/[id].astro).
  */
 .toc > ol { border-left: 1px solid var(--rule); padding-left: 1rem; }
+.toc:not(.toc-side) { position: relative; }
 .toc-marker {
   position: absolute; left: 0; top: 0; width: 3px; margin-left: -1px;
   height: var(--h, 0); translate: 0 var(--y, 0);
@@ -461,7 +462,6 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   background: var(--soft); -webkit-mask: var(--plus) center / 1rem no-repeat; mask: var(--plus) center / 1rem no-repeat;
 }
 .toc-close:hover { background: var(--accent); }
-.toc-sheet a[aria-current='true'] { color: var(--accent); }
 @media (min-width: 88rem) { .toc-fab, .toc-sheet { display: none; } }
 
 /* Reading progress: a hairline down the left edge of the window. */
