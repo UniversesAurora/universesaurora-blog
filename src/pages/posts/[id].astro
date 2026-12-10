@@ -17,8 +17,8 @@ const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, date, updated, tags } = post.data;
 const toc = headings.filter((h) => h.depth >= 2 && h.slug !== 'footnote-label');
-// Contents for articles with four or more sections (counting subsections).
-const showToc = toc.length >= 4;
+// Every article with headings has contents.
+const showToc = toc.length > 0;
 // Footnotes become notes in the margin on wide screens.
 const hasNotes = /\[\^[^\]]+\]:/.test(post.body ?? '');
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;

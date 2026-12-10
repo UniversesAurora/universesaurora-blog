@@ -17,7 +17,7 @@ const NAMES: Record<string, string> = {
 };
 
 const el = (tagName: string, className: string, children: any[] = []) =>
-  ({ type: 'element', tagName, properties: { className: [className] }, children });
+  ({ type: 'element', tagName, properties: { className: className.split(' ') }, children });
 
 export const codeFrame: ShikiTransformer = {
   name: 'code-frame',
@@ -37,7 +37,7 @@ export const codeFrame: ShikiTransformer = {
     const lang = String(this.options.lang ?? 'plaintext').toLowerCase();
     // Plain text shows no name.
     const name = NAMES[lang] ?? lang.charAt(0).toUpperCase() + lang.slice(1);
-    const head = el('div', 'code-head', [el('span', 'code-lang', [{ type: 'text', value: name }])]);
+    const head = el('div', 'code-head', [el('span', 'code-lang f-heavy', [{ type: 'text', value: name }])]);
     root.children = [el('div', 'code-block', [head, ...root.children]) as any];
   },
 };

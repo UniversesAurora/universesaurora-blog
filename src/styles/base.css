@@ -184,7 +184,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* The front page's masthead: rules above and below, the name set large. */
 .masthead { padding-top: 2.5rem; text-align: center; }
 .masthead-line {
-  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;
   border-block: 1px solid var(--ink);
   padding-block: .35rem;
   font-size: .875rem; letter-spacing: .08em; color: var(--soft);
@@ -442,14 +442,14 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 }
 
 .prose h2 { font-size: 1.45em; margin-top: 2.6em; }
-/* Section numbers (1, 1.2, 1.2.3, 1.2.3.4) are links to the section (src/lib/markdown/anchors.ts). */
+/* Section numbers (§1, §1.2, §1.2.3, §1.2.3.4) are links to the section (src/lib/markdown/anchors.ts). */
 .prose .anchor {
   margin-right: .55em;
   text-decoration: none; color: var(--accent);
   font-weight: 400; font-variant-numeric: oldstyle-nums; white-space: nowrap;
   transition: color .2s;
 }
-.prose .anchor::before { content: attr(data-n); }
+.prose .anchor::before { content: '§' attr(data-n); }
 .prose .anchor:hover { color: var(--ink); }
 /* The section jumped to glows for a moment. */
 .prose :is(h2, h3, h4, h5):target { animation: arrived 1.8s var(--ease); }
@@ -497,40 +497,44 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   overflow-wrap: anywhere;
 }
 /*
- * Code blocks (framed at build time by src/lib/markdown/code.ts): a header with the language and
- * a copy button, then the code. Long blocks are folded: they scroll inside the frame until opened.
+ * Code blocks (framed at build time by src/lib/markdown/code.ts) are set like a listing in a book:
+ * an ink rule above, a fine one below, the language named over the code like a tag over a title,
+ * a margin of line numbers behind a hairline. Long blocks are folded: they scroll until opened.
  */
 .code-block {
   position: relative;
+  margin-block: 1.75em;
   margin-inline: calc(-1 * min(var(--gutter), 1.5rem));
-  background: var(--code-bg);
-  border-block: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--code-bg) 70%, transparent);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
-@media (min-width: 48rem) { .code-block { border: 1px solid var(--rule); border-radius: 4px; } }
 .code-head {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .2rem .35rem .2rem min(var(--gutter), 1.5rem);
-  border-bottom: 1px solid var(--rule);
-  font-size: .8rem; letter-spacing: .06em; color: var(--soft);
+  min-height: 2.1rem;
+  padding: .15rem .3rem 0 min(var(--gutter), 1.5rem);
+  font-size: .75rem; letter-spacing: .12em; color: var(--accent);
 }
-.code-lang { line-height: 2; }
-.code-tools { display: flex; gap: .15rem; margin-left: auto; }
+.code-lang:empty { display: none; }
+.code-tools { display: flex; gap: .1rem; margin-left: auto; opacity: .7; transition: opacity .2s; }
+.code-block:is(:hover, :focus-within) .code-tools { opacity: 1; }
+@media (hover: none) { .code-tools { opacity: 1; } }
 .copy, .code-wrap {
   display: grid; place-items: center;
-  width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 3px;
+  width: 1.85rem; height: 1.85rem; padding: 0; border: 0; border-radius: 3px;
   background: none; color: var(--soft); cursor: pointer;
   transition: color .2s, background-color .2s;
 }
-.copy svg, .code-wrap svg { width: 1.05rem; height: 1.05rem; }
+.copy svg, .code-wrap svg { width: .95rem; height: .95rem; }
 .copy .done, .copy[data-done] .idle { display: none; }
 .copy[data-done] .done { display: block; }
 .copy:hover, .copy[data-done], .code-wrap:hover, .code-wrap[aria-pressed='true'] { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
 /* Wrapped code: long lines continue on the next line, under their own text, not the number. */
 .code-block.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 2.7em; text-indent: -2.7em; }
+.code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 3.3em; text-indent: -3.3em; }
 .prose pre {
   margin: 0;
-  padding: .9rem min(var(--gutter), 1.5rem) 1rem;
+  padding: .3rem min(var(--gutter), 1.5rem) 1.1rem;
   line-height: 1.65;
   background: none !important;
   overflow-x: auto;
@@ -543,8 +547,9 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose pre.line-numbers code { counter-reset: line; }
 .prose pre.line-numbers .line::before {
   counter-increment: line; content: counter(line);
-  display: inline-block; width: 2.2em; margin-left: -.6em; margin-right: 1.1em;
-  text-align: right; color: var(--soft); opacity: .55; user-select: none;
+  display: inline-block; width: 2.2em; margin-left: -.6em; margin-right: 1em; padding-right: .7em;
+  border-right: 1px solid var(--rule);
+  text-align: right; color: var(--soft); opacity: .6; user-select: none;
 }
 
 .prose pre .line:is(.diff-add, .diff-del) {
@@ -559,12 +564,12 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 }
 .code-block.folded.at-end pre { mask-image: none; }
 .unfold {
-  display: block; width: 100%; padding: .45em;
-  border: 0; border-top: 1px solid var(--rule); background: none;
-  color: var(--soft); font-family: var(--font-text); font-size: .85rem; letter-spacing: .05em; cursor: pointer;
+  display: block; width: 100%; padding: .5em;
+  border: 0; border-top: 1px dotted var(--rule); background: none;
+  color: var(--accent); font-family: var(--font-text); font-size: .8rem; letter-spacing: .12em; cursor: pointer;
   transition: color .2s, background-color .2s;
 }
-.unfold:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 40%, transparent); }
+.unfold:hover { color: var(--ink); background: color-mix(in oklab, var(--glow) 40%, transparent); }
 
 /* Figures are numbered like in a paper; the caption is the image's alt text. */
 .prose figure { margin: 2em 0; counter-increment: figure; }
