@@ -442,17 +442,30 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 }
 
 .prose h2 { font-size: 1.45em; margin-top: 2.6em; }
-/* Section numbers (§1, §1.2, §1.2.3, §1.2.3.4) are links to the section (src/lib/markdown/anchors.ts). */
+/*
+ * Section marks are links to the section (src/lib/markdown/anchors.ts). Every numbered heading
+ * shows its number (1, 1.2, 1.2.3, 1.2.3.4) before the text; the § hangs just left of it, always
+ * on top-level sections and only when the heading is pointed at on the others. Headings deeper
+ * than the fourth level have no number, only the § when pointed at.
+ */
 .prose .anchor {
-  margin-right: .55em;
+  position: relative;
   text-decoration: none; color: var(--accent);
   font-weight: 400; font-variant-numeric: oldstyle-nums; white-space: nowrap;
   transition: color .2s;
 }
-.prose .anchor::before { content: '§' attr(data-n); }
+.prose .anchor[data-n] { margin-right: .55em; }
+.prose .anchor::after { content: attr(data-n); }
+.prose .anchor::before {
+  content: '§'; position: absolute; right: 100%; margin-right: .1em;
+  transition: opacity .2s;
+}
+.prose .anchor:not([data-n])::before { margin-right: .4em; }
 .prose .anchor:hover { color: var(--ink); }
+.prose :is(h3, h4, h5, h6) > .anchor::before { opacity: 0; }
+.prose :is(h3, h4, h5, h6):hover > .anchor::before { opacity: .8; }
 /* The section jumped to glows for a moment. */
-.prose :is(h2, h3, h4, h5):target { animation: arrived 1.8s var(--ease); }
+.prose :is(h2, h3, h4, h5, h6):target { animation: arrived 1.8s var(--ease); }
 @keyframes arrived { from { background: var(--glow); } to { background: transparent; } }
 .prose h3 { font-size: 1.2em; margin-top: 2em; }
 .prose h4, .prose h5, .prose h6 { font-size: 1em; margin-top: 1.8em; }
