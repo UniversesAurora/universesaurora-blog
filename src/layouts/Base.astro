@@ -1,0 +1,96 @@
+---
+// The page frame: <head>, the site header (or the front page's masthead), and the footer.
+import '../styles/base.css';
+import { SITE } from '../lib/site.ts';
+import { PLACEHOLDER, devFontFaces } from '../lib/fonts/integration.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  /** The front page shows the large masthead instead of the slim header. */
+  front?: boolean;
+  /** Which navigation link is the current section. */
+  section?: 'posts' | 'about';
+  published?: Date;
+  modified?: Date;
+}
+const { title, description = SITE.description, type = 'website', front = false, section, published, modified } = Astro.props;
+const fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  { href: '/posts/', label: '文章', key: 'posts' },
+  { href: '/about/', label: '关于', key: 'about' },
+  { href: '/atom.xml', label: '订阅' },
+];
+// Prerender a page when the pointer rests on a link to it, so it opens at once.
+const speculation = JSON.stringify({ prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYear()}`;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+{import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={PLACEHOLDER} />}
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" href="/atom.xml" title={SITE.title}>
+<link rel="me" href={SITE.mastodon}>
+<meta property="og:site_name" content={SITE.title}>
+<meta property="og:title" content={title ?? SITE.title}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content={type}>
+<meta property="og:url" content={canonical}>
+<meta property="og:locale" content="zh_CN">
+{published && <meta property="article:published_time" content={published.toISOString()}>}
+{modified && <meta property="article:modified_time" content={modified.toISOString()}>}
+<meta name="twitter:card" content="summary">
+<script type="speculationrules" is:inline set:html={speculation} />
+<slot name="head" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<button class="dog-ear" type="button" aria-label="切换深色或浅色" title="切换深色或浅色"></button>
+{front ? (
+  <header class="masthead wrap">
+    <div class="masthead-line"><span class="motto" lang="en">{SITE.motto}</span><span>创刊于 <span class="oldstyle">2022</span> 年 <span class="oldstyle">5</span> 月</span></div>
+    <h1 class="masthead-title"><a href="/">{SITE.title}</a></h1>
+    <nav class="site-nav f-heavy" aria-label="网站">{nav.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
+  </header>
+) : (
+  <header class="site-head wrap">
+    <a class="site-name f-heavy" href="/">{SITE.title}</a>
+    <nav class="site-nav f-heavy" aria-label="网站">{nav.map((n) => <a href={n.href} aria-current={n.key && n.key === section ? 'page' : undefined}>{n.label}</a>)}</nav>
+  </header>
+)}
+<main id="main" class="wrap"><slot /></main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="epigraph" lang="ja">{SITE.epigraph}</p>
+    <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={'me' in s && s.me ? 'me' : undefined}>{s.name}</a>)}</nav>
+    <p>© <span class="oldstyle">{years}</span> {SITE.author} · 文章以 <a href={SITE.license.url}>{SITE.license.name}</a> 发布</p>
+  </div>
+</footer>
+<script is:inline>
+document.querySelector('.dog-ear').addEventListener('click', function () {
+  var root = document.documentElement;
+  var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  var next = dark ? 'light' : 'dark';
+  var apply = function () { root.dataset.theme = next; try { localStorage.setItem('theme', next) } catch (e) {} };
+  var frame = document.querySelector('.giscus-frame');
+  if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: next === 'dark' ? 'noborder_dark' : 'noborder_light' } } }, 'https://giscus.app');
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+  root.classList.add('theming');
+  document.startViewTransition(apply).finished.finally(function () { root.classList.remove('theming') });
+});
+</script>
+<slot name="end" />
+</body>
+</html>

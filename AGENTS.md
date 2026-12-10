@@ -6,8 +6,11 @@
 
 这个分支把博客重建成 Astro 网站，目标和决策见 `DESIGN.md`，动手前先读它；确认了新的决策就更新进去。
 
-- `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。
-- Hexo 的配置、脚本和样式已从这个分支删掉，`src` 上还有。`source/` 是旧站的文章和图片，等迁移进新结构后删除。
+- `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。字体裁剪、旧网址跳转只在构建时做，要看最终效果用 `npm run build` 再 `npx astro preview`。
+- 第一次构建会下载字体（约 35 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
+- 文章放 `src/content/posts/<网址名>/index.md`，图片放同一文件夹，用 `./图片.webp` 引用，替代文字会成为图注。头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`；从旧站迁来的文章还有 `legacy`（旧网址，用来生成 301 跳转）。正文标题从 `##` 开始；提示框写 `:::note[标题]` / `:::warning[标题]`，结尾 `:::`。
+- `src/lib/fonts/collect.ts` 里哪些元素用半粗字体，要和 `src/styles/base.css` 一致，否则裁剪会漏字。页面脚本写出来的文字（按钮文字等）要加进 `collect.ts` 的 `SCRIPT_TEXT`。
+- Hexo 的配置、脚本、样式和旧站素材（`source/`）已从这个分支删掉，`src` 上还有。
 - 部署流程（`.github/workflows/`）只在 `src` 上运行，这个分支推送不会发布。上线时再改成新的构建，把本分支快进合入 `src`。
 - 下面各节是旧 Hexo 站的约定，迁移完成后按新网站重写；其中写文章、加载速度、Cloudflare 的要求仍然适用。
 

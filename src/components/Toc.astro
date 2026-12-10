@@ -1,0 +1,21 @@
+---
+// Table of contents: level-2 headings, with their level-3 headings nested under them.
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[]; side?: boolean }
+const { headings, side = false } = Astro.props;
+const tree: { h: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const h of headings) {
+  if (h.depth === 2 || !tree.length) tree.push({ h, children: [] });
+  else tree.at(-1)!.children.push(h);
+}
+---
+{side ? (
+  <nav class="toc toc-side" aria-label="目录">
+    <p class="toc-title f-heavy">目录</p>
+    <ol>{tree.map(({ h, children }) => <li><a href={`#${h.slug}`}>{h.text}</a>{children.length > 0 && <ol>{children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>}</li>)}</ol>
+  </nav>
+) : (
+  <nav class="toc" aria-label="目录">
+    <ol>{tree.map(({ h, children }) => <li><a href={`#${h.slug}`}>{h.text}</a>{children.length > 0 && <ol>{children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>}</li>)}</ol>
+  </nav>
+)}

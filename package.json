@@ -12,6 +12,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "astro": "^7.4.14",
+    "temml": "^0.14.1",
+    "ultrahtml": "^1.7.0"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "subset-font": "^2.10.0"
   }
 }

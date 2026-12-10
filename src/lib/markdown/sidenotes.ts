@@ -1,0 +1,46 @@
+// Footnotes also appear as sidenotes: a copy of each note is placed right after its reference,
+// and on wide screens CSS moves it into the margin beside the line (and hides the list of notes
+// at the end). On narrow screens the copies stay hidden and the list at the end is used.
+import { defineHastPlugin } from 'satteri';
+
+const kids = (n: any): any[] => n.children ?? [];
+const isEl = (n: any, tag?: string) => n?.type === 'element' && (!tag || n.tagName === tag);
+const prop = (n: any, ...keys: string[]) => keys.map((k) => n.properties?.[k]).find((v) => v !== undefined);
+const plain = (n: any): any => JSON.parse(JSON.stringify(n));
+
+function* walk(n: any): Generator<any> {
+  yield n;
+  for (const c of kids(n)) yield* walk(c);
+}
+
+export const sidenotes = defineHastPlugin({
+  name: 'sidenotes',
+  after(root, ctx) {
+    const notes = new Map<string, any[]>();
+    for (const n of walk(root)) {
+      if (!isEl(n, 'li') || !String(prop(n, 'id') ?? '').startsWith('user-content-fn-')) continue;
+      const content: any[] = [];
+      for (const block of kids(n)) {
+        if (!isEl(block)) continue;
+        const inline = isEl(block, 'p') ? kids(block) : [block];
+        if (content.length) content.push({ type: 'text', value: ' ' });
+        for (const c of inline) {
+          if (isEl(c, 'a') && prop(c, 'dataFootnoteBackref', 'data-footnote-backref') !== undefined) continue;
+          content.push(plain(c));
+        }
+      }
+      notes.set(`#${prop(n, 'id')}`, content);
+    }
+    for (const n of walk(root)) {
+      if (!isEl(n, 'sup')) continue;
+      const a = kids(n).find((c) => isEl(c, 'a') && prop(c, 'dataFootnoteRef', 'data-footnote-ref') !== undefined);
+      const content = a && notes.get(String(prop(a, 'href')));
+      if (!content) continue;
+      const number = ctx.textContent(a);
+      ctx.insertAfter(n, {
+        type: 'element', tagName: 'span', properties: { className: ['sidenote'], role: 'note' },
+        children: [{ type: 'element', tagName: 'span', properties: { className: ['sidenote-number'] }, children: [{ type: 'text', value: number }] }, { type: 'text', value: ' ' }, ...content],
+      } as any);
+    }
+  },
+});
