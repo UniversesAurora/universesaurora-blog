@@ -16,8 +16,9 @@ interface Props { post: Post; newer?: Post; older?: Post }
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, date, updated, tags } = post.data;
-const toc = headings.filter((h) => h.depth <= 3 && h.slug !== 'footnote-label');
-const showToc = toc.filter((h) => h.depth === 2).length >= 3;
+const toc = headings.filter((h) => h.depth >= 2 && h.slug !== 'footnote-label');
+// Contents for articles with four or more sections (counting subsections).
+const showToc = toc.length >= 4;
 // Footnotes become notes in the margin on wide screens.
 const hasNotes = /\[\^[^\]]+\]:/.test(post.body ?? '');
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
@@ -104,10 +105,26 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       });
     });
     zoom.addEventListener('click', function () { zoom.close() });
+    // Folding sections in the contents. A section the reader opened or closed stays that way;
+    // in the side contents, the one being read opens by itself and closes again once left.
+    var setOpen = function (li, open) {
+      li.classList.toggle('open', open);
+      var b = li.querySelector(':scope > .toc-row > .toc-twisty');
+      b.setAttribute('aria-expanded', String(open));
+      b.ariaLabel = (open ? '收起' : '展开') + b.ariaLabel.slice(2);
+    };
+    document.querySelectorAll('.toc-twisty').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var li = b.closest('li');
+        setOpen(li, !li.classList.contains('open'));
+        li.dataset.by = 'reader';
+        dispatchEvent(new Event('toc-fold'));
+      });
+    });
     // Highlight the section being read in the contents.
     var links = document.querySelectorAll('.toc-side a'), marker = document.querySelector('.toc-marker');
     if (links.length) {
-      var nav = marker.parentElement;
+      var nav = marker.parentElement, folds = nav.querySelectorAll('li.kids');
       // The headings the contents list, in order (not the hidden footnotes heading).
       var heads = [].map.call(links, function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))) }).filter(Boolean);
       var update = function () {
@@ -117,6 +134,18 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           if (current && decodeURIComponent(a.hash.slice(1)) === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
           else a.removeAttribute('aria-current');
         });
+        var folded = false;
+        folds.forEach(function (li) {
+          var holds = !!on && li.contains(on) && li.querySelector(':scope > .toc-row > a') !== on;
+          if (li.dataset.by === 'reader') { if (!holds && !li.classList.contains('open')) delete li.dataset.by; return; }
+          if (holds && !li.classList.contains('open')) { setOpen(li, true); li.dataset.by = 'auto'; folded = true; }
+          else if (!holds && li.dataset.by === 'auto') { setOpen(li, false); delete li.dataset.by; folded = true; }
+        });
+        // Sections slide open and shut; put the marker right again once they have.
+        if (folded) setTimeout(update, 400);
+        // Inside a section the reader closed, mark the outermost closed section instead.
+        if (on) for (var p = on.closest('li').parentElement.closest('li'); p && nav.contains(p); p = p.parentElement.closest('li'))
+          if (!p.classList.contains('open')) on = p.querySelector(':scope > .toc-row > a');
         marker.classList.toggle('on', !!on);
         if (!on) return;
         marker.style.setProperty('--y', on.offsetTop + 'px');
@@ -134,6 +163,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       // Also after the browser has jumped to a #section in the address.
       addEventListener('load', function () { setTimeout(update, 120) });
       addEventListener('hashchange', update);
+      addEventListener('toc-fold', function () { update(); setTimeout(update, 400) });
       update();
     }
     // Load comments when the reader gets near them.

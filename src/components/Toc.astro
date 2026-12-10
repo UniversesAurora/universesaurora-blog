@@ -1,22 +1,23 @@
 ---
-// Table of contents: level-2 headings, with their level-3 headings nested under them.
+// Table of contents: a tree of the sections down to the fourth level, numbered as in the text.
+// Sections with subsections fold; the script in posts/[id].astro opens and closes them.
 import type { MarkdownHeading } from 'astro';
+import { sectionTree } from '../lib/sections.ts';
+import TocList from './TocList.astro';
 interface Props { headings: MarkdownHeading[]; side?: boolean }
 const { headings, side = false } = Astro.props;
-const tree: { h: MarkdownHeading; children: MarkdownHeading[] }[] = [];
-for (const h of headings) {
-  if (h.depth === 2 || !tree.length) tree.push({ h, children: [] });
-  else tree.at(-1)!.children.push(h);
-}
+const tree = sectionTree(headings);
+// A lone top-level section starts open, or the contents would be one line.
+const open = tree.length === 1;
 ---
 {side ? (
   <nav class="toc toc-side" aria-label="目录" data-pagefind-ignore>
     <p class="toc-title f-heavy">目录</p>
     <span class="toc-marker" aria-hidden="true"></span>
-    <ol>{tree.map(({ h, children }) => <li><a href={`#${h.slug}`}>{h.text}</a>{children.length > 0 && <ol>{children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>}</li>)}</ol>
+    <TocList entries={tree} open={open} />
   </nav>
 ) : (
   <nav class="toc" aria-label="目录">
-    <ol>{tree.map(({ h, children }) => <li><a href={`#${h.slug}`}>{h.text}</a>{children.length > 0 && <ol>{children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>}</li>)}</ol>
+    <TocList entries={tree} open={open} />
   </nav>
 )}
