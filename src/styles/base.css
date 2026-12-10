@@ -779,7 +779,9 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 }
 .portrait img:hover { filter: none; }
 .portrait figcaption { font-size: .9rem; line-height: 1.6; color: var(--soft); }
-.portrait figcaption .motto { display: block; margin-top: .3rem; overflow-wrap: anywhere; }
+/* The name, set larger in ink, over the motto in small italic. */
+.portrait figcaption > .f-heavy { display: block; font-size: 1.6rem; line-height: 1.3; letter-spacing: .12em; color: var(--ink); }
+.portrait figcaption .motto { display: block; margin-top: .4rem; overflow-wrap: anywhere; }
 .prose .links { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--ink); font-size: .95em; }
 .links li { border-bottom: 1px solid var(--rule); }
 .links a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; }
