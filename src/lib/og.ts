@@ -5,7 +5,8 @@ import { Resvg } from '@resvg/resvg-js';
 import subsetFont from 'subset-font';
 import { FONTS } from './fonts/sources.ts';
 import { readFont } from './fonts/fetch.ts';
-import { getPosts, formatDate, readingMinutes, type Post } from './posts.ts';
+import { getPosts, formatDate, readingMinutes, postNumber, type Post } from './posts.ts';
+import { latinRuns } from './latin.ts';
 import { SITE } from './site.ts';
 import { LIGHT as C } from './palette.ts';
 const W = 1200, H = 630;
@@ -41,10 +42,12 @@ function frame(content: El[], footer: (El | string)[]): El {
       el('div', { height: 5, borderBottom: `1px solid ${C.ink}` }),
       el('div', { flex: 1, flexDirection: 'column', justifyContent: 'center' }, ...content),
       el('div', { justifyContent: 'space-between', alignItems: 'center', paddingTop: 18, borderTop: `1px solid ${C.rule}`, fontSize: 24, color: C.soft, fontFamily: 'Latin, Body', fontWeight: 400 }, ...footer)),
-    // The folded corner, as on the site.
-    el('div', { position: 'absolute', right: 0, bottom: 0, width: 72, height: 72, background: `linear-gradient(135deg, ${C.paperDeep} 50%, ${C.ink} 50%)` }),
   );
 }
+
+// Tags as on the site: Chinese tracked out, Latin words at their normal spacing.
+const tag = (text: string) =>
+  el('div', {}, ...latinRuns(text).map((r) => el('span', { letterSpacing: r.latin ? 0 : 4 }, r.text)));
 
 async function render(node: El): Promise<Uint8Array> {
   fontsPromise ??= loadFonts();
@@ -52,14 +55,49 @@ async function render(node: El): Promise<Uint8Array> {
   return new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
 }
 
-export const postCard = (post: Post) =>
-  render(frame([
-    el('div', { fontSize: 28, color: C.accent, fontWeight: 600, letterSpacing: 4, marginBottom: 20 }, post.data.tags.slice(0, 3).join('　')),
-    el('div', { fontSize: post.data.title.length > 28 ? 60 : 72, fontWeight: 600, lineHeight: 1.3, maxWidth: 1000, wordBreak: 'keep-all' }, post.data.title),
+/*
+ * The title's size and lines. Satori breaks Chinese between any two characters, so the lines are
+ * chosen here: short titles are set larger on one line; longer ones are split in two where the
+ * lines come out most even, preferring spaces and punctuation to the word boundaries of
+ * Intl.Segmenter, and never before closing or after opening punctuation. Widths are estimated in
+ * ems from the characters.
+ */
+const TITLE_WIDTH = 960;
+const ems = (s: string) => [...s].reduce((w, c) =>
+  w + (c === ' ' ? .25 : /[⺀-￯]/.test(c) ? 1 : /[A-Z]/.test(c) ? .68 : /[a-z0-9]/.test(c) ? .52 : .4), 0);
+function titleLines(title: string): { size: number; lines: string[] } {
+  for (const size of [84, 72]) if (ems(title) * size <= TITLE_WIDTH) return { size, lines: [title] };
+  const parts = [...new Intl.Segmenter('zh-Hans', { granularity: 'word' }).segment(title)].map((s) => s.segment);
+  let best = { at: 0, width: Infinity, score: Infinity };
+  for (let k = 1; k < parts.length; k++) {
+    if (/^[：，。、；！？）」』”’》…·:,.;!?)\]]/.test(parts[k]) || /[（「『“‘《(\[]$/.test(parts[k - 1])) continue;
+    const width = Math.max(ems(parts.slice(0, k).join('').trim()), ems(parts.slice(k).join('').trim()));
+    // A break at a space or after punctuation is safest; between two Chinese words the
+    // dictionary may be wrong (it splits 内核), so those cost as much as two characters.
+    const soft = parts[k] === ' ' || parts[k - 1] === ' ' || /[：，、；。！？:,;]$/.test(parts[k - 1]);
+    if (width + (soft ? 0 : 2) < best.score) best = { at: k, width, score: width + (soft ? 0 : 2) };
+  }
+  const lines = [parts.slice(0, best.at).join('').trim(), parts.slice(best.at).join('').trim()];
+  return { size: Math.min(66, Math.floor(TITLE_WIDTH / best.width)), lines };
+}
+
+// A post's card follows the top of its page: the number in the accent colour beside the tags,
+// set large so it anchors the card, then the title. Drafts have no number.
+export async function postCard(post: Post) {
+  const posts = await getPosts();
+  const i = posts.findIndex((p) => p.id === post.id);
+  const number = i < 0 ? '' : postNumber(posts, i);
+  const title = titleLines(post.data.title);
+  return render(frame([
+    el('div', { alignItems: 'baseline', gap: 28, marginBottom: 18 },
+      ...(number ? [el('div', { fontSize: 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
+      el('div', { gap: 26, fontSize: 30, color: C.accent, fontWeight: 600 }, ...post.data.tags.slice(0, 4).map(tag))),
+    el('div', { flexDirection: 'column', fontSize: title.size, fontWeight: 600, lineHeight: 1.3 }, ...title.lines.map((line) => el('div', {}, line))),
   ], [
     el('div', {}, `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
-    el('div', { fontFamily: 'Latin, Heavy', fontWeight: 600, color: C.ink, marginRight: 70 }, SITE.author),
+    el('div', { fontFamily: 'Latin, Heavy', fontWeight: 600, color: C.ink }, SITE.author),
   ]));
+}
 
 export const siteCard = () =>
   render(frame([
