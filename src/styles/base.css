@@ -419,7 +419,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .toc-marker.on { opacity: 1; }
 
 /* As wide as the text below it; the type size is set inside, since the measure is in em. */
-.toc-inline { max-width: var(--measure); margin-bottom: 2.5rem; border-block: 1px solid var(--rule); }
+.toc-inline { max-width: var(--measure); margin-bottom: 2.5rem; border-top: 1px solid var(--rule); }
 .toc-inline > * { font-size: 1rem; line-height: 1.6; }
 .toc-inline summary { cursor: pointer; padding-block: .6rem; letter-spacing: .2em; color: var(--soft); list-style: none; }
 .toc-inline summary::-webkit-details-marker { display: none; }
@@ -434,13 +434,18 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 
 /* The contents while reading, on narrow screens: a button at the bottom corner, and a sheet. */
 .toc-fab {
+  /* The section mark, with the number of the section being read, as beside the headings. */
   position: fixed; right: 1rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20;
-  padding: .45rem 1rem; border: 1px solid var(--ink); border-radius: 999px;
-  background: var(--paper); color: var(--ink); font: inherit; font-size: .9rem; letter-spacing: .2em;
-  box-shadow: 0 .3rem 1rem rgb(0 0 0 / .12);
+  min-width: 2.75rem; height: 2.75rem; padding: 0 .7rem;
+  display: flex; align-items: center; justify-content: center; gap: .3em;
+  border: 1px solid var(--ink); border-radius: 2px;
+  background: var(--paper); color: var(--accent); cursor: pointer;
+  font: inherit; font-size: 1.1rem; line-height: 1; font-variant-numeric: oldstyle-nums;
+  box-shadow: .25rem .25rem 0 var(--paper-deep);
   opacity: 0; translate: 0 .75rem; pointer-events: none;
   transition: opacity .3s, translate .3s var(--ease);
 }
+.toc-fab-n:empty { display: none; }
 .toc-fab.on { opacity: 1; translate: 0 0; pointer-events: auto; }
 .toc-sheet {
   position: fixed; inset: auto 0 0; width: 100%; max-width: 40rem; max-height: 75vh; margin: 0 auto;

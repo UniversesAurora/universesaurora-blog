@@ -57,7 +57,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   </section>
   {showToc && (
     <>
-      <button type="button" class="toc-fab f-heavy" aria-haspopup="dialog">目录</button>
+      <button type="button" class="toc-fab" aria-haspopup="dialog" aria-label="目录"><span aria-hidden="true">§</span><span class="toc-fab-n" aria-hidden="true"></span></button>
       <dialog class="toc-sheet" aria-label="目录">
         <div class="toc-sheet-head"><p class="f-heavy">目录</p><button type="button" class="toc-close" aria-label="关闭目录"></button></div>
         <Toc headings={toc} />
@@ -190,6 +190,11 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
               b.box.scrollBy({ top: r.top - br.top - br.height / 3, behavior: 'smooth' });
           }
         });
+        // The button that opens the sheet shows the number of the section being read.
+        if (fab) {
+          var link = current && [].find.call(boards[0].links, function (a) { return decodeURIComponent(a.hash.slice(1)) === current.id });
+          fab.lastChild.textContent = link ? link.querySelector('.toc-n').textContent : '';
+        }
         // Sections slide open and shut; put the markers right again once they have.
         if (folded) setTimeout(update, 400);
       };
