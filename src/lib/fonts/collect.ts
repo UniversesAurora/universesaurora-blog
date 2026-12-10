@@ -2,7 +2,7 @@
 // cut down to exactly those characters. Keep the selectors here in step with the CSS that
 // assigns the fonts (src/styles/base.css: --font-heavy, code and math).
 import { parse, ELEMENT_NODE, TEXT_NODE, type Node } from 'ultrahtml';
-import type { Role } from './sources.ts';
+import { ROLES, LATIN_ROLES, type Role } from './sources.ts';
 
 export type { Role };
 
@@ -64,9 +64,7 @@ const textOf = (node: Node): string =>
   node.type === TEXT_NODE ? node.value : (node.children ?? []).map(textOf).join('');
 
 export function collectPageText(html: string): PageText {
-  const out = Object.fromEntries(
-    (['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk'] as Role[]).map((r) => [r, new Set<string>()]),
-  ) as PageText;
+  const out = Object.fromEntries(ROLES.map((r) => [r, new Set<string>()])) as PageText;
   const add = (text: string, heavy: boolean, italic: boolean) => {
     for (const ch of text) {
       const cp = ch.codePointAt(0)!;
@@ -133,7 +131,7 @@ export function collectPageText(html: string): PageText {
   // The word space, in every face that draws Latin text. Without it the browser takes the space
   // from whichever system font comes next, which on some systems is a Chinese font with a space
   // twice as wide.
-  for (const r of ['latin', 'latin-italic', 'mono', 'mono-italic', 'math'] as Role[]) {
+  for (const r of LATIN_ROLES) {
     out[r].add(' ');
     out[r].add('\u00a0');
   }

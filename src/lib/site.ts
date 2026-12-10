@@ -20,12 +20,13 @@ export const SITE = {
   preview: Boolean(process.env.PREVIEW),
   social: [
     { name: 'Twitter', url: 'https://x.com/universesaurora' },
-    { name: 'Mastodon', url: 'https://mastodon.social/@universesaurora', me: true },
+    // rel="me" lets Mastodon verify that this site is the author's.
+    { name: 'Mastodon', url: 'https://mastodon.social/@universesaurora', rel: 'me' },
     { name: 'Bluesky', url: 'https://bsky.app/profile/universesaurora.bsky.social' },
     { name: 'Telegram', url: 'https://t.me/universesaurora' },
     { name: 'GitHub', url: 'https://github.com/UniversesAurora' },
     { name: 'Mail', url: 'mailto:universesaurora@gmail.com' },
-  ],
+  ] as { name: string; url: string; rel?: string }[],
   giscus: {
     repo: 'UniversesAurora/universesaurora-blog',
     repoId: 'R_kgDOHY6new',

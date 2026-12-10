@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
 import { SITE } from '../../lib/site.ts';
-import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, tagLang, type Post } from '../../lib/posts.ts';
+import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, tagLang, postUrl, titleTransition, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -30,7 +30,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
       <p class="kicker f-heavy" data-pagefind-ignore>{tags.map((t) => <a href={tagUrl(t)} lang={tagLang(t)}>{t}</a>)}</p>
-      <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
+      <h1 style={titleTransition(post.id)}>{title}</h1>
       <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
     </header>
     <div class="article-body">
@@ -47,8 +47,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   </article>
   {(newer || older) && (
     <nav class="pager" aria-label="相邻文章">
-      {older && <a class="prev" href={`/posts/${older.id}/`}><small class="f-heavy">← 上一篇</small><span class="f-heavy">{older.data.title}</span></a>}
-      {newer && <a class="next" href={`/posts/${newer.id}/`}><small class="f-heavy">下一篇 →</small><span class="f-heavy">{newer.data.title}</span></a>}
+      {older && <a class="prev" href={postUrl(older.id)}><small class="f-heavy">← 上一篇</small><span class="f-heavy">{older.data.title}</span></a>}
+      {newer && <a class="next" href={postUrl(newer.id)}><small class="f-heavy">下一篇 →</small><span class="f-heavy">{newer.data.title}</span></a>}
     </nav>
   )}
   <section class="comments" id="comments" data-giscus={JSON.stringify(giscus)}>
@@ -130,42 +130,29 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         dispatchEvent(new Event('toc-fold'));
       });
     });
-    // Narrow screens: once the contents at the top have scrolled away, a button brings them back
-    // as a sheet, opened at the section being read.
-    var fab = document.querySelector('.toc-fab'), sheet = document.querySelector('.toc-sheet');
-    if (fab) {
-      var top = document.querySelector('.toc-inline'), end = document.querySelector('.colophon');
-      var place = function () {
-        fab.classList.toggle('on', top.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > innerHeight * .6);
-      };
-      addEventListener('scroll', place, { passive: true });
-      place();
-      fab.addEventListener('click', function () {
-        sheet.showModal();
-        update();
-      });
-      sheet.addEventListener('click', function (e) {
-        if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
-      });
-    }
     // Highlight the section being read in every copy of the contents: beside the text, at the
-    // top of it, and in the sheet on narrow screens.
+    // top of it, and in the sheet on narrow screens. On narrow screens, once the contents at the
+    // top have scrolled away, a tab on the edge brings them back as a sheet, opened at that section.
     var navs = [].slice.call(document.querySelectorAll('nav.toc'));
-    var update = function () {};
+    var fab = document.querySelector('.toc-fab'), sheet = document.querySelector('.toc-sheet');
     if (navs.length) {
+      var idOf = function (a) { return decodeURIComponent(a.hash.slice(1)) };
       // The headings the contents list, in order (not the hidden footnotes heading).
-      var heads = [].map.call(navs[0].querySelectorAll('a'), function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))) }).filter(Boolean);
+      var heads = [].map.call(navs[0].querySelectorAll('a'), function (a) { return document.getElementById(idOf(a)) }).filter(Boolean);
       var boards = navs.map(function (nav) {
-        return { nav: nav, links: nav.querySelectorAll('a'), folds: nav.querySelectorAll('li.kids'), marker: nav.querySelector('.toc-marker'),
+        var links = [].slice.call(nav.querySelectorAll('a'));
+        return { nav: nav, links: links, ids: links.map(idOf), folds: nav.querySelectorAll('li.kids'), marker: nav.querySelector('.toc-marker'),
           box: nav.classList.contains('toc-side') ? nav : nav.closest('.toc-sheet') };
       });
-      update = function () {
-        var current = heads.filter(function (h) { return h.getBoundingClientRect().top < innerHeight * 0.3 }).pop();
+      var top = document.querySelector('.toc-inline'), end = document.querySelector('.colophon');
+      var update = function () {
+        var current = null;
+        for (var i = 0; i < heads.length && heads[i].getBoundingClientRect().top < innerHeight * 0.3; i++) current = heads[i];
         var folded = false;
         boards.forEach(function (b) {
           var on = null;
-          b.links.forEach(function (a) {
-            if (current && decodeURIComponent(a.hash.slice(1)) === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
+          b.links.forEach(function (a, i) {
+            if (current && b.ids[i] === current.id) { a.setAttribute('aria-current', 'true'); on = a; }
             else a.removeAttribute('aria-current');
           });
           b.folds.forEach(function (li) {
@@ -190,10 +177,12 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
               b.box.scrollBy({ top: r.top - br.top - br.height / 3, behavior: 'smooth' });
           }
         });
-        // The button that opens the sheet shows the number of the section being read.
         if (fab) {
-          var link = current && [].find.call(boards[0].links, function (a) { return decodeURIComponent(a.hash.slice(1)) === current.id });
-          fab.lastChild.textContent = link ? link.querySelector('.toc-n').textContent : '';
+          // The tab shows the number of the section being read, and only between the contents at
+          // the top and the end of the text.
+          var n = current ? boards[0].ids.indexOf(current.id) : -1;
+          fab.lastChild.textContent = n < 0 ? '' : boards[0].links[n].querySelector('.toc-n').textContent;
+          fab.classList.toggle('on', top.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > innerHeight * .6);
         }
         // Sections slide open and shut; put the markers right again once they have.
         if (folded) setTimeout(update, 400);
@@ -209,6 +198,12 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       addEventListener('hashchange', update);
       document.querySelectorAll('.toc-inline').forEach(function (d) { d.addEventListener('toggle', update) });
       addEventListener('toc-fold', function () { update(); setTimeout(update, 400) });
+      if (fab) {
+        fab.addEventListener('click', function () { sheet.showModal(); update() });
+        sheet.addEventListener('click', function (e) {
+          if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
+        });
+      }
       update();
     }
     // Load comments when the reader gets near them.

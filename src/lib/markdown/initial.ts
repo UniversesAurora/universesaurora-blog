@@ -3,8 +3,7 @@
 // letter into the semibold font: CSS ::first-letter changes the font of text the cutter would
 // otherwise count as body text.
 import { defineHastPlugin } from 'satteri';
-
-export const INITIAL_CLASS = 'has-initial';
+import { INITIAL_CLASS } from '../fonts/collect.ts';
 
 export const initial = defineHastPlugin({
   name: 'initial',

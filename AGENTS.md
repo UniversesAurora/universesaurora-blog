@@ -15,6 +15,7 @@
 - `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。字体裁剪、旧网址跳转只在构建时做，要看最终效果用 `npm run build` 再 `npx astro preview`。
 - `PREVIEW=1 npm run build` 构建预览站版本：加 noindex，并生成草稿。
 - 第一次构建会下载字体（约 60 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
+- 颜色只在 `src/lib/palette.ts` 里改：页面样式、分享卡片、评论区主题和浏览器顶栏颜色都从这里取，`base.css` 里只用变量。
 - Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先删 `node_modules/.astro/data-store.json` 再构建（CI 每次都是全新构建，不受影响）。
 
 ## 写文章
@@ -44,7 +45,7 @@
 
 - 网站是 Workers 上的静态文件：`fusionphoenix.org` 和 `www` 是 Worker 的自定义域名，不要再给这两个名字加 DNS 记录。一条 Redirect Rule 把 `www` 和 http 跳到 `https://fusionphoenix.org`。
 - 不需要缓存规则：缓存头写在 `public/_headers`，带哈希的文件（`/_astro/`、`/fonts/`）长期缓存，页面每次验证。
-- 旧网址的 301 跳转由构建生成到 `dist/_redirects`（来自文章的 `legacy`）。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
+- 旧网址的 301 跳转由 `src/pages/[redirects].ts` 在构建时生成到 `dist/_redirects`（来自文章的 `legacy` 和标签）。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
 - Web Analytics 的统计脚本由 `src/layouts/Base.astro` 插入。Cloudflare 自己的自动插入（区域设置 `rum`）和邮件地址混淆（Email Obfuscation）都要保持关闭，否则它们会往页面里插脚本。用 curl 默认请求头看不到 Cloudflare 插入的脚本，要带浏览器的 `Accept: text/html` 才看得到。
 
 ## 依赖更新

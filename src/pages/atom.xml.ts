@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { render } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { SITE } from '../lib/site.ts';
-import { getPosts, excerpt } from '../lib/posts.ts';
+import { getPosts, excerpt, postUrl } from '../lib/posts.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
         .replace(/<span class="sidenote"[\s\S]*?<\/span><\/span>|<span class="sidenote"[^>]*>[\s\S]*?<\/span>/g, '')
         .replace(/(src|href)="(\/[^"]*)"/g, (_, attr, path) => `${attr}="${abs(path)}"`)
         .replace(/srcset="[^"]*"/g, '');
-      const url = abs(`/posts/${post.id}/`);
+      const url = abs(postUrl(post.id));
       return `<entry>
 <title>${esc(post.data.title)}</title>
 <link href="${url}"/>
