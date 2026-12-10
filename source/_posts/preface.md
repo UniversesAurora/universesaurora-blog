@@ -2,8 +2,8 @@
 title: 序
 date: 2022-05-29 00:05:54
 updated: 2022-05-29 11:22:33
-cover: /img/covers/preface.webp
-thumbnail: /img/thumbs/preface.webp
+cover: /img/covers/default.webp
+thumbnail: /img/thumbs/default.webp
 categories:
 - 随笔
 tags:
