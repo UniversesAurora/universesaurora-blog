@@ -23,17 +23,18 @@ export interface FontSource {
 
 /**
  * latin, latin-italic, body, heavy: text (Source Serif 4, Zhuque Fangsong, Source Han Serif 600).
- * mono, mono-cjk: code (Roboto Mono, LXGW WenKai Mono). math, math-cjk: formulas (STIX Two
+ * mono, mono-italic, mono-cjk: code (Roboto Mono and its italic for comments, LXGW WenKai Mono). math, math-cjk: formulas (STIX Two
  * Math, and Source Han Serif at 400 for Chinese in them).
  */
-export type Role = 'latin' | 'latin-italic' | 'body' | 'heavy' | 'mono' | 'mono-cjk' | 'math' | 'math-cjk';
+export type Role = 'latin' | 'latin-italic' | 'body' | 'heavy' | 'mono' | 'mono-italic' | 'mono-cjk' | 'math' | 'math-cjk';
 
 /**
  * Code mixes the two monospaced fonts: Roboto Mono's letters are 0.6em wide and LXGW WenKai
  * Mono's Chinese 1em. Scaled to 0.55em and 1.1em, one Chinese character takes exactly two
- * columns, so text aligned with spaces (tables printed by tools) stays aligned.
+ * columns, so text aligned with spaces (tables printed by tools) stays aligned. The italic's letters
+ * are a little narrower (1202/2048em), so it is scaled to the same 0.55em.
  */
-const MONO_ADJUST = { latin: 'size-adjust:91.667%', cjk: 'size-adjust:110%' };
+const MONO_ADJUST = { latin: 'size-adjust:91.667%', italic: 'size-adjust:93.71%', cjk: 'size-adjust:110%' };
 
 /**
  * OpenType features kept in the Latin fonts: kerning, ligatures, accents, and old-style and
@@ -94,6 +95,18 @@ export const FONTS: FontSource[] = [
     features: ['ccmp', 'locl', 'mark', 'mkmk'],
     descriptors: MONO_ADJUST.latin,
     role: 'mono',
+  },
+  {
+    id: 'roboto-mono-italic',
+    family: 'Roboto Mono',
+    url: `${GOOGLE_FONTS}/robotomono/RobotoMono-Italic%5Bwght%5D.ttf`,
+    sha256: '49ac343bb7b070071e53f0a8a501d68d140ed98ebd0a43b6b8fb96cf22f09ff7',
+    style: 'italic',
+    weight: '400',
+    axes: { wght: 400 },
+    features: ['ccmp', 'locl', 'mark', 'mkmk'],
+    descriptors: MONO_ADJUST.italic,
+    role: 'mono-italic',
   },
   {
     id: 'lxgw-wenkai-mono',
