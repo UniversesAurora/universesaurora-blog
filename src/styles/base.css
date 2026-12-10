@@ -716,10 +716,12 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 
 /* ---------- 404 ---------- */
 
+/* Wide enough for a log line (about 70 columns) to fit on one line; the text stays narrower. */
 .not-found {
-  max-width: 34rem; margin: 5rem auto 0; padding: 2rem 2.25rem 2.25rem;
+  max-width: 48rem; margin: 5rem auto 0; padding: 2rem 0 2.25rem;
   text-align: center;
 }
+.not-found > p:not(.code) { max-width: 30em; margin-inline: auto; }
 /* Lining figures: old-style ones (which suit running text) make a lone 404 look uneven. */
 .not-found .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: lining-nums; }
 .not-found h1 { font-size: 1.4rem; letter-spacing: .2em; margin: .75rem 0 1.5rem; }
