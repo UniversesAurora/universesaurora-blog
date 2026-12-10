@@ -68,5 +68,4 @@ export const siteCard = () =>
     el('div', { fontSize: 32, color: C.soft, fontFamily: 'Latin, Body', fontWeight: 400, marginTop: 20 }, SITE.description),
   ], [
     el('div', { fontStyle: 'normal' }, SITE.motto),
-    el('div', { marginRight: 70 }, '始于 2022 年 5 月'),
   ]));

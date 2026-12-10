@@ -8,6 +8,7 @@ import { sidenotes } from './src/lib/markdown/sidenotes.ts';
 import { initial } from './src/lib/markdown/initial.ts';
 import { anchors } from './src/lib/markdown/anchors.ts';
 import { codeFrame } from './src/lib/markdown/code.ts';
+import { paperLight, paperDark } from './src/lib/markdown/shiki-themes.ts';
 import siteFonts from './src/lib/fonts/integration.ts';
 import legacyRedirects from './src/lib/redirects.ts';
 import imageSizes from './src/lib/image-sizes.ts';
@@ -41,7 +42,7 @@ export default defineConfig({
       },
     }),
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: { light: paperLight, dark: paperDark },
       // Write both themes as CSS variables; base.css picks the one matching the page.
       defaultColor: false,
       transformers: [codeFrame],

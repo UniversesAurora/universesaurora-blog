@@ -1,5 +1,5 @@
 // Section numbers as links: each heading down to the fourth level starts with a link to itself,
-// which CSS draws as the heading's number (1, 1.2, 1.2.3, 1.2.3.4; see src/lib/sections.ts).
+// which CSS draws as the heading's number (§1, §1.2, §1.2.3, §1.2.3.4; see src/lib/sections.ts).
 // Clicking it puts the section's address in the address bar, ready to copy.
 //
 // Astro gives headings their ids only after this plugin has run, so it gives them here instead,
