@@ -22,7 +22,6 @@ export const SITE = {
     { name: 'Telegram', url: 'https://t.me/universesaurora' },
     { name: 'GitHub', url: 'https://github.com/UniversesAurora' },
     { name: '邮件', url: 'mailto:universesaurora@gmail.com' },
-    { name: '订阅', url: '/atom.xml' },
   ],
   giscus: {
     repo: 'UniversesAurora/universesaurora-blog',

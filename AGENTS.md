@@ -9,6 +9,8 @@
 - `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。字体裁剪、旧网址跳转只在构建时做，要看最终效果用 `npm run build` 再 `npx astro preview`。
 - 第一次构建会下载字体（约 35 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
 - 文章放 `src/content/posts/<网址名>/index.md`，图片放同一文件夹，用 `./图片.webp` 引用，替代文字会成为图注。头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`；从旧站迁来的文章还有 `legacy`（旧网址，用来生成 301 跳转）。正文标题从 `##` 开始；提示框写 `:::note[标题]` / `:::warning[标题]`，结尾 `:::`。
+- Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件不会让缓存失效：改完先删 `node_modules/.astro/data-store.json` 再构建（CI 每次都是全新构建，不受影响）。
+- 测试页 `src/content/posts/style-test/` 是草稿（`draft: true`）：草稿只在本地和预览站生成页面，不进列表、订阅、站点地图和搜索。改了正文样式，用它把所有元素看一遍。
 - `src/lib/fonts/collect.ts` 里哪些元素用半粗字体，要和 `src/styles/base.css` 一致，否则裁剪会漏字。页面脚本写出来的文字（按钮文字等）要加进 `collect.ts` 的 `SCRIPT_TEXT`。裁剪只看得到网页里的文字和 `placeholder`/`value` 属性：用 CSS 换字体的地方（比如 `::first-letter` 首字下沉，靠 `has-initial` 类标出）也要让 `collect.ts` 知道。
 - Hexo 的配置、脚本、样式和旧站素材（`source/`）已从这个分支删掉，`src` 上还有。
 - 部署（`.github/workflows/deploy.yml`，Cloudflare Workers，配置在 `wrangler.jsonc`）：推送本分支会部署到预览站 `next.fusionphoenix.org`；推送 `src` 部署正式站。用到仓库 Secret `CLOUDFLARE_WORKERS_TOKEN` 和变量 `CLOUDFLARE_ACCOUNT_ID`。上线步骤见 `DESIGN.md`。

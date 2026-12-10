@@ -1,10 +1,21 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SITE } from './site.ts';
 
 export type Post = CollectionEntry<'posts'>;
 
+/** Published posts, newest first: what lists, feeds and the sitemap show. */
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', (p) => import.meta.env.DEV || !p.data.draft);
+  const posts = await getCollection('posts', (p) => !p.data.draft);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
+
+/**
+ * Drafts get a page of their own only locally and on the preview site, and are listed nowhere
+ * (the style test page, /posts/style-test/, is one).
+ */
+export async function getDrafts(): Promise<Post[]> {
+  if (!import.meta.env.DEV && !SITE.preview) return [];
+  return getCollection('posts', (p) => p.data.draft);
 }
 
 const TZ = 'Asia/Shanghai';

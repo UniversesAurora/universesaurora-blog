@@ -31,7 +31,7 @@ const decode = (s: string) =>
 export type PageText = Record<Role, Set<string>>;
 
 /** Text that page scripts write (button labels), so it is in the fonts too. */
-const SCRIPT_TEXT = '复制已复制展开全部行找到篇没有相关文章。搜索索引加载成功，请稍后再试0123456789';
+const SCRIPT_TEXT = '展开全部行找到篇没有相关文章。搜索索引加载成功，请稍后再试0123456789';
 
 const textOf = (node: Node): string =>
   node.type === TEXT_NODE ? node.value : (node.children ?? []).map(textOf).join('');
