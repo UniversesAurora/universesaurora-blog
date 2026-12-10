@@ -17,7 +17,7 @@ export const figures = defineHastPlugin({
       const n = (ctx.data.figureCount = Number(ctx.data.figureCount) + 1);
       const caption = alt
         ? [{ type: 'element', tagName: 'figcaption', properties: {}, children: [
-            { type: 'element', tagName: 'span', properties: { className: ['figure-number'] }, children: [{ type: 'text', value: `图 ${n}` }] },
+            { type: 'element', tagName: 'span', properties: { className: ['figure-number', 'f-heavy'] }, children: [{ type: 'text', value: `图 ${n}` }] },
             { type: 'text', value: alt },
           ] }]
         : [];

@@ -24,7 +24,7 @@ const vt = (id: string) => `view-transition-name: post-${id}`;
         {list.map((p) => (
           <li class="entry" data-tags={p.data.tags.join('\n')}>
             <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
-            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}><span>{p.data.title}</span></a>
+            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}><span class="f-heavy">{p.data.title}</span></a>
             <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)} data-tag={t}>{t}</a>)}</p>
           </li>
         ))}
