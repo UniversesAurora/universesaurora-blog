@@ -1,0 +1,53 @@
+---
+// Every post, newest first, grouped by year. The tag buttons filter the list on this page;
+// without JavaScript all posts stay listed.
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatMonthDay, yearOf, tagUrl } from '../../lib/posts.ts';
+
+const posts = await getPosts();
+const years = Map.groupBy(posts, (p) => yearOf(p.data.date));
+const tags = [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
+  .map(([t, list]) => ({ tag: t, count: list.length }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+const vt = (id: string) => `view-transition-name: post-${id}`;
+---
+<Base title="文章" section="posts" description="浮枕星海的全部文章，按年份排列，可按标签筛选。">
+  <h1 class="page-title">文章</h1>
+  <nav class="tag-filter f-heavy" aria-label="按标签筛选">
+    <a href="/posts/" data-tag="" aria-current="true">全部<sup class="oldstyle">{posts.length}</sup></a>
+    {tags.map(({ tag, count }) => <a href={tagUrl(tag)} data-tag={tag}>{tag}<sup class="oldstyle">{count}</sup></a>)}
+  </nav>
+  {[...years].map(([year, list]) => (
+    <section class="year" aria-label={`${year} 年`}>
+      <h2 class="year-label oldstyle">{year}</h2>
+      <ol>
+        {list.map((p) => (
+          <li class="entry" data-tags={p.data.tags.join('\n')}>
+            <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
+            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}>{p.data.title}</a>
+            <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)} data-tag={t}>{t}</a>)}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <script is:inline slot="end">
+  (function () {
+    var links = document.querySelectorAll('[data-tag]');
+    function show(tag) {
+      document.querySelectorAll('.entry').forEach(function (e) { e.hidden = !!tag && e.dataset.tags.split('\n').indexOf(tag) < 0 });
+      document.querySelectorAll('.year').forEach(function (y) { y.hidden = !y.querySelector('.entry:not([hidden])') });
+      document.querySelectorAll('.tag-filter a').forEach(function (a) { a.setAttribute('aria-current', String(a.dataset.tag === (tag || ''))) });
+    }
+    links.forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var tag = a.dataset.tag;
+        history.replaceState(null, '', tag ? '?tag=' + encodeURIComponent(tag) : location.pathname);
+        show(tag);
+      });
+    });
+    show(new URLSearchParams(location.search).get('tag'));
+  })();
+  </script>
+</Base>

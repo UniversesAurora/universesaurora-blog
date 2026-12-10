@@ -1,16 +1,48 @@
 ---
-// Placeholder while the new design is built (see DESIGN.md).
----
+// The front page, set like a newspaper's: the latest post as the lead story, the next ones in
+// columns below it, and the rest as a short list.
+import Base from '../layouts/Base.astro';
+import { getPosts, excerpt, formatDate, readingMinutes, tagUrl } from '../lib/posts.ts';
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>浮枕星海</title>
-  </head>
-  <body>
-    <h1>浮枕星海</h1>
-    <p>新版网站建设中。</p>
-  </body>
-</html>
+const posts = await getPosts();
+const [lead, ...rest] = posts;
+const stories = rest.slice(0, 3);
+const older = rest.slice(3);
+const vt = (id: string) => `view-transition-name: post-${id}`;
+---
+<Base front>
+  {lead && (
+    <article class="lead">
+      <div>
+        <p class="kicker f-heavy">{lead.data.tags.slice(0, 2).map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
+        <h2 class="lead-title"><a href={`/posts/${lead.id}/`} style={vt(lead.id)}>{lead.data.title}</a></h2>
+      </div>
+      <p class="dek">{excerpt(lead, 160)}</p>
+      <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
+    </article>
+  )}
+  <div class="stories">
+    {stories.map((p) => (
+      <article class="story">
+        <p class="kicker f-heavy">{p.data.tags.slice(0, 1).map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
+        <h2 class="story-title"><a href={`/posts/${p.id}/`} style={vt(p.id)}>{p.data.title}</a></h2>
+        <p class="dek">{excerpt(p, 90)}</p>
+        <p class="meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time></p>
+      </article>
+    ))}
+  </div>
+  {older.length > 0 && (
+    <section>
+      <h2 class="section-label f-heavy">更早</h2>
+      <ol class="older">
+        {older.map((p) => (
+          <li class="entry">
+            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+            <a class="entry-title" href={`/posts/${p.id}/`} style={vt(p.id)}>{p.data.title}</a>
+          </li>
+        ))}
+      </ol>
+      <p class="more"><a href="/posts/" class="f-heavy">全部文章 <span aria-hidden="true">→</span></a></p>
+    </section>
+  )}
+</Base>

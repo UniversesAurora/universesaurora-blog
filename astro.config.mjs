@@ -1,7 +1,46 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import { callouts } from './src/lib/markdown/callouts.ts';
+import { math } from './src/lib/markdown/math.ts';
+import { figures } from './src/lib/markdown/figures.ts';
+import { sidenotes } from './src/lib/markdown/sidenotes.ts';
+import siteFonts from './src/lib/fonts/integration.ts';
+import legacyRedirects from './src/lib/redirects.ts';
+import imageSizes from './src/lib/image-sizes.ts';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: 'https://fusionphoenix.org',
+  trailingSlash: 'always',
+  integrations: [siteFonts(), legacyRedirects(), imageSizes()],
+  build: {
+    // The CSS is small: put it in each page instead of making the browser fetch a file.
+    inlineStylesheets: 'always',
+  },
+  image: {
+    // Images in posts get several sizes, so phones download small ones.
+    layout: 'constrained',
+  },
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [callouts],
+      hastPlugins: [math, figures, sidenotes],
+      features: {
+        gfm: { footnotes: { label: '注释' } },
+        math: true,
+        directive: true,
+        superscript: true,
+        subscript: true,
+        definitionList: true,
+        attributes: true,
+        smartPunctuation: false,
+      },
+    }),
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      // Write both themes as CSS variables; base.css picks the one matching the page.
+      defaultColor: false,
+    },
+  },
 });

@@ -1,0 +1,27 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const posts = defineCollection({
+  // One folder per post: src/content/posts/<slug>/index.md, with its images beside it.
+  loader: glob({ pattern: '*/index.md', base: './src/content/posts', generateId: ({ entry }) => entry.split('/')[0] }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    /** The first tag is shown above the title, like a newspaper section. */
+    tags: z.array(z.string()).default([]),
+    /** Summary for the front page, the feed and search engines; defaults to the opening text. */
+    description: z.string().optional(),
+    /** Address of the post on the old Hexo site, which now redirects here. */
+    legacy: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+const pages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/pages' }),
+  schema: z.object({ title: z.string() }),
+});
+
+export const collections = { posts, pages };

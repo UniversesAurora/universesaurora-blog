@@ -1,0 +1,120 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Toc from '../../components/Toc.astro';
+import { SITE } from '../../lib/site.ts';
+import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, type Post } from '../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { id: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, date, updated, tags } = post.data;
+const toc = headings.filter((h) => h.depth <= 3 && h.slug !== 'footnote-label');
+const showToc = toc.filter((h) => h.depth === 2).length >= 3;
+const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
+// Comments are the repository's Discussions, one per post, titled as the old site's pages were.
+const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
+---
+<Base title={title} description={excerpt(post)} type="article" section="posts" published={date} modified={updated}>
+  <div class="progress" aria-hidden="true"></div>
+  <article>
+    <header class="article-head">
+      <p class="kicker f-heavy">{tags.map((t) => <a href={tagUrl(t)}>{t}</a>)}</p>
+      <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
+      <p class="byline"><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
+    </header>
+    <div class="article-body">
+      {showToc && <Toc headings={toc} side />}
+      <div class="prose">
+        {showToc && <details class="toc-inline"><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
+        <Content />
+      </div>
+    </div>
+    <footer class="colophon">
+      <p>本文首发于 <time datetime={date.toISOString()}>{formatDate(date)}</time>{changed && <>，最后修改于 <time datetime={changed.toISOString()}>{formatDate(changed)}</time></>}。</p>
+      <p>作者 {SITE.author}，以 <a href={SITE.license.url}>{SITE.license.name}</a> 协议发布：转载请署名，不得商用，改编后以相同协议发布。</p>
+    </footer>
+  </article>
+  {(newer || older) && (
+    <nav class="pager" aria-label="相邻文章">
+      {older && <a class="prev" href={`/posts/${older.id}/`}><small class="f-heavy">← 上一篇</small><span>{older.data.title}</span></a>}
+      {newer && <a class="next" href={`/posts/${newer.id}/`}><small class="f-heavy">下一篇 →</small><span>{newer.data.title}</span></a>}
+    </nav>
+  )}
+  <section class="comments" id="comments" data-giscus={JSON.stringify(giscus)}>
+    <h2>评论</h2>
+    <p class="comments-hint">评论区由 giscus 提供，滚动到这里时加载；需要 GitHub 账号留言。</p>
+  </section>
+  <dialog class="zoom" aria-label="图片放大"><img alt="" /></dialog>
+  <script is:inline slot="end">
+  (function () {
+    // Copy buttons on code blocks.
+    document.querySelectorAll('.prose pre').forEach(function (pre) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'copy'; b.textContent = '复制';
+      b.addEventListener('click', function () {
+        navigator.clipboard.writeText(pre.querySelector('code').innerText).then(function () {
+          b.textContent = '已复制'; b.dataset.done = '';
+          setTimeout(function () { b.textContent = '复制'; delete b.dataset.done }, 1600);
+        });
+      });
+      pre.append(b);
+      // Fold blocks longer than 24 lines.
+      var lines = pre.querySelectorAll('.line').length;
+      if (lines > 24) {
+        pre.classList.add('folded');
+        var u = document.createElement('button');
+        u.type = 'button'; u.className = 'unfold'; u.textContent = '展开全部 ' + lines + ' 行';
+        u.addEventListener('click', function () { pre.classList.remove('folded'); u.remove() });
+        pre.after(u);
+      }
+    });
+    // Click an image to see it large; click again or press Esc to close.
+    var zoom = document.querySelector('.zoom'), big = zoom.querySelector('img');
+    document.querySelectorAll('.prose figure img').forEach(function (img) {
+      img.addEventListener('click', function () {
+        big.src = img.currentSrc || img.src; big.alt = img.alt;
+        zoom.showModal();
+      });
+    });
+    zoom.addEventListener('click', function () { zoom.close() });
+    // Highlight the section being read in the contents.
+    var links = document.querySelectorAll('.toc-side a');
+    if (links.length) {
+      var heads = [].slice.call(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+      var update = function () {
+        var current = heads.filter(function (h) { return h.getBoundingClientRect().top < innerHeight * 0.3 }).pop();
+        links.forEach(function (a) {
+          if (current && decodeURIComponent(a.hash.slice(1)) === current.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      var queued = false;
+      addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; update() });
+      }, { passive: true });
+      update();
+    }
+    // Load comments when the reader gets near them.
+    var box = document.getElementById('comments');
+    new IntersectionObserver(function (entries, observer) {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      var c = JSON.parse(box.dataset.giscus), root = document.documentElement;
+      var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      var s = document.createElement('script');
+      var attrs = { repo: c.repo, 'repo-id': c.repoId, category: c.category, 'category-id': c.categoryId, mapping: 'specific', term: c.term, strict: '0', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: dark ? 'noborder_dark' : 'noborder_light', lang: 'zh-CN', loading: 'lazy' };
+      for (var k in attrs) s.setAttribute('data-' + k, attrs[k]);
+      s.src = 'https://giscus.app/client.js'; s.crossOrigin = 'anonymous'; s.async = true;
+      box.querySelector('.comments-hint').remove();
+      box.append(s);
+    }, { rootMargin: '800px 0px' }).observe(box);
+  })();
+  </script>
+</Base>

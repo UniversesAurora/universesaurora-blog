@@ -1,0 +1,6 @@
+# Cache headers for Cloudflare. Files whose names carry a content hash never change, so
+# browsers may keep them for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
