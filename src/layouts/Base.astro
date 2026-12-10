@@ -111,6 +111,9 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
   </div>
 </footer>
 <script is:inline>
+// Safari on iPhone and iPad shows :active (the touch feedback in base.css) only when the page
+// listens for touches.
+document.addEventListener('touchstart', function () {}, { passive: true });
 document.querySelector('.dog-ear').addEventListener('click', function () {
   var root = document.documentElement;
   var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;

@@ -13,7 +13,7 @@ tags: [逆向, 游戏]
 距本文撰写时已过去较长时间，最新版本的游戏保护方式已经升级，且这篇文章主要是我自己鼓捣的记录，目前已经没有什么价值了。
 :::
 
-## 起因
+# 起因
 
 想要在游戏中进行模型替换需要一个叫做 Melonloader 的框架，但这个框架在 2.7 版本中无法使用了[^note1]。查看产生的 log 可以发现该问题出在 Il2CppDumper 上：
 
@@ -41,13 +41,13 @@ tags: [逆向, 游戏]
 
 这样看来应该是 2.7 版本的混淆方法有了变化，导致这个针对之前设计的 Il2CppDumper 没法正确解密了。虽然静等作者更新这个程序也不是不行，但刚好我之前有过探索下这个游戏背后的程序结构之类的想法，于是就打算自己分析分析看看能不能把这个解密方法修复下。
 
-## 行为
+# 行为
 
 用二进制编辑器看了下 metadata 文件，头部的标志已经没有了，和之前版本的对比了下也没看出来什么门道。我首先想到的是抓抓系统调用看看打开 metadata 文件的前后发生了些啥，然而抓了后又把 map/read 之类操作和 metadata 文件对了下，依然看不出什么东西，显然这种简单的分析是完全没用的。更诡异的是运行几次后连 read 都抓不到了，难不成这东西还有缓存的？
 
 ![Process Monitor 记录](./hfstbQ7xYXHlL6A.webp)
 
-## 分析 UserAssembly.dll
+# 分析 UserAssembly.dll
 
 于是把 UserAssembly.dll 丢进 ida 分析了下。直接搜索字符串 global-metadata，找到了看起来可能是打开文件的地方：
 
@@ -59,7 +59,7 @@ tags: [逆向, 游戏]
 
 不过解密函数目前来看都不在这个 dll 中，四处翻了翻后我就暂时结束了对 UserAssembly.dll 的探索。
 
-## 分析 Il2CppDumper
+# 分析 Il2CppDumper
 
 接下来我把目光转向了 Il2CppDumper，想通过它分析下之前版本的 metadata 是怎么解密出来的（没找到这个被修改过的 Il2CppDumper 源码）（更新：其实是有源码的，在另一个[仓库](https://github.com/Three-taile-dragon/MelonLoader-GenshinImpact)）。于是把他丢进 ida，搜索打印的 log 字符串 "Initializing metadata..."，很快我就发现了一个叫做 DecryptMetadata 的函数，显然是解密函数：
 
@@ -90,7 +90,7 @@ private static void DecryptMetadataBlocks(byte[] metadata)
 
 后面主要就是数据复制，用异或方法压缩出了一个 key，之后又异或了一堆奇怪的预定义的值。看来之前加密的逻辑主要还是异或，还用到了一些预先定义好的数据。到这里感觉从 Il2CppDumper 也不再能看出太多了。
 
-## 搭建主程序调试环境
+# 搭建主程序调试环境
 
 推测下解密函数很有可能应该在主程序 YuanShen.exe 里面了，研究了下找到个方法能通过调试器直接启动游戏本体进私服，方便之后调试。（更新：其实只要用的是 Fiddler 这种抓包软件就行了，效果一样且更方便）
 
@@ -113,7 +113,7 @@ private_server_launch.cmd 127.0.0.1 443 true "<YuanShen.exe 路径>" "<GrassClip
 
 ![本体有 vmp 壳](./9UpEjDZofeK2kwd.webp)
 
-## 尝试新的 Il2CppDumper
+# 尝试新的 Il2CppDumper
 
 回来更新文章了，发现已经有人更新了针对 2.7+ 版本的 Il2CppDumper[^note2]，所以尝试直接用它替换掉原本的 Il2CppDumper。
 
@@ -327,7 +327,7 @@ if (Interface == null)
 
 看起来是和 Il2Cpp.dll 有关。
 
-## 关于反调试
+# 关于反调试
 
 之前稍微试着用 x64dbg 调试了下，感觉它应该是通过 mhypbase.dll 这个东西实现反调试的，由他加载 mhyprot2.Sys 和 mhyprot3.Sys 这两个驱动。用 ScyllaHide 的默认配置似乎会导致程序跳到0地址。这方面经验不多就不写了。
 

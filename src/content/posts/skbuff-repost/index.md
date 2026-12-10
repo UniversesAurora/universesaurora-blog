@@ -20,7 +20,7 @@ tags: [内核, Linux, 网络, sk_buff]
 
 在接收数据时，buffer 会被从下层到上层传递，在从下到上的过程中，前一层的协议头对于当前层来说已经没有用了。比如：L2 的协议头只会被处理 L2 协议的设备驱动程序使用，L3 并不关心 L2 的头。那么内核怎么做的呢? 内核的实现是： **`sk_buff` 中有一个指针会指向当前位于的层次的协议的协议头的内存开始地址，于是从 L2 到 L3 时，只需将指向 L2 头部的指针移动到 L3 的头部即可**（又是一步追求效率的操作）。
 
-## Layout Fields
+# Layout Fields
 
 Linux 内核把系统中所有的 `sk_buff` 实例维护在一个双向链表中。和任何双向链表类似，`sk_buff` 链表的每个节点也通过 `next` 和 `prev` 分别指向后继和前驱节点。但是 `sk_buff` 链表还要求：每个节点必须能够**很快的**找到整个链表的头节点。为了实现这个要求，一个额外的数据结构 `sk_buff_head` 被添加到链表的头部，作为一个空节点：
 
@@ -78,7 +78,7 @@ struct sk_buff {
 
 每一层能够在 `head` 和 `data` 之间的区域填充协议头，或者在 `tail` 和 `end` 之间的区域填充新的数据。
 
-## General Fields
+# General Fields
 
 在 `sk_buff` 中存在一些通用目的的字段，这些字段没有与特定的内核功能绑定：
 
@@ -174,7 +174,7 @@ static void tcp_v4_fill_cb(struct sk_buff *skb, const struct iphdr *iph, const s
 }
 ```
 
-## Feature-Specific Fields
+# Feature-Specific Fields
 
 Linux内核是模块化的，允许你选择要包括的内容和要忽略的内容。因此，只有在编译内核时开启支持像 Netfilter 或 QoS 之类的特定功能的情况下，某些字段才会包含在 `sk_buff` 数据结构中：
 
@@ -200,13 +200,13 @@ struct sk_buff {
 };
 ```
 
-## Management Functions
+# Management Functions
 
 内核提供了许多很简短的简单函数来操纵 `sk_buff` 节点或链表。如果查看文件 `include/linux/skbuff.h` 和 `net/core/skbuff.c`，你会发现几乎所有功能都有两个版本，名称分别为 `do_something` 和 `__do_something`。通常，第一个是包装函数，它在对第二个调用的周围添加了额外的健全性检查或锁定机制。内部 `__do_something` 函数通常不直接调用。该规则的例外通常是编码不良的函数，这些函数最终将被修复。
 
-### 内存分配
+## 内存分配
 
-#### alloc_skb
+### alloc_skb
 
 `alloc_skb` 是分配缓冲区的主要函数，在 `net/core/skbuff.c` 中定义。
 
@@ -296,7 +296,7 @@ nodata:
 
 更详细的 fclone 的介绍可以看[这里](https://lwn.net/Articles/140552/)。
 
-#### dev_alloc_skb
+### dev_alloc_skb
 
 `dev_alloc_skb()` 也是一个缓冲区分配函数，它主要被设备驱动接收数据包时使用，通常用在中断上下文中。这是一个 `alloc_skb()` 的包装函数，它会在请求分配的大小上增加 `NET_SKB_PAD` 字节的空间以优化缓冲区的读写效率，它的分配要求使用 `gfp_mask`，为调用函数指定。
 
@@ -311,9 +311,9 @@ static inline struct sk_buff *__dev_alloc_skb(unsigned int length, gfp_t gfp_mas
 }
 ```
 
-### 内存释放
+## 内存释放
 
-#### kfree_skb
+### kfree_skb
 
 `kfree_skb` 只有 `skb->users` 计数器为1时才释放，这里主要是判断一个引用标记位 `users`，将它减一，如果大于0则直接返回，否则释放 skb。
 
@@ -335,7 +335,7 @@ void kfree_skb(struct sk_buff *skb)
 
 ![kfree_skb function](./tfjp9dnZHoIiURN.webp)
 
-### 数据保留和对齐
+## 数据保留和对齐
 
 - skb_put：在数据域尾部追加一段空间
 - skb_push：在数据域的头部追加一段空间
@@ -346,7 +346,7 @@ void kfree_skb(struct sk_buff *skb)
 
 ![Before and after: (a)skb_put, (b)skb_push, (c)skb_pull, and (d)skb_reserve](./e4bcOrAKzRG78gn.webp)
 
-#### skb_put
+### skb_put
 
 先来看 `__skb_put` 函数，可以看到它只是将 `tail` 指针移动 `len` 个位置，然后 `len` 也相应的增加 `len` 个大小。 以下均在 `/include/linux/skbuff.h` 中：
 
@@ -361,7 +361,7 @@ static inline unsigned char *__skb_put(struct sk_buff *skb, unsigned int len)
 }
 ```
 
-#### skb_push
+### skb_push
 
 `__skb_push` 是将 `data` 指针向上移动 `len` 个位置，对应的 `len` 肯定也是增加 `len` 大小。
 
@@ -374,7 +374,7 @@ static inline unsigned char *__skb_push(struct sk_buff *skb, unsigned int len)
 }
 ```
 
-#### skb_pull
+### skb_pull
 
 `__skb_pull` 是将 `data` 指针向下移动 `len` 个位置，然后 `len` 减小 `len` 大小
 
@@ -387,7 +387,7 @@ static inline unsigned char *__skb_pull(struct sk_buff *skb, unsigned int len)
 }
 ```
 
-#### skb_reserve
+### skb_reserve
 
 `__skb_reserve` 是将整个数据区，也就是 `data` 以及 `tail` 指针一起向下移动 `len` 大小。`skb_reserve` 在缓冲区的头部保留一些空间，通常用于允许插入协议头或强制将数据在某个边界上对齐。
 
@@ -426,7 +426,7 @@ skb_reserve(skb, 2);	/* Align IP on 16 byte boundaries */
 
 `skb_push` 将一个数据块添加到缓冲区的开头，而 `skb_put` 将一个数据块添加到末尾。像 `skb_reserve` 一样，这些函数实际上并不会向缓冲区添加任何数据。他们只是将指针移到它的头或尾，数据填充应该由其他功能显式操作。`skb_pull` 通过将 `head` 指针向前移动来从缓冲区的头中删除数据块。
 
-#### skb_shared_info 结构体 & skb_shinfo 函数
+### skb_shared_info 结构体 & skb_shinfo 函数
 
 在上面网卡驱动拷贝帧到缓冲区的例子中出现过 `skb_shared_info`。它是用来保留与数据域有关的其他信息。这个数据结构紧跟在标记数据域结束的 `end` 指针后面。
 
@@ -453,9 +453,9 @@ static inline unsigned char *skb_end_pointer(const struct sk_buff *skb)
 }
 ```
 
-### 克隆和拷贝
+## 克隆和拷贝
 
-#### skb_clone
+### skb_clone
 
 当相同的缓冲区需要由不同的消费者处理，并且他们可能更改 `sk_buff` 结构中的内容时，为了提高效率，**内核并没有克隆缓冲区的结构和数据域**，而是仅复制 `sk_buff` 的结构，并使用引用计数进行操作，以避免过早释放共享数据块。`skb_clone` 函数负责拷贝一个 buffer。使用克隆的一种情况是，需要将入口数据包分发给多个接收者，例如协议处理程序和一个或多个网络分接头（Network taps）。
 
@@ -493,7 +493,7 @@ static struct sk_buff *__skb_clone(struct sk_buff *n, struct sk_buff *skb)
 
 ![skb_clone function](./Xy96ZWPxKGum32C.webp)
 
-#### pskb_copy 与 skb_copy
+### pskb_copy 与 skb_copy
 
 当缓冲区被克隆时，无法修改数据块的内容。这意味着代码无需做同步保证即可访问数据。但是，当一个函数不仅需要修改 `sk_buff` 结构的内容，还需要修改数据域时，就必须要克隆数据域了。如果真要修改数据域，开发者也有两个选项可用：
 
@@ -506,7 +506,7 @@ static struct sk_buff *__skb_clone(struct sk_buff *n, struct sk_buff *skb)
 
 在决定克隆或复制缓冲区时，每个子系统的程序员都无法预料其他内核组件（或其子系统的其他用户）是否需要该缓冲区中的原始信息。内核是非常模块化的，并且以非常动态和不可预测的方式进行更改，因此每个子系统都不知道其他子系统可以使用缓冲区做什么。因此，每个子系统的程序员只需跟踪他们对缓冲区所做的任何修改，并注意**在修改任何内容之前先进行复制，以防内核的其他部分需要原始信息**。
 
-### 队列管理函数
+## 队列管理函数
 
 有一些函数用来维护 `sk_buff` 双向链表（也可以称为队列 queue）中的节点。下面是一些常用的功能函数：
 
@@ -566,7 +566,7 @@ void skb_queue_purge(struct sk_buff_head *list)
 
 操作队列的所有函数都必须保证是原子操作。也就是说，它们必须获取 `sk_buff_head` 结构提供的队列自旋锁。否则，它们可能会被异步事件中断，这些异步事件会使队列中的元素入队或出队，例如到期计时器调用的函数会导致争用条件。
 
-## 参考资料
+# 参考资料
 
 - [Linux Foundation Wiki: sk_buff](https://wiki.linuxfoundation.org/networking/sk_buff)
 - Understanding Linux Network Internals: Section 2.1. The Socket Buffer: sk_buff Structure

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { callouts } from './src/lib/markdown/callouts.ts';
+import { headings } from './src/lib/markdown/headings.ts';
 import { math } from './src/lib/markdown/math.ts';
 import { figures } from './src/lib/markdown/figures.ts';
 import { sidenotes } from './src/lib/markdown/sidenotes.ts';
@@ -27,7 +28,7 @@ export default defineConfig({
   },
   markdown: {
     processor: satteri({
-      mdastPlugins: [callouts],
+      mdastPlugins: [headings, callouts],
       hastPlugins: [math, figures, sidenotes, initial, anchors],
       features: {
         gfm: { footnotes: { label: '注释' } },

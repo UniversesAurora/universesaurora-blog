@@ -36,7 +36,7 @@ Hardware name: Dell Inc. PowerEdge R750/04V528, BIOS 1.7.4 06/27/2022
 /dev/loop19: TYPE="squashfs"
 ```
 
-## PARTUUID 与 UUID
+# PARTUUID 与 UUID
 
 那么这里的 `PARTUUID` 是什么？
 
@@ -110,7 +110,7 @@ Enter 'help' for a list of built-in commands.
 
 这样看来，结合之前遇到的驱动问题，可以判断由于某些原因 initramfs 没有被正常加载，或者 initramfs 内容有误。
 
-## 解决方案 A：让 grub 使用 PARTUUID 或路径
+# 解决方案 A：让 grub 使用 PARTUUID 或路径
 
 这里需要说明的是，使用 UUID 作为作为 rootfs 标识符是 grub 的默认行为。每当要从源码安装新内核时，一般做法是执行 `make install`，这背后执行了内核安装、DKMS模块编译、initramfs/initrd 生成、grub.cfg 生成等一系列操作。为了控制生成 grub.cfg 的默认行为，需要修改 /etc/default/grub 配置文件。
 
@@ -131,7 +131,7 @@ GRUB_DISABLE_LINUX_PARTUUID=false
 
 另外要注意的是，只有 GPT 分区表才有标准的 UUID。MBR 来说并没有一个真正的 UUID，它的 PARTUUID 要短得多，因为它实际上是 PTUUID + 分区编号。因为它们不够长，无法确保唯一性，并且无法保证分区一定存在 PARTUUID。具体解释参见：[partition - Are UUIDs and PTUUIDs important for MBR disks? If so, how do I create them on my own? - Unix & Linux Stack Exchange](https://unix.stackexchange.com/questions/751946/are-uuids-and-ptuuids-important-for-mbr-disks-if-so-how-do-i-create-them-on-my)
 
-## 分析 initramfs 加载
+# 分析 initramfs 加载
 
 解决方案 A 只是治标不治本，initramfs 被正常加载才是我们最终的目标。
 
@@ -181,7 +181,7 @@ static void __init reserve_initrd(void)
 
 出现了明确的错误，这就很好解决了。在网上查了下该错误，是因为目前较新的发行版都使用 zstd 作为 initramfs 压缩算法，而该算法在 5.10 内核中才得到支持。[^5]
 
-## 解决方案 B：配置使用 gzip 压缩 initramfs
+# 解决方案 B：配置使用 gzip 压缩 initramfs
 
 对于 Ubuntu 来说，可以修改 `/etc/initramfs-tools/initramfs.conf` 文件，将 `COMPRESS=zstd` 修改为 `COMPRESS=gzip`[^6]。再次执行 `sudo make install` 或者 `sudo update-initramfs -c -k 5.4.172` 即可。
 
