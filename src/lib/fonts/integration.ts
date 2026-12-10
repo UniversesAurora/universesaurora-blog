@@ -17,6 +17,9 @@ import { collectPageText, type Role } from './collect.ts';
 
 /** Placeholder the layout prints; replaced by each page's @font-face rules and preloads. */
 export const PLACEHOLDER = '<meta name="font-faces">';
+/** Same, for pages that may show any text of the site: they list every font file (without
+ * preloading), and the browser downloads the ones the text on screen needs. */
+export const PLACEHOLDER_ALL = '<meta name="font-faces" content="all">';
 /**
  * What one more font file costs a page, in bytes of font data it is worth: the request and the
  * file's own tables. Two groups of characters are merged into one file when the pages that need
@@ -119,7 +122,7 @@ export default function siteFonts(): AstroIntegration {
         const pages = new Map<string, { html: string; text: Record<Role, Set<string>> }>();
         for (const file of files) {
           const html = await readFile(file, 'utf8');
-          if (html.includes(PLACEHOLDER)) pages.set(file, { html, text: collectPageText(html) });
+          if (html.includes(PLACEHOLDER) || html.includes(PLACEHOLDER_ALL)) pages.set(file, { html, text: collectPageText(html) });
         }
         await mkdir(join(root, OUT_DIR), { recursive: true });
         const slices: Slice[] = [];
@@ -140,15 +143,17 @@ export default function siteFonts(): AstroIntegration {
         let total = 0;
         const report: string[] = [];
         for (const [file, { html, text }] of pages) {
-          const used = slices.filter((s) => [...text[s.font.role]].some((c) => s.chars.has(c)));
+          const all = html.includes(PLACEHOLDER_ALL);
+          const needed = slices.filter((s) => [...text[s.font.role]].some((c) => s.chars.has(c)));
+          const used = all ? slices : needed;
           const css = used.map((s) => face(s.font, s.url, s.font.role === 'body' || s.font.role === 'heavy' ? range(s.chars) : undefined)).join('');
           // Preload what the first screen needs: everything except italics.
-          const preload = used
+          const preload = needed
             .filter((s) => s.font.role !== 'latin-italic')
             .map((s) => `<link rel="preload" href="${s.url}" as="font" type="font/woff2" crossorigin>`)
             .join('');
-          await writeFile(file, html.replace(PLACEHOLDER, `${preload}<style>${css}</style>`));
-          const bytes = used.reduce((n, s) => n + s.bytes, 0);
+          await writeFile(file, html.replace(all ? PLACEHOLDER_ALL : PLACEHOLDER, `${preload}<style>${css}</style>`));
+          const bytes = needed.reduce((n, s) => n + s.bytes, 0);
           total += bytes;
           report.push(`${relative(root, file).replaceAll('\\', '/')}: ${used.length} files, ${(bytes / 1024).toFixed(0)} KB`);
         }

@@ -2,7 +2,7 @@
 // The page frame: <head>, the site header (or the front page's masthead), and the footer.
 import '../styles/base.css';
 import { SITE } from '../lib/site.ts';
-import { PLACEHOLDER, devFontFaces } from '../lib/fonts/integration.ts';
+import { PLACEHOLDER, PLACEHOLDER_ALL, devFontFaces } from '../lib/fonts/integration.ts';
 
 interface Props {
   title?: string;
@@ -11,15 +11,20 @@ interface Props {
   /** The front page shows the large masthead instead of the slim header. */
   front?: boolean;
   /** Which navigation link is the current section. */
-  section?: 'posts' | 'about';
+  section?: 'posts' | 'about' | 'search';
+  /** Offer every font file, for pages that show text from other pages (search results). */
+  allFonts?: boolean;
+  /** Share card; defaults to the site's card. */
+  image?: string;
   published?: Date;
   modified?: Date;
 }
-const { title, description = SITE.description, type = 'website', front = false, section, published, modified } = Astro.props;
+const { title, description = SITE.description, type = 'website', front = false, section, image = '/og/site.png', published, modified, allFonts = false } = Astro.props;
 const fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
   { href: '/posts/', label: '文章', key: 'posts' },
+  { href: '/search/', label: '搜索', key: 'search' },
   { href: '/about/', label: '关于', key: 'about' },
   { href: '/atom.xml', label: '订阅' },
 ];
@@ -33,10 +38,11 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-{import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={PLACEHOLDER} />}
+{import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
+{SITE.preview && <meta name="robots" content="noindex">}
 <meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -51,7 +57,10 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 <meta property="og:locale" content="zh_CN">
 {published && <meta property="article:published_time" content={published.toISOString()}>}
 {modified && <meta property="article:modified_time" content={modified.toISOString()}>}
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content={new URL(image, Astro.site)}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="speculationrules" is:inline set:html={speculation} />
 <slot name="head" />
 </head>
@@ -92,5 +101,14 @@ document.querySelector('.dog-ear').addEventListener('click', function () {
 });
 </script>
 <slot name="end" />
+<script is:inline define:vars={{ host: SITE.host, token: SITE.analytics }}>
+// Cloudflare Web Analytics, requested only after the page has finished loading.
+if (location.hostname === host) addEventListener('load', function () {
+  var s = document.createElement('script');
+  s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: token }));
+  document.body.append(s);
+});
+</script>
 </body>
 </html>

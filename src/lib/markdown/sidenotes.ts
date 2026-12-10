@@ -38,7 +38,7 @@ export const sidenotes = defineHastPlugin({
       if (!content) continue;
       const number = ctx.textContent(a);
       ctx.insertAfter(n, {
-        type: 'element', tagName: 'span', properties: { className: ['sidenote'], role: 'note' },
+        type: 'element', tagName: 'span', properties: { className: ['sidenote'], role: 'note', dataPagefindIgnore: '' },
         children: [{ type: 'element', tagName: 'span', properties: { className: ['sidenote-number'] }, children: [{ type: 'text', value: number }] }, { type: 'text', value: ' ' }, ...content],
       } as any);
     }

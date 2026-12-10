@@ -159,4 +159,17 @@
 - 小脚本：深浅色切换（页角折角）、复制代码、长代码折叠、点击看大图、目录跟随高亮、标签筛选、评论滚到附近才加载。每个都写在页面里，不单独请求。
 - 字体裁剪、`_redirects`（旧网址 301）、`_headers`（带哈希的文件缓存一年）。
 
-还没做：Pagefind 搜索、Cloudflare Web Analytics（只在正式域名加载）、分享卡片图片、Workers 部署和 CI、`next.fusionphoenix.org` 预览、真机测速。
+- 搜索页（Pagefind，只索引文章正文；搜索页列出全站字体文件，搜索结果里的字也能用上网络字体）。
+- Cloudflare Web Analytics：页面加载完才请求，只在 `fusionphoenix.org` 上加载，预览和本地不统计。
+- 分享卡片：构建时用 Satori + resvg 排出 1200×630 的 PNG（`/og/<文章>.png`、`/og/site.png`）。
+- Cloudflare Workers：`wrangler.jsonc`，只放静态文件。`redesign` 推送后自动部署到 `next.fusionphoenix.org`（`PREVIEW=1` 构建，带 noindex，robots.txt 禁止抓取）；`src` 推送后部署到正式域名。旧的 GitHub Pages 流程已从本分支删掉。
+
+还没做：真机测速；切换正式域名（见下节）。
+
+## 上线步骤（切换正式域名时照做）
+
+1. 确认 `next.fusionphoenix.org` 上一切正常，真机看过。
+2. 在 Cloudflare 删掉 `fusionphoenix.org` 和 `www` 指向 `universesaurora.github.io` 的两条 CNAME（Workers 自定义域名要求这两个名字没有别的记录），然后立刻把 `redesign` 快进合入 `src` 并推送，CI 会部署 Worker 并绑定这两个域名。中间会有一两分钟打不开。
+3. 删掉「所有页面在边缘缓存 7 天」的缓存规则和仓库 Secret `CLOUDFLARE_PURGE_TOKEN`：Workers 的静态文件不需要也不该再按旧规则缓存。
+4. 关掉 Cloudflare 的 Email Obfuscation。
+5. 在 GitHub 仓库设置里关掉 Pages；`AGENTS.md` 里旧 Hexo 的各节按新网站重写；预览用的 Worker 和 `next` 域名可以留着。

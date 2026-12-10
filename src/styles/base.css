@@ -167,7 +167,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* The theme switch is a dog-eared page corner: under it lies the other theme's paper. */
 .dog-ear {
   position: fixed; top: 0; right: 0; z-index: 5;
-  width: 2.6rem; height: 2.6rem; padding: 0; border: 0;
+  width: 2.2rem; height: 2.2rem; padding: 0; border: 0;
   background: none; cursor: pointer;
   filter: drop-shadow(-1px 2px 2px rgb(0 0 0 / .18));
   transition: width .35s var(--ease), height .35s var(--ease);
@@ -178,7 +178,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: linear-gradient(45deg, var(--paper-deep) 40%, var(--paper) 100%);
   clip-path: polygon(0 0, 0 100%, 100% 100%);
 }
-.dog-ear:hover, .dog-ear:focus-visible { width: 3.6rem; height: 3.6rem; }
+.dog-ear:hover, .dog-ear:focus-visible { width: 3.2rem; height: 3.2rem; }
 .dog-ear:focus-visible { outline-offset: -4px; }
 
 /* ---------- Front page ---------- */
@@ -502,6 +502,23 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .comments { max-width: var(--measure); margin-top: 4rem; }
 .comments h2 { font-size: .8rem; letter-spacing: .2em; color: var(--soft); margin-bottom: 1rem; }
 .comments-hint { color: var(--soft); font-size: .85rem; }
+
+/* ---------- Search ---------- */
+
+.search input {
+  width: 100%; padding: .5em 0;
+  border: 0; border-bottom: 2px solid var(--ink); border-radius: 0;
+  background: none; color: var(--ink);
+  font: inherit; font-size: 1.3em;
+  outline: none;
+}
+.search input:focus-visible { border-bottom-color: var(--accent); }
+.search input::placeholder { color: var(--soft); opacity: .7; }
+.search-status { margin-top: 1rem; color: var(--soft); font-size: .85rem; min-height: 1.6em; }
+.search-results { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); }
+.search-results li { padding-block: 1rem; border-bottom: 1px solid var(--rule); }
+.search-results p { margin-top: .3rem; font-size: .9em; color: var(--soft); }
+.search-results mark { background: var(--glow); color: var(--ink); padding-inline: .1em; }
 
 /* ---------- About ---------- */
 
