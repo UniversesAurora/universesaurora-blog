@@ -545,7 +545,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 /* Wrapped code: long lines continue on the next line, under their own text, not the number. */
 .code-block.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 3.3em; text-indent: -3.3em; }
-.prose pre {
+.code-block pre {
   margin: 0;
   padding: .3rem min(var(--gutter), 1.5rem) 1.1rem;
   line-height: 1.65;
@@ -553,7 +553,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   overflow-x: auto;
   tab-size: 4;
 }
-.prose pre code { font-size: 1em; }
+.code-block pre code { font-size: 1em; }
 /* Shiki writes both themes' colours; show the one that matches the page. */
 .astro-code, .astro-code span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
 /* Both themes set the same styles (comments in italic), written as variables too. Chinese in a
@@ -561,20 +561,20 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .astro-code span { font-style: var(--shiki-light-font-style, inherit); font-weight: var(--shiki-light-font-weight, inherit); }
 .astro-code { font-synthesis-style: none; }
 /* Line numbers, for blocks whose fence says showLineNumbers; they are not copied. */
-.prose pre.line-numbers code { counter-reset: line; }
-.prose pre.line-numbers .line::before {
+.code-block pre.line-numbers code { counter-reset: line; }
+.code-block pre.line-numbers .line::before {
   counter-increment: line; content: counter(line);
   display: inline-block; width: 2.2em; margin-left: -.6em; margin-right: 1em; padding-right: .7em;
   border-right: 1px solid var(--rule);
   text-align: right; color: var(--soft); opacity: .6; user-select: none;
 }
 
-.prose pre .line:is(.diff-add, .diff-del) {
+.code-block pre .line:is(.diff-add, .diff-del) {
   display: inline-block; min-width: calc(100% + 2 * min(var(--gutter), 1.5rem));
   margin-inline: calc(-1 * min(var(--gutter), 1.5rem)); padding-inline: min(var(--gutter), 1.5rem);
 }
-.prose pre .diff-add { background: color-mix(in oklab, var(--tip) 14%, transparent); }
-.prose pre .diff-del { background: color-mix(in oklab, var(--danger) 12%, transparent); }
+.code-block pre .diff-add { background: color-mix(in oklab, var(--tip) 14%, transparent); }
+.code-block pre .diff-del { background: color-mix(in oklab, var(--danger) 12%, transparent); }
 .code-block.folded pre {
   max-height: 30em; overflow-y: auto;
   mask-image: linear-gradient(#000 calc(100% - 4em), transparent);
@@ -720,13 +720,13 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
   max-width: 34rem; margin: 5rem auto 0; padding: 2rem 2.25rem 2.25rem;
   text-align: center;
 }
-.not-found .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: oldstyle-nums; }
+/* Lining figures: old-style ones (which suit running text) make a lone 404 look uneven. */
+.not-found .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: lining-nums; }
 .not-found h1 { font-size: 1.4rem; letter-spacing: .2em; margin: .75rem 0 1.5rem; }
-.not-found .oops {
-  margin: 0 0 1.5rem; padding: .9rem 1.1rem; text-align: left;
-  background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
-  font-size: .75rem; line-height: 1.7; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere;
-}
+.not-found .code-block { margin: 0 0 1.5rem; text-align: left; }
+.not-found .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.oops .ts { color: var(--soft); }
+.oops .lvl { color: var(--danger); }
 .oops-path { color: var(--accent); }
 .not-found nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.5rem; font-size: .9em; }
 
