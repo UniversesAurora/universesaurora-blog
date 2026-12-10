@@ -138,8 +138,6 @@ plugins:
     back_to_top: true
     busuanzi: true
     gallery: true
-    google_analytics:
-        tracking_id: G-26RDFLGWGM
     # Off by default: it is 330 KB. A post with formulas turns it on in its front-matter
     # (`plugins:` / `  mathjax: true`), so only that page loads it.
     mathjax: false

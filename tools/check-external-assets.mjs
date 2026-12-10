@@ -12,7 +12,6 @@ const publicDir = process.argv[2] || 'public';
 // Hosts that refuse requests from servers or only answer real browsers; they are not CDNs that
 // the site depends on for its look.
 const SKIP = [
-    'www.googletagmanager.com',
     'static.cloudflareinsights.com',
     'busuanzi.ibruce.info'
 ];
