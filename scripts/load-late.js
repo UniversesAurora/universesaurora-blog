@@ -1,14 +1,13 @@
 /* global hexo */
 'use strict';
 
-// The visit counter (busuanzi) and Google Analytics come from servers that can take a second or
+// The visit counter (busuanzi), Google Analytics and Cloudflare Web Analytics come from servers that can take a second or
 // more to answer from mainland China, and the browser keeps showing the page as loading until
 // they have. Nothing on the page needs them early, so start them only after the page has finished
 // loading. Each script keeps its other attributes; the inline gtag() setup that the theme adds
 // still runs right away and queues the page view until the library arrives.
-// (Cloudflare Web Analytics is added by Cloudflare itself when it serves the page.)
 
-const hosts = ['busuanzi.ibruce.info', 'www.googletagmanager.com'];
+const hosts = ['busuanzi.ibruce.info', 'www.googletagmanager.com', 'static.cloudflareinsights.com'];
 const tag = /<script\b([^>]*)\bsrc="([^"]+)"([^>]*)><\/script>/g;
 const attribute = /([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'))?/g;
 

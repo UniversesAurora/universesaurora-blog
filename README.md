@@ -45,7 +45,7 @@ npx hexo new post <文件名>
 | `source/css/custom.styl` | 变量管不到的样式：行距、卡片悬停阴影、侧栏列表过渡、页面打开时卡片的入场动画（纯 CSS，代替主题会让整页空白等脚本的 animejs） |
 | `scripts/theme-style.js` | 让上面两个样式文件生效，并加载网页字体 |
 | `scripts/mastodon-verification.js` | Mastodon 个人资料里网站链接的验证（`rel="me"`） |
-| `scripts/load-late.js` | 不蒜子、Google Analytics、图片拼图插件（Justified Gallery）等页面加载完再请求，不拖慢加载 |
+| `scripts/load-late.js` | 不蒜子、Google Analytics、Cloudflare 统计、图片拼图插件（Justified Gallery）等页面加载完再请求，不拖慢加载 |
 | `scripts/async-plugin-css.js` | Cookie 提示框、图片画廊的样式表不阻塞页面显示 |
 
 `source/img` 里的头像、Logo、分享预览图直接用主题约定的文件名（`avatar.png`、`logo.png`、`og_image.png` 等）。主题自带的同名示例图片已经在 `_config.yml` 的 `ignore` 里排除，不会再盖掉这里的图片。换图时注意尺寸：Logo 显示高度只有 28px，头像 128px，原图不用太大。
@@ -53,7 +53,7 @@ npx hexo new post <文件名>
 ## 外部服务
 
 - **评论**：[giscus](https://giscus.app)，评论存成本仓库的 GitHub Discussions（Announcements 分类），按页面标题对应。仓库上要一直装着 giscus App。改了文章标题，原来的评论就对不上了，需要到 Discussions 里把对应讨论的标题也改掉。
-- **统计**：Google Analytics 4（`G-26RDFLGWGM`）、Cloudflare Web Analytics（由 Cloudflare 在返回页面时自动插入统计脚本，仓库里不用管）、不蒜子。
+- **统计**：Google Analytics 4（`G-26RDFLGWGM`）、Cloudflare Web Analytics（`scripts/cloudflare-web-analytics.js` 插入统计脚本；Cloudflare 后台的自动插入要保持关闭，否则会统计两次）、不蒜子。
 - **CDN**：JS/CSS 库和 Font Awesome 走 npmmirror（阿里的 npm 镜像，国内快）；npmmirror 不提供的几个包在 `providers.cdn_overrides` 里改走 jsDelivr 的 Gcore 节点。中文字体（朱雀仿宋等）也走 npmmirror；英文正文字体 Source Serif 4、代码字体 Roboto Mono 走 Google Fonts，国内直连也快。网页字体都不阻塞首屏：页面先用系统字体显示，字体下载完再换上（Safari 会一直白屏等字体下完，iPad 走代理时白屏十几秒就是这个原因）。
 - **Cloudflare**：域名经 Cloudflare 代理到 GitHub Pages。缓存规则（Caching → Cache Rules）让 Cloudflare 把所有页面在边缘缓存 7 天，出错的响应不缓存；每次部署后 CI 会清空缓存，所以文章更新能马上看到。
 
