@@ -34,7 +34,7 @@ for await (const file of htmlFiles(publicDir)) {
         const url = (tag.match(/\s(?:src|href)="?(https?:)?\/\/([^"\s>]+)/) || [])[2];
         if (url) urls.add('https://' + url.replace(/&amp;/g, '&'));
     }
-    // Scripts that inline code loads later, such as the gallery and the cookie notice
+    // Scripts that inline code loads later, such as the gallery
     for (const [, url] of html.matchAll(/["'](https:\/\/[^"'\s]+\.(?:js|css))["']/g)) urls.add(url);
 }
 

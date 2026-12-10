@@ -1,13 +1,12 @@
 /* global hexo */
 'use strict';
 
-// The theme links the stylesheets of a few plugins in <head>, where the browser waits for them
-// before it draws the page. They only style things that show up later (the cookie notice) or
-// only on some pages (image galleries), and they come from jsDelivr, which takes about 0.6 s from
-// mainland China. Load them without holding up the page: as print stylesheets, switched to all
-// media once loaded.
+// The theme links the stylesheet of the photo grid plugin (Justified Gallery) in <head>, where the
+// browser waits for it before it draws the page. Only a few pages have a photo grid, and the file
+// comes from jsDelivr, which takes about 0.6 s from mainland China. Load it without holding up the
+// page: as a print stylesheet, switched to all media once loaded.
 
-const plugins = ['cookieconsent', 'justified-gallery'];
+const plugins = ['justified-gallery'];
 const pattern = new RegExp(
     `<link rel="stylesheet" href="([^"]*/(?:${plugins.join('|')})@[^"]*)"([^>]*)>`, 'g');
 
