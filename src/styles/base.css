@@ -275,14 +275,26 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .lead-title { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.3; margin: .4rem 0 1rem; }
 .lead .dek { font-size: 1.05em; color: var(--ink); }
 .lead .dek.has-initial::first-letter { margin-right: .35em; }
+/* "Continue reading" under the opening, like the list's "all posts →": the arrow moves when the
+   panel is pointed at or its link has the keyboard focus. It is the size of the date line, and on
+   wide screens both columns end at the bottom, so the two sit on one line. */
+.read-on { margin-top: 1.25rem; font-size: .85em; letter-spacing: .12em; }
+.read-on span { display: inline-block; margin-left: .4em; color: var(--accent); letter-spacing: 0; transition: translate .3s var(--ease); }
+.lead:has(.lead-title a:focus-visible) .read-on { color: var(--accent); }
+.lead:has(.lead-title a:focus-visible) .read-on span { translate: .3em 0; }
+@media (hover: hover) {
+  .read-on { transition: color .25s; }
+  .lead:hover .read-on { color: var(--accent); }
+  .lead:hover .read-on span { translate: .3em 0; }
+}
 @media (min-width: 60rem) {
   .lead {
     grid-template-columns: 1fr 20rem; grid-template-rows: auto 1fr; column-gap: 4rem;
     padding: 2.75rem 3rem 3rem; margin-inline: 0;
   }
   .lead-no { grid-column: 1; }
-  .lead-head { grid-column: 1; }
-  .lead .dek { grid-column: 2; grid-row: 1 / 3; align-self: end; }
+  .lead-head { grid-column: 1; align-self: end; }
+  .lead-body { grid-column: 2; grid-row: 1 / 3; align-self: end; }
 }
 
 /* The next posts, in columns, each under its number and a short rule. */
