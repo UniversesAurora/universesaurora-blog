@@ -17,7 +17,7 @@ export const SITE = {
   /** Licences, by kind (the about page says what each allows; others' work keeps its own). The
    *  text's is also the post's in its structured data. */
   license: { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans' },
-  /** The author's own photos: shared as they are, not altered. */
+  /** The author's own photos and videos: shared as they are, not altered. */
   photoLicense: { name: 'CC BY-NC-ND 4.0', url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans' },
   /** The author's own code in posts. */
   codeLicense: { name: 'MIT', url: 'https://opensource.org/license/mit' },
