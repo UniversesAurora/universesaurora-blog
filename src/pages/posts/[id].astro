@@ -428,13 +428,34 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         location.href = card.dataset.href;
       });
     });
-    // GIFs from X (short silent videos) play while on screen.
-    var gifs = document.querySelectorAll('video[data-gif]');
-    if (gifs.length) {
-      var seen = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause() });
-      });
-      gifs.forEach(function (v) { seen.observe(v) });
+    // Videos from X: once near, each goes in a frame of its own (same site, written here) whose
+    // page sends no referrer, as X's video server wants; GIFs (short silent videos) loop while on
+    // screen and pause off it.
+    var tweetVideos = document.querySelectorAll('.tweet-video[data-video]');
+    if (tweetVideos.length) {
+      var attr = function (s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') };
+      var frameOf = function (box) {
+        var gif = box.hasAttribute('data-gif'), poster = box.querySelector('img');
+        var f = document.createElement('iframe');
+        f.title = gif ? '动图' : '视频';
+        f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+        f.setAttribute('allowfullscreen', '');
+        f.srcdoc = '<!doctype html><meta name="referrer" content="no-referrer"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{display:block;width:100%;height:100%;object-fit:contain}</style>' +
+          '<video playsinline ' + (gif ? 'muted loop autoplay' : 'controls preload="metadata"') +
+          (poster ? ' poster="' + attr(poster.currentSrc || poster.src) + '"' : '') + ' src="' + attr(box.dataset.video) + '"></video>';
+        box.appendChild(f);
+        return f;
+      };
+      var shown = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var box = e.target, f = box.querySelector('iframe');
+          if (e.isIntersecting && !f) f = frameOf(box);
+          if (!f || !box.hasAttribute('data-gif')) return;
+          var v = f.contentDocument && f.contentDocument.querySelector('video');
+          if (v) { if (e.isIntersecting) v.play().catch(function () {}); else v.pause() }
+        });
+      }, { rootMargin: '400px 0px' });
+      tweetVideos.forEach(function (b) { shown.observe(b) });
     }
     // Tweets the build could not fetch are left to X's own embed: its script is loaded only once
     // one of them is near, after the page has loaded, in the page's colours.
