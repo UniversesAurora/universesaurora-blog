@@ -425,6 +425,10 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
     display: block; grid-column: 1; grid-row: 1;
     position: sticky; top: 2.5rem; align-self: start;
     max-height: calc(100vh - 5rem); overflow-y: auto; overflow-x: clip;
+    /* A long list scrolls on its own and stops at its ends instead of carrying on into the page
+       (which would then pull it back to the section being read). A short one that does not
+       scroll still lets the page scroll under it. */
+    overscroll-behavior: contain;
     scrollbar-gutter: stable;
     font-size: 1rem; line-height: 1.6;
   }
