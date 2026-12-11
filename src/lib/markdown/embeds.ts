@@ -121,12 +121,15 @@ function media(t: any): string {
     const mp4 = (m.video_info?.variants ?? []).filter((v: any) => v.content_type === 'video/mp4').sort((a: any, b: any) => (a.bitrate ?? 0) - (b.bitrate ?? 0));
     const pick = [...mp4].reverse().find((v: any) => (v.bitrate ?? 0) <= 2_500_000) ?? mp4[0];
     const w = m.original_info?.width, h = m.original_info?.height;
-    const size = w && h ? ` width="${w}" height="${h}"` : '';
     if (!pick) continue;
-    // A "GIF" on X is a short silent video that loops; the post's script plays it while in view.
-    out += m.type === 'animated_gif'
-      ? `<video class="tweet-video" data-gif muted loop playsinline preload="none" poster="${esc(m.media_url_https)}" src="${esc(pick.url)}"${size}></video>`
-      : `<video class="tweet-video" controls playsinline preload="none" poster="${esc(m.media_url_https)}" src="${esc(pick.url)}"${size}></video>`;
+    // X's video server refuses a request that says it comes from another site (403), and a
+    // <video> cannot be told not to say so. So the post's script puts the video, once scrolled
+    // near, in a frame of its own whose page sends no referrer; until then (and without the
+    // script) the poster stands in its place. A "GIF" on X is a short silent video that loops,
+    // played while in view.
+    out += `<div class="tweet-video"${m.type === 'animated_gif' ? ' data-gif' : ''} data-video="${esc(pick.url)}"` +
+      (w && h ? ` style="aspect-ratio: ${w} / ${h}"` : '') +
+      `><img class="no-view" src="${esc(m.media_url_https)}" alt="" ${REMOTE}></div>`;
   }
   return out;
 }
