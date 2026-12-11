@@ -51,11 +51,11 @@ function youtube(url: string): { id: string; start: number; short: boolean } | u
 const token = (id: string) => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
 
 const ICONS = {
-  x: '<path fill="currentColor" stroke="none" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>',
+  bird: '<path fill="currentColor" stroke="none" d="M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.85 2.313 3.198 4.352 3.234-1.595 1.25-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.51 2.093 7.14 2.093 8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.91-.658 1.7-1.477 2.323-2.41z"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
   reply: '<path d="M4.5 11.5a7.5 7 0 1 1 3.4 5.8L4 18.5l1.2-3.5a6.7 6.7 0 0 1-.7-3.5z"/>',
   badge: '<path fill="currentColor" stroke="none" d="M12 1.8l2.4 1.9 3-.3 1 2.9 2.6 1.6-.8 2.9 1.2 2.8-2.4 1.8-.4 3-3 .4-1.8 2.4-2.8-1.2-2.9.8-1.6-2.6-2.9-1-.3-3L1.8 12l1.9-2.4-.3-3 2.9-1 1.6-2.6 2.9.8z"/><path fill="none" stroke="var(--paper)" stroke-width="2" d="M8 12.2l2.7 2.6L16.2 9"/>',
-  play: '<path fill="currentColor" stroke="none" d="M9 7.2v9.6l7.6-4.8z"/>',
+  play: '<path fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M6.5 3.8v16.4l13.6-8.2z"/>',
 };
 
 function number(n: unknown): string {
@@ -181,13 +181,13 @@ function tweetBody(t: any, quoted = false): string {
   const lang = t.lang && !/^(zh|und|qme|qht|zxx|art)/.test(t.lang) ? ` lang="${esc(t.lang)}"` : '';
   return `<div class="tweet-head">${author(t.user ?? {}, quoted)}` +
     (quoted ? `<a class="tweet-date" href="${esc(link)}"><time datetime="${esc(t.created_at)}">${when(t.created_at)}</time></a>`
-      : `<a class="tweet-logo" href="${esc(link)}" aria-label="在 X 上看这条推文">${svg(ICONS.x)}</a>`) + '</div>' +
+      : `<a class="tweet-logo" href="${esc(link)}" aria-label="在推特上看这条推文">${svg(ICONS.bird)}</a>`) + '</div>' +
     (text ? `<p class="tweet-text"${lang}>${text}</p>` : '') +
     media(t) + (quoted ? '' : card(t, urlOf)) +
-    (!quoted && q ? `<div class="tweet-quote">${q.__typename === 'TweetTombstone' || !q.user ? '<p class="tweet-gone">被引用的推文已经删除，或者不再公开。</p>' : tweetBody(q, true)}</div>` : '') +
-    (quoted ? '' : `<div class="tweet-foot"><a href="${esc(link)}"><time datetime="${esc(t.created_at)}">${when(t.created_at)}</time></a>` +
-      `<span class="tweet-stat" title="喜欢">${svg(ICONS.heart)}${number(t.favorite_count)}</span>` +
-      (t.conversation_count != null ? `<span class="tweet-stat" title="回复">${svg(ICONS.reply)}${number(t.conversation_count)}</span>` : '') + '</div>');
+    (!quoted && q ? `<div class="tweet-quote"${q.user ? ` data-href="https://x.com/${esc(q.user.screen_name)}/status/${esc(q.id_str)}"` : ''}>${q.__typename === 'TweetTombstone' || !q.user ? '<p class="tweet-gone">被引用的推文已经删除，或者不再公开。</p>' : tweetBody(q, true)}</div>` : '') +
+    (quoted ? '' : `<div class="tweet-foot"><a href="${esc(link)}"><time datetime="${esc(t.created_at)}">${when(t.created_at)}</time></a><span class="tweet-leader" aria-hidden="true"></span>` +
+      `<span class="tweet-stat likes" title="喜欢">${svg(ICONS.heart)}${number(t.favorite_count)}</span>` +
+      (t.conversation_count != null ? `<span class="tweet-stat replies" title="回复">${svg(ICONS.reply)}${number(t.conversation_count)}</span>` : '') + '</div>');
 }
 
 async function tweet(user: string | undefined, id: string, url: string, alt: string): Promise<string> {
@@ -195,7 +195,7 @@ async function tweet(user: string | undefined, id: string, url: string, alt: str
   const got = await fetchJson<any>(`tweet-${id}`, `https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=zh-cn&token=${token(id)}`);
   const link = `https://x.com/${user ?? 'i'}/status/${id}`;
   if (got.ok && got.data?.__typename !== 'TweetTombstone' && got.data?.user) {
-    return `<figure class="tweet"><blockquote class="tweet-card" cite="${esc(link)}">${tweetBody(got.data)}</blockquote>${caption}</figure>`;
+    return `<figure class="tweet"><blockquote class="tweet-card" cite="${esc(link)}" data-href="${esc(link)}">${tweetBody(got.data)}</blockquote>${caption}</figure>`;
   }
   if ((got.ok && (got.data?.__typename === 'TweetTombstone' || !got.data?.user)) || (!got.ok && got.gone)) {
     return `<figure class="tweet"><div class="tweet-card tweet-gone"><p>这条推文已经删除，或者不再公开。</p><p><a href="${esc(link)}" lang="en">${esc(link.replace(/^https:\/\//, ''))}</a></p></div>${caption}</figure>`;
@@ -203,7 +203,7 @@ async function tweet(user: string | undefined, id: string, url: string, alt: str
   // Not fetched (no network while building): X's own embed, which the post's script loads when
   // scrolled near; until then, and where X cannot be reached, a link.
   console.warn(`[embeds] tweet ${id} could not be fetched; left to X's own embed`);
-  return `<figure class="tweet"><blockquote class="twitter-tweet" data-dnt="true"><p><a href="${esc(link)}">在 X 上看这条推文</a></p></blockquote>${caption}</figure>`;
+  return `<figure class="tweet"><blockquote class="twitter-tweet" data-dnt="true"><p><a href="${esc(link)}">在推特上看这条推文</a></p></blockquote>${caption}</figure>`;
 }
 
 // ---------- YouTube ----------
