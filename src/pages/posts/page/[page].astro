@@ -1,0 +1,10 @@
+---
+// Pages 2 and on of the article list: /posts/page/2/.
+import PostList from '../../../components/PostList.astro';
+import { getPosts, listPages } from '../../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  return listPages(await getPosts()).slice(1).map(({ page, props }) => ({ params: { page: String(page) }, props }));
+}
+---
+<PostList {...Astro.props} />

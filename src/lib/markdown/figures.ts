@@ -10,6 +10,8 @@ export const figures = defineHastPlugin({
   element: {
     filter: ['p'],
     visit(node: any, ctx) {
+      // A row of a gallery (callouts.ts) stays a row, even with one image in it.
+      if (([] as unknown[]).concat(node.properties?.className ?? []).includes('gallery-row')) return;
       const kids = (node.children ?? []).filter((c: any) => !(c.type === 'text' && !c.value.trim()));
       if (kids.length !== 1 || kids[0].type !== 'element' || kids[0].tagName !== 'img') return;
       const img = kids[0];

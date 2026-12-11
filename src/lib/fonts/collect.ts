@@ -58,7 +58,7 @@ const decode = (s: string) =>
 export type PageText = Record<Role, Set<string>>;
 
 /** Text that page scripts write (button labels), so it is in the fonts too. */
-const SCRIPT_TEXT = '展开全部行找到篇没有相关文章。搜索索引加载成功，请稍后再试0123456789.';
+const SCRIPT_TEXT = '展开全部行找到篇没有相关文章。搜索索引加载成功，请稍后再试0123456789./图片无法载入';
 
 const textOf = (node: Node): string =>
   node.type === TEXT_NODE ? node.value : (node.children ?? []).map(textOf).join('');
@@ -113,8 +113,9 @@ export function collectPageText(html: string): PageText {
       const cls = String(node.attributes?.class ?? '').split(/\s+/);
       heavy ||= HEAVY_TAGS.has(node.name) || cls.includes(HEAVY_CLASS);
       italic ||= ITALIC_TAGS.has(node.name) || cls.includes(ITALIC_CLASS);
-      // Text that is drawn but is not in a text node: placeholders and the values of buttons.
-      for (const attr of ['placeholder', 'value']) {
+      // Text that is drawn but is not in a text node: placeholders, the values of buttons, and the
+      // alt text of images, which the photo viewer shows as the caption.
+      for (const attr of ['placeholder', 'value', ...(node.name === 'img' ? ['alt'] : [])]) {
         const v = node.attributes?.[attr];
         if (typeof v === 'string') add(decode(v), heavy, italic);
       }

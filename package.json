@@ -23,6 +23,7 @@
     "@shikijs/transformers": "^4.6.1",
     "fflate": "^0.8.4",
     "pagefind": "^1.6.0",
+    "photoswipe": "^5.4.4",
     "satori": "^0.64.3",
     "subset-font": "^2.10.0",
     "wrangler": "^4.172.1"

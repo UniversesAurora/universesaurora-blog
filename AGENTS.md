@@ -16,11 +16,12 @@
 - `PREVIEW=1 npm run build` 构建预览站版本：加 noindex，并生成草稿。
 - 第一次构建会下载字体（约 60 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
 - 颜色只在 `src/lib/palette.ts` 里改：页面样式、分享卡片、评论区主题和浏览器顶栏颜色都从这里取，`base.css` 里只用变量。
-- Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先删 `.astro/data-store.json` 再构建（CI 每次都是全新构建，不受影响）。
+- Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先停掉开发服务器（它退出时会把缓存写回去），再删 `.astro/data-store.json`，再构建或启动（CI 每次都是全新构建，不受影响）。
 
 ## 写文章
 
-- 文章放 `src/content/posts/<网址名>/index.md`，网址是 `/posts/<网址名>/`。图片放同一文件夹，用 WebP，用 `./图片.webp` 引用，替代文字会成为图注。不用图床和外站图片。
+- 文章放 `src/content/posts/<网址名>/index.md`，网址是 `/posts/<网址名>/`。图片放同一文件夹，用 WebP，用 `./图片.webp` 引用，替代文字会成为图注。不用图床和外站图片。照片的 EXIF（相机、拍摄地点）不会发布出去：网站上的图片都是构建时重新编码的副本，不带 EXIF，原图本身不上传；但原图会进公开的 Git 仓库，不想公开位置的照片放进来之前先去掉 EXIF。
+- 画廊：`> [!gallery] 图注` 下面每行一张 `> ![说明](./照片.webp)`，空一行 `>` 换一排。每排照片按比例排成同样高度、铺满一行，手机上太矮会自动拆成两行；点开全屏看，左右滑动翻这个画廊里的照片。一排放两三张最好看。
 - 头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`。
 - 正文标题从 `#` 写起（文章标题是页面上的一级标题，正文的 `#` 构建时自动降成二级；从 `##` 写起的也照样认），编号自动生成（最多四级）。提示框用 Obsidian 的写法：`> [!note] 标题`，下面几行 `> 正文`；类型有 note、tip、warning、danger（Obsidian 的其他类型归到这四种颜色），`[!note]-` 默认折叠、`[!note]+` 可折叠但默认展开。旧的 `:::note[标题]` … `:::` 也照样认。公式直接写 `$…$`、`$$…$$`，构建时转成 MathML。代码块在语言后面可以写 `showLineNumbers`（行号）、`title="文件名"`（显示在代码块顶上）、`{2,4-6}`（高亮这几行）、`/词/`（高亮这个词）；行末注释写 `[!code ++]` / `[!code --]`（增删的行）、`[!code highlight]`、`[!code error]` / `[!code warning]` 标记这一行，注释本身不显示。写法的完整说明在 `src/lib/markdown/code.ts` 开头。
 - 测试页 `src/content/posts/style-test/` 是草稿（`draft: true`）：草稿只在本地和预览站生成页面，不进列表、订阅、站点地图和搜索。改了正文样式，用它把所有元素看一遍。
@@ -47,7 +48,7 @@
 
 - 网站是 Workers 上的静态文件：`fusionphoenix.org` 和 `www` 是 Worker 的自定义域名，不要再给这两个名字加 DNS 记录。一条 Redirect Rule 把 `www` 和 http 跳到 `https://fusionphoenix.org`。
 - 不需要缓存规则：缓存头写在 `public/_headers`，带哈希的文件（`/_astro/`、`/fonts/`）长期缓存，页面每次验证。
-- 旧网址的 301 跳转写在 `public/_redirects`：旧站已经不变了，这是一份固定的清单，新文章不用加。标签和分类页用一条带占位符的规则（`/tags/:tag/`）跳到按标签筛选的文章列表。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
+- 旧网址的 301 跳转写在 `public/_redirects`：旧站已经不变了，这是一份固定的清单，新文章不用加。标签和分类页用一条带占位符的规则（`/tags/:tag/`）跳到这个标签的文章列表 `/posts/tag/<标签>/`。旧域名 `universesaurora.top` 用 Redirect Rule 跳到新域名同路径。
 - Web Analytics 的统计脚本由 `src/layouts/Base.astro` 插入。Cloudflare 自己的自动插入（区域设置 `rum`）和邮件地址混淆（Email Obfuscation）都要保持关闭，否则它们会往页面里插脚本。用 curl 默认请求头看不到 Cloudflare 插入的脚本，要带浏览器的 `Accept: text/html` 才看得到。
 
 ## 依赖更新

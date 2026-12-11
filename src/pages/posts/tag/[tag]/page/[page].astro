@@ -1,0 +1,12 @@
+---
+// Pages 2 and on of one tag's article list: /posts/tag/<tag>/page/2/.
+import PostList from '../../../../../components/PostList.astro';
+import { getPosts, listPages, tagCounts, tagSlug } from '../../../../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).flatMap(({ tag }) =>
+    listPages(posts, tag).slice(1).map(({ page, props }) => ({ params: { tag: tagSlug(tag), page: String(page) }, props })));
+}
+---
+<PostList {...Astro.props} />
