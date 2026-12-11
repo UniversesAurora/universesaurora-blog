@@ -14,7 +14,15 @@ export const SITE = {
   epigraph: '世界は、あなたのスキで目覚め、変わってゆくものなのですから……',
   /** Used where a page has no description of its own: search results, feeds, the share card. */
   get description() { return this.epigraph; },
+  /** Licences, by kind (the about page says what each allows; others' work keeps its own). The
+   *  text's is also the post's in its structured data. */
   license: { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans' },
+  /** The author's own photos: shared as they are, not altered. */
+  photoLicense: { name: 'CC BY-NC-ND 4.0', url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans' },
+  /** The author's own code in posts. */
+  codeLicense: { name: 'MIT', url: 'https://opensource.org/license/mit' },
+  /** Where the licences are explained. */
+  licensePage: '/about/#授权',
   mastodon: 'https://mastodon.social/@universesaurora',
   /** Cloudflare Web Analytics site token (public: it is in every page). */
   analytics: '4d3e356a5dac4d9fb2777c9d2540579b',

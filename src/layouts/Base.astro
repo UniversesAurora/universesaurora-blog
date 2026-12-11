@@ -136,7 +136,7 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
   <div class="wrap">
     <p class="epigraph" lang="ja">{SITE.epigraph}</p>
     <nav aria-label="社交网站">{SITE.social.map((s) => <a href={s.url} rel={s.rel}><Mixed text={s.name} /></a>)}</nav>
-    <p>© <span class="oldstyle">{years}</span> {SITE.author} · 文章以 <a href={SITE.license.url}>{SITE.license.name}</a> 发布</p>
+    <p>© <span class="oldstyle">{years}</span> {SITE.author} · <a href={SITE.licensePage}>授权说明</a></p>
   </div>
 </footer>
 <script is:inline>

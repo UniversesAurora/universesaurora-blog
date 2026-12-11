@@ -25,6 +25,10 @@ const toc = headings.filter((h) => h.depth >= 2 && h.slug !== 'footnote-label');
 const showToc = toc.length > 0;
 // Footnotes become notes in the margin on wide screens.
 const hasNotes = /\[\^[^\]]+\]:/.test(post.body ?? '');
+// The colophon names the licences of what the post holds: photos (pictures with a camera in their
+// EXIF, exif.ts; screenshots and drawings go with the text), code blocks.
+const hasPhotos = /<img\b[^>]*\bdata-camera=/.test(post.rendered?.html ?? '');
+const hasCode = /^\s*(?:```|~~~)/m.test(post.body ?? '');
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
@@ -50,7 +54,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     </div>
     <footer class="colophon" data-pagefind-ignore>
       <p>本文首发于 <time datetime={date.toISOString()}>{formatDate(date)}</time>{changed && <>，最后修改于 <time datetime={changed.toISOString()}>{formatDate(changed)}</time></>}。</p>
-      <p>作者 {SITE.author}，以 <a href={SITE.license.url}>{SITE.license.name}</a> 协议发布：转载请署名，不得商用，改编后以相同协议发布。</p>
+      <p>作者 {SITE.author}。文字以 <a href={SITE.license.url} rel="license">{SITE.license.name}</a> 协议发布：转载请署名，不得商用，改编后以相同协议发布{hasPhotos && <>；照片以 <a href={SITE.photoLicense.url}>{SITE.photoLicense.name}</a> 协议发布：可以署名转载，不得商用，不得修改</>}{hasCode && <>；代码片段以 <a href={SITE.codeLicense.url}>{SITE.codeLicense.name}</a> 协议发布，可以用在任何项目里</>}。文中注明出处的他人作品除外，以原作者的授权为准（<a href={SITE.licensePage}>授权说明</a>）。</p>
     </footer>
   </article>
   {(newer || older) && (
@@ -186,6 +190,14 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       var shot = document.createElement('p');
       el.replaceChildren();
       if (d.alt) { var alt = document.createElement('p'); alt.className = 'pswp-alt'; alt.textContent = d.alt; el.append(alt) }
+      // Someone else's picture: its credit, a link at the end becoming 来源 (as under the figure).
+      if (d.credit) {
+        var cr = document.createElement('p'), u = /\s*(https?:\/\/\S+)$/.exec(d.credit);
+        cr.className = 'pswp-credit';
+        cr.textContent = u ? d.credit.slice(0, u.index) + ' ' : d.credit;
+        if (u) { var a = document.createElement('a'); a.href = u[1]; a.textContent = '来源'; cr.append(a) }
+        el.append(cr);
+      }
       shot.className = 'pswp-shot';
       if (d.camera) shot.append(span('pswp-camera f-heavy', d.camera));
       if (d.lens) shot.append(span('pswp-lens', d.lens));
@@ -240,7 +252,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var pswp = new m.default({
           dataSource: set.map(function (img) {
             return { src: full(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
-              camera: img.dataset.camera, lens: img.dataset.lens, exposure: img.dataset.exposure, taken: img.dataset.taken,
+              credit: img.dataset.credit, camera: img.dataset.camera, lens: img.dataset.lens, exposure: img.dataset.exposure, taken: img.dataset.taken,
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),
           index: set.indexOf(img),
