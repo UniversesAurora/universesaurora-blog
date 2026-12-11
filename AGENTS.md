@@ -16,13 +16,13 @@
 - `PREVIEW=1 npm run build` 构建预览站版本：加 noindex，并生成草稿。
 - 第一次构建会下载字体（约 60 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
 - 颜色只在 `src/lib/palette.ts` 里改：页面样式、分享卡片、评论区主题和浏览器顶栏颜色都从这里取，`base.css` 里只用变量。
-- Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先删 `node_modules/.astro/data-store.json` 再构建（CI 每次都是全新构建，不受影响）。
+- Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先删 `.astro/data-store.json` 再构建（CI 每次都是全新构建，不受影响）。
 
 ## 写文章
 
 - 文章放 `src/content/posts/<网址名>/index.md`，网址是 `/posts/<网址名>/`。图片放同一文件夹，用 WebP，用 `./图片.webp` 引用，替代文字会成为图注。不用图床和外站图片。
 - 头信息写 `title`、`date`、`tags`（第一个标签显示在标题上方），可选 `updated`、`description`、`draft`。
-- 正文标题从 `#` 写起（文章标题是页面上的一级标题，正文的 `#` 构建时自动降成二级；从 `##` 写起的也照样认），编号自动生成（最多四级）。提示框写 `:::note[标题]` / `:::warning[标题]`，结尾 `:::`。公式直接写 `$…$`、`$$…$$`，构建时转成 MathML。代码块在语言后面写 `showLineNumbers` 显示行号。
+- 正文标题从 `#` 写起（文章标题是页面上的一级标题，正文的 `#` 构建时自动降成二级；从 `##` 写起的也照样认），编号自动生成（最多四级）。提示框用 Obsidian 的写法：`> [!note] 标题`，下面几行 `> 正文`；类型有 note、tip、warning、danger（Obsidian 的其他类型归到这四种颜色），`[!note]-` 默认折叠、`[!note]+` 可折叠但默认展开。旧的 `:::note[标题]` … `:::` 也照样认。公式直接写 `$…$`、`$$…$$`，构建时转成 MathML。代码块在语言后面可以写 `showLineNumbers`（行号）、`title="文件名"`（显示在代码块顶上）、`{2,4-6}`（高亮这几行）、`/词/`（高亮这个词）；行末注释写 `[!code ++]` / `[!code --]`（增删的行）、`[!code highlight]`、`[!code error]` / `[!code warning]` 标记这一行，注释本身不显示。写法的完整说明在 `src/lib/markdown/code.ts` 开头。
 - 测试页 `src/content/posts/style-test/` 是草稿（`draft: true`）：草稿只在本地和预览站生成页面，不进列表、订阅、站点地图和搜索。改了正文样式，用它把所有元素看一遍。
 - 评论（giscus）按「文章标题 - 浮枕星海」对应仓库 Discussions 里的讨论（Announcements 分类）。改了文章标题，要把对应讨论的标题也改掉。仓库上要一直装着 giscus App。
 

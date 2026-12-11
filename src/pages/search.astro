@@ -24,6 +24,14 @@ import Base from '../layouts/Base.astro';
       return pagefind;
     };
     const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    // The sections of a post where the words were found (Pagefind splits pages at headings with
+    // an id): the three with the most hits, kept in the order they come in the post. Text before
+    // the first heading has no section of its own and stays with the post's link.
+    const sections = (r) => (r.sub_results ?? [])
+      .map((s, i) => ({ ...s, i, title: s.title.replace(/^§?\s*[\d.]+\s+/, '') }))
+      .filter((s) => s.url.includes('#'))
+      .sort((a, b) => b.locations.length - a.locations.length).slice(0, 3)
+      .sort((a, b) => a.i - b.i);
     async function run(q) {
       history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
       if (!q.trim()) { status.textContent = ''; list.replaceChildren(); return; }
@@ -33,8 +41,14 @@ import Base from '../layouts/Base.astro';
       if (!search) return;
       const results = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
       status.textContent = results.length ? `找到 ${search.results.length} 篇` : '没有找到相关文章。';
-      list.innerHTML = results.map((r) =>
-        `<li><a class="entry-title" href="${esc(r.url)}"><span class="f-heavy">${esc(r.meta.title ?? r.url)}</span></a><p>${r.excerpt}</p></li>`).join('');
+      list.innerHTML = results.map((r) => {
+        const subs = sections(r);
+        return `<li><a class="entry-title" href="${esc(r.url)}"><span class="f-heavy">${esc(r.meta.title ?? r.url)}</span></a>` +
+          (subs.length
+            ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a><p>${s.excerpt}</p></li>`).join('')}</ul>`
+            : `<p>${r.excerpt}</p>`) +
+          '</li>';
+      }).join('');
     }
     input.addEventListener('input', () => run(input.value));
     input.addEventListener('focus', () => load().catch(() => {}), { once: true });

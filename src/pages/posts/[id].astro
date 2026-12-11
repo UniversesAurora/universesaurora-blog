@@ -89,7 +89,13 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'copy'; b.title = b.ariaLabel = '复制代码'; b.innerHTML = copyIcons;
       b.addEventListener('click', function () {
-        navigator.clipboard.writeText(pre.querySelector('code').innerText).then(function () {
+        // Lines marked as removed ([!code --]) are left out: what is copied is the code after the change.
+        var code = pre.querySelector('code').cloneNode(true);
+        if (pre.classList.contains('has-diff')) code.querySelectorAll('.line.diff-del').forEach(function (l) {
+          if (l.nextSibling && l.nextSibling.nodeType === 3) l.nextSibling.remove();
+          l.remove();
+        });
+        navigator.clipboard.writeText(code.textContent).then(function () {
           b.dataset.done = ''; b.title = b.ariaLabel = '已复制';
           setTimeout(function () { delete b.dataset.done; b.title = b.ariaLabel = '复制代码' }, 1600);
         });

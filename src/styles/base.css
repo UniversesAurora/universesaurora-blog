@@ -613,8 +613,26 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 /* The end mark after the last paragraph, as at the end of a proof. */
 .article-body .prose > p:last-of-type::after { content: '∎'; margin-left: .4em; color: var(--accent); }
 
+/* A table wider than the column scrolls in its box (src/lib/markdown/tables.ts) instead of widening
+   the page. A soft shadow on a side means more of the table is that way: the paper-coloured covers
+   scroll with the table and hide the shadow once its edge is reached. */
+.table-wrap {
+  margin-block: 1.75em;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--paper) 40%, transparent) left / 2.5em 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 40%, transparent) right / 2.5em 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--ink) 16%, transparent), transparent) left / .9em 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--ink) 16%, transparent), transparent) right / .9em 100% no-repeat scroll;
+}
+.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .9em; font-variant-numeric: lining-nums tabular-nums; }
 .prose th, .prose td { padding: .45em .75em; text-align: left; border-bottom: 1px solid var(--rule); }
+/* Short cells stay on one line (marked at build time); a cell of sentences is never squeezed
+   narrower than about eight characters, so it does not stack a few characters per line. */
+.prose :is(th, td).nowrap, .prose :is(th, td).nowrap * { white-space: nowrap; }
+.prose td:not(.nowrap) { min-width: 8em; }
 .prose thead th { border-bottom: 1.5px solid var(--ink); }
 
 .prose dt { margin-top: 1em; }
@@ -697,12 +715,36 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   text-align: right; color: var(--soft); opacity: .6; user-select: none;
 }
 
-.code-block pre .line:is(.diff-add, .diff-del) {
+/* Marked lines (src/lib/markdown/code.ts) are tinted across the whole frame, past the padding. */
+.code-block pre .line:is(.diff-add, .diff-del, .hl, .line-error, .line-warn) {
+  position: relative;
   display: inline-block; min-width: calc(100% + 2 * min(var(--gutter), 1.5rem));
   margin-inline: calc(-1 * min(var(--gutter), 1.5rem)); padding-inline: min(var(--gutter), 1.5rem);
 }
 .code-block pre .diff-add { background: color-mix(in oklab, var(--tip) 14%, transparent); }
 .code-block pre .diff-del { background: color-mix(in oklab, var(--danger) 12%, transparent); }
+/* Lines marked with [!code ++] / [!code --] carry a sign in the margin, so the colour is not the only
+   clue. (A ```diff block has its own + and - in the text.) */
+.code-block pre.has-diff .line:is(.diff-add, .diff-del)::after {
+  position: absolute; left: .45em; top: 0;
+  font-family: var(--font-text); color: var(--soft); user-select: none;
+}
+.code-block pre.has-diff .line.diff-add::after { content: "+"; color: var(--tip); }
+.code-block pre.has-diff .line.diff-del::after { content: "\2212"; color: var(--danger); }
+/* Highlighted lines: a band of the accent with a rule at its left edge, like a marked passage. */
+.code-block pre .line.hl {
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.code-block pre .line.line-error { background: color-mix(in oklab, var(--danger) 14%, transparent); box-shadow: inset 3px 0 0 var(--danger); }
+.code-block pre .line.line-warn { background: color-mix(in oklab, var(--warn) 14%, transparent); box-shadow: inset 3px 0 0 var(--warn); }
+.code-block pre .hl-word { background: color-mix(in oklab, var(--accent) 16%, transparent); border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent); }
+/* The file's name in the header, in the code font, after the language. */
+.code-title {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 1.05em; letter-spacing: 0; color: var(--soft); background: none; padding: 0;
+}
+.code-lang:not(:empty) + .code-title::before { content: ''; display: inline-block; width: 1px; height: .9em; margin-right: .8em; vertical-align: -.1em; background: var(--rule); }
 .code-block.folded pre {
   max-height: 30em; overflow-y: auto;
   mask-image: linear-gradient(#000 calc(100% - 4em), transparent);
@@ -736,6 +778,13 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .callout-danger { --tone: var(--danger); }
 .callout-title { letter-spacing: .08em; color: var(--tone); margin-bottom: .3em; }
 .callout-body > * + * { margin-top: .8em; }
+/* Foldable callouts (`> [!note]-`): the title is the switch, with a chevron drawn in CSS after it. */
+details.callout > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .55em; }
+details.callout > summary::-webkit-details-marker { display: none; }
+details.callout > summary::after { content: ''; width: .42em; height: .42em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate .25s var(--ease); }
+details.callout[open] > summary::after { rotate: 45deg; translate: 0 -.12em; }
+details.callout:not([open]) > summary { margin-bottom: 0; }
+details.callout > summary:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
 
 /* Task lists: the boxes stand in for the bullets. */
 .prose .contains-task-list { list-style: none; padding-left: .2em; }
@@ -828,6 +877,12 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .search-results { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); }
 .search-results li { padding-block: 1rem; border-bottom: 1px solid var(--rule); }
 .search-results p { margin-top: .3rem; font-size: .9em; color: var(--soft); }
+/* The sections a post matched in: indented under its title, each linking straight to its heading. */
+.search-sections { list-style: none; padding: 0 0 0 1.1em; margin: .45rem 0 0; border-left: 1px solid var(--rule); }
+.search-results .search-sections li { padding-block: .35rem; border: 0; }
+.search-sections a { font-size: .92em; color: var(--ink); text-decoration: none; }
+.search-sections a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .search-sections a:hover { color: var(--accent); } }
 .search-results mark { background: var(--glow); color: var(--ink); padding-inline: .1em; }
 
 /* ---------- About ---------- */

@@ -101,6 +101,24 @@ initramfs
 没有标题的提示框。
 :::
 
+也可以用 Obsidian 的写法：
+
+> [!tip] Obsidian 写法
+> 第一行是类型和标题，下面是正文。
+>
+> 可以有多段。
+
+> [!warning]- 折叠起来的提示框
+> 类型后面写 `-` 默认折叠，写 `+` 默认展开、可以收起。
+
+> [!info]-
+> 折叠但没写标题，标题用类型的默认说法。
+
+> [!note]
+> 没有标题的 Obsidian 提示框。
+
+> 普通引用不受影响。
+
 # 代码
 
 短代码：
@@ -124,6 +142,30 @@ def fib(n: int) -> int:
     return a
 
 print([fib(i) for i in range(10)])
+```
+
+带文件名、高亮第 2 行和第 4 到 5 行、高亮单词 `UUID`：
+
+```ini title="/etc/fstab" {2,4-5} /UUID/
+# <file system>  <mount point>  <type>  <options>  <dump>  <pass>
+UUID=1b2c-3d4e   /boot/efi      vfat    umask=0077 0       1
+UUID=5f6a-7b8c   /              ext4    defaults   0       1
+tmpfs            /tmp           tmpfs   defaults   0       0
+/swapfile        none           swap    sw         0       0
+```
+
+用行末注释标记：增删的行、强调的行、错误和警告：
+
+```c title="src/net/skbuff.c" showLineNumbers
+static int check_len(unsigned int len)
+{
+	if (len > sizeof(buf)) // [!code --]
+	if (len >= sizeof(buf)) // [!code ++]
+		return -EINVAL; // [!code highlight]
+	memcpy(buf, src, len); // [!code error]
+	printk("copied %u bytes\n", len); // [!code warning]
+	return 0;
+}
 ```
 
 超过 24 行的代码会折叠，折叠时可以在框里上下滚动，点下面的按钮展开全部：
@@ -207,6 +249,13 @@ Default Gateway . . . . . . . : 192.168.2.1
 | `next` | `struct sk_buff *` | 下一个包 |
 | `len` | `unsigned int` | 数据长度 |
 | `cb` | `char[48]` | 各层私有的控制块，可以放任何东西 |
+
+列多的宽表格在窄屏上自己横向滚动，不把整页撑宽：
+
+| 版本 | 发布日期 | 内核 | 默认文件系统 | 初始化系统 | 引导程序 | 包管理器 | 说明 |
+|---|---|---|---|---|---|---|---|
+| 12 | 2023-06-10 | `6.1` | `ext4` | `systemd` | `GRUB 2` | `apt` | 长期支持版本，五年安全更新 |
+| 13 | 2025-08-09 | `6.12` | `ext4` | `systemd` | `GRUB 2` | `apt` | 当前稳定版本 |
 
 # 数学公式
 

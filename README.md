@@ -18,7 +18,7 @@ npm run build         # 构建到 dist/
 
 ## 写文章
 
-文章放在 `src/content/posts/<网址名>/index.md`，图片放在同一个文件夹里。公式、脚注、提示框、代码行号等写法见 [AGENTS.md](AGENTS.md)。
+文章放在 `src/content/posts/<网址名>/index.md`，图片放在同一个文件夹里。公式、脚注、提示框、代码块标记等写法见 [AGENTS.md](AGENTS.md)。
 
 ## 代码在哪
 
