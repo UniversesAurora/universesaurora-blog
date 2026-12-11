@@ -114,16 +114,22 @@ a { color: inherit; }
 :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
 a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
 a.entry-title:focus-visible > span {
-  color: var(--accent); background-size: 100% 1px;
+  color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
 }
 @media (hover: hover) {
   :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
   a:hover > :is(.entry-title > span, .pager a > span, .links .name),
   a.entry-title:hover > span {
-    color: var(--accent); background-size: 100% 1px;
+    color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
   }
 }
-.site-nav a[aria-current] { background-size: 100% 1px; }
+.site-nav a[aria-current] { background-size: calc(100% - var(--trail, 0em)) 1px; }
+/* Letter-spacing also follows a label's last character, so an underline as wide as the link would
+   run past the text on the right: it stops short by that much (--trail). Text in Latin letters has
+   no extra spacing, and neither does a link that ends in it. */
+.site-nav a { --trail: .1em; }
+.kicker a { --trail: .14em; }
+:is(.site-nav, .kicker) a:has(> [lang='en']:last-child) { --trail: 0em; }
 .entry-title, .pager a, .links a { text-decoration: none; }
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -784,35 +790,57 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose figure { margin: 2em 0; }
 .prose figure img { display: block; margin-inline: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in; }
 .prose figcaption { margin-top: .7rem; font-size: .8em; line-height: 1.6; color: var(--soft); text-align: center; }
+/* A photo's camera and exposure from its EXIF (figures.ts), a quieter line under the caption. */
+.prose figcaption .shot { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .9em; margin-top: .15rem; font-size: .92em; opacity: .85; }
+.prose figcaption .shot-exposure { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .75em; font-family: var(--font-mono); font-size: .9em; }
+.prose figcaption .shot-camera + .shot-exposure { padding-left: .9em; border-left: 1px solid var(--rule); }
 .figure-number { margin-right: .8em; color: var(--accent); }
 
 /* Galleries (`> [!gallery]`, src/lib/markdown/callouts.ts): each row of photos, as the post
    writes them, fills the width with the photos at one height, so none is cropped. That takes each
    photo's proportions, which the post's script puts in --r (and the row's sum in --sum): a photo
    starts --h tall and grows in step with its width, so a line's photos stay one height. A row that
-   would come out lower than --h (three photos on a phone) breaks into more lines by itself; a row
-   too short to fill the width at a sensible height (one portrait photo) is narrowed and centred.
+   would come out lower than --h (three photos on a phone) breaks into more lines by itself. No photo
+   grows taller than --hmax: a line too short to fill the width under that (one portrait photo, or
+   the photo left over when a row breaks) stays narrower, centred.
    Without the script the photos stand at one height and are cropped to fit. */
-.prose .gallery { --h: 6.5rem; margin-block: 2em; }
-@media (min-width: 48rem) { .prose .gallery { --h: 8rem; } }
-.prose .gallery-row { display: flex; gap: .35rem; margin: 0 auto; }
+.prose .gallery { --h: 6.5rem; --hmax: 15rem; margin-block: 2em; }
+@media (min-width: 48rem) { .prose .gallery { --h: 8rem; --hmax: 24rem; } }
+.prose .gallery-row { display: flex; justify-content: center; gap: .35rem; margin: 0; }
 .prose .gallery-row + .gallery-row { margin-top: .35rem; }
 .prose .gallery-row img {
   flex: 1 1 auto; width: auto; min-width: 0; height: 12rem;
   object-fit: cover; border-radius: 2px; cursor: zoom-in; transition: filter .25s;
 }
-.prose .gallery-row.sized { flex-wrap: wrap; max-width: calc(var(--sum) * 26rem); }
-.prose .gallery-row.sized img { flex: var(--r) 1 calc(var(--r) * var(--h)); height: auto; aspect-ratio: var(--r); }
+.prose .gallery-row.sized { flex-wrap: wrap; }
+.prose .gallery-row.sized img { flex: var(--r) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--hmax)); height: auto; aspect-ratio: var(--r); }
 @media (hover: hover) { .prose .gallery-row img:hover { filter: brightness(1.06); } }
-/* PhotoSwipe, the full-screen viewer: dark like a light box whatever the page's colours, the
-   caption in the text face under the photo. */
+/* PhotoSwipe, the full-screen viewer: dark like a light box whatever the page's colours. Under the
+   photo, its caption, and for a photo with EXIF a strip like the line a camera prints under a
+   picture: the camera in semibold, then lens and exposure in the code font, and the date the way a
+   film camera stamps it into the corner of a frame, in glowing orange digits: '08 12 28. On wide
+   screens the photo leaves room for all this; on phones it lies over the photo's foot, on a shade. */
 .pswp.pswp { --pswp-bg: #121012; --pswp-icon-color: #e6dfe6; --pswp-icon-color-secondary: #121012; }
-.pswp__counter { font-family: var(--font-text); font-variant-numeric: lining-nums; opacity: .8; }
+.pswp__counter { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .12em; opacity: .65; }
 .pswp-caption {
-  position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, 44rem);
-  padding: 1rem 1.25rem 1.4rem; text-align: center;
-  font-family: var(--font-text); font-size: .95rem; line-height: 1.6; color: #e6dfe6;
-  text-shadow: 0 0 .4em #121012, 0 0 1em #121012;
+  position: absolute; inset-inline: 0; bottom: 0; display: grid; justify-items: center; gap: .4rem;
+  padding: 2rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  font-family: var(--font-text); color: #e6dfe6; text-align: center; pointer-events: none;
+  background: linear-gradient(transparent, rgb(18 16 18 / .8) 45%);
+}
+@media (min-width: 37.5rem) { .pswp-caption { padding-top: .5rem; background: none; } }
+.pswp-alt { margin: 0; max-width: 44rem; font-size: .95rem; line-height: 1.6; }
+.pswp-shot {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25rem 1rem;
+  margin: 0; font-size: .78rem; line-height: 1.5; color: #a99ca9;
+}
+.pswp-camera { color: #e6dfe6; letter-spacing: .04em; }
+.pswp-exposure { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .9em; font-family: var(--font-mono); }
+.pswp-camera + :is(.pswp-lens, .pswp-exposure), .pswp-lens + .pswp-exposure { padding-left: 1rem; border-left: 1px solid rgb(230 223 230 / .25); }
+.pswp-lens { font-family: var(--font-mono); }
+.pswp-date {
+  font-family: var(--font-mono); letter-spacing: .2em; color: #ff9a4d;
+  text-shadow: 0 0 .3em rgb(255 122 40 / .7), 0 0 .9em rgb(255 96 24 / .35);
 }
 
 /* Callouts (:::note, :::warning in Markdown). */
@@ -926,10 +954,13 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .search input::placeholder { color: var(--soft); opacity: .7; }
 .search-status { margin-top: 1rem; color: var(--soft); font-size: .95rem; min-height: 1.6em; }
 .search-results { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); }
-.search-results li { padding-block: 1rem; border-bottom: 1px solid var(--rule); }
+/* A result's title link covers its whole row (like the article list's); the row has to hold that
+   cover in, or it lies over the whole page and every click opens the last result. The section
+   links sit above it. */
+.search-results > li { position: relative; padding-block: 1rem; border-bottom: 1px solid var(--rule); }
 .search-results p { margin-top: .3rem; font-size: .9em; color: var(--soft); }
 /* The sections a post matched in: indented under its title, each linking straight to its heading. */
-.search-sections { list-style: none; padding: 0 0 0 1.1em; margin: .45rem 0 0; border-left: 1px solid var(--rule); }
+.search-sections { position: relative; z-index: 1; list-style: none; padding: 0 0 0 1.1em; margin: .45rem 0 0; border-left: 1px solid var(--rule); }
 .search-results .search-sections li { padding-block: .35rem; border: 0; }
 .search-sections a { font-size: .92em; color: var(--ink); text-decoration: none; }
 .search-sections a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

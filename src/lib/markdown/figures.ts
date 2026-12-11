@@ -1,5 +1,5 @@
 // A paragraph that holds nothing but an image becomes a numbered figure whose caption is the
-// image's alt text: "图 1　Bonjour 服务".
+// image's alt text: "图 1　Bonjour 服务". A photo's camera and exposure (exif.ts) go on a line under it.
 import { defineHastPlugin } from 'satteri';
 
 export const figures = defineHastPlugin({
@@ -17,10 +17,21 @@ export const figures = defineHastPlugin({
       const img = kids[0];
       const alt = String(img.properties?.alt ?? '').trim();
       const n = (ctx.data.figureCount = Number(ctx.data.figureCount) + 1);
-      const caption = alt
+      const el = (tag: string, className: string[], children: any[]) => ({ type: 'element', tagName: tag, properties: { className }, children });
+      const t = (value: string) => ({ type: 'text', value });
+      // The shooting details read from the photo's EXIF (exif.ts), on a line of their own.
+      const p = img.properties ?? {};
+      const camera = p['data-camera'], exposure = p['data-exposure'];
+      const shot = camera || exposure
+        ? [el('span', ['shot'], [
+            ...(camera ? [el('span', ['shot-camera'], [t(String(camera))])] : []),
+            ...(exposure ? [el('span', ['shot-exposure', 'f-mono'], String(exposure).split(/\s{2,}/).map((v) => el('span', [], [t(v)])))] : []),
+          ])]
+        : [];
+      const caption = alt || shot.length
         ? [{ type: 'element', tagName: 'figcaption', properties: {}, children: [
-            { type: 'element', tagName: 'span', properties: { className: ['figure-number', 'f-heavy'] }, children: [{ type: 'text', value: `图 ${n}` }] },
-            { type: 'text', value: alt },
+            ...(alt ? [el('span', ['figure-number', 'f-heavy'], [t(`图 ${n}`)]), t(alt)] : []),
+            ...shot,
           ] }]
         : [];
       ctx.replaceNode(node, { type: 'element', tagName: 'figure', properties: {}, children: [img, ...caption] } as any);

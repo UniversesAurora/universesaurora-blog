@@ -5,6 +5,7 @@ import { callouts } from './src/lib/markdown/callouts.ts';
 import { headings } from './src/lib/markdown/headings.ts';
 import { math } from './src/lib/markdown/math.ts';
 import { figures } from './src/lib/markdown/figures.ts';
+import { exif } from './src/lib/markdown/exif.ts';
 import { tables } from './src/lib/markdown/tables.ts';
 import { sidenotes } from './src/lib/markdown/sidenotes.ts';
 import { initial } from './src/lib/markdown/initial.ts';
@@ -26,11 +27,15 @@ export default defineConfig({
   image: {
     // Images in posts get several sizes, so phones download small ones.
     layout: 'constrained',
+    // Remote images from these sites are fetched at build time and served from here like local
+    // ones. Only the test pages (drafts) use them: Pixabay's photos, and sample photos from many
+    // cameras (with their EXIF) from the metadata-extractor project. Posts keep theirs in their folders.
+    domains: ['cdn.pixabay.com', 'raw.githubusercontent.com'],
   },
   markdown: {
     processor: satteri({
       mdastPlugins: [headings, callouts],
-      hastPlugins: [math, figures, tables, sidenotes, initial, anchors],
+      hastPlugins: [math, exif, figures, tables, sidenotes, initial, anchors],
       features: {
         gfm: { footnotes: { label: '注释' } },
         math: true,

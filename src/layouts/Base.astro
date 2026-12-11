@@ -57,7 +57,36 @@ const years = `${new Date(SITE.founded).getFullYear()}–${new Date().getFullYea
 {/* The toolbar's colour follows the paper; a theme the reader chose with the corner overrides the system's. */}
 <meta name="theme-color" content={LIGHT.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: light)">
 <meta name="theme-color" content={DARK.paper} data-light={LIGHT.paper} data-dark={DARK.paper} media="(prefers-color-scheme: dark)">
-<script is:inline>try{var t=localStorage.getItem('theme');if(t){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=m.dataset[t]})}}catch(e){}</script>
+{/* Tells the browser, and dark-mode extensions, that the page has both themes of its own. */}
+<meta name="color-scheme" content="light dark">
+<script is:inline>
+(function () {
+  var root = document.documentElement, stored;
+  try { stored = localStorage.getItem('theme') } catch (e) {}
+  var paint = function (theme) {
+    root.dataset.theme = theme;
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = m.dataset[theme] });
+    document.querySelector('meta[name=color-scheme]').content = theme;
+  };
+  if (stored) paint(stored);
+  // A dark-mode extension that repaints pages itself (Dark Reader marks the page as it starts)
+  // would lay its own colours over the site's: the site turns to its own dark theme instead,
+  // unless the reader chose a theme with the corner, and asks the extension to stand down
+  // (darkreader-lock, which Dark Reader documents for sites with a dark theme of their own).
+  var seen = function () { return document.querySelector('meta[name=darkreader]') || root.hasAttribute('data-darkreader-mode') };
+  var standDown = function () {
+    var m = document.createElement('meta');
+    m.name = 'darkreader-lock';
+    document.head.append(m);
+    root.dataset.darkExtension = '';
+    if (!stored) paint('dark');
+  };
+  if (seen()) return standDown();
+  var watch = new MutationObserver(function () { if (seen()) { watch.disconnect(); standDown() } });
+  watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-darkreader-mode'] });
+  addEventListener('load', function () { setTimeout(function () { watch.disconnect() }, 3000) });
+})();
+</script>
 <style is:inline set:html={COLOUR_CSS} />
 {import.meta.env.DEV ? <style is:inline set:html={devFontFaces()} /> : <Fragment set:html={allFonts ? PLACEHOLDER_ALL : PLACEHOLDER} />}
 <title>{fullTitle}</title>
@@ -124,6 +153,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
     document.querySelectorAll('meta[name=theme-color]').forEach(function (m) {
       m.content = m.dataset[theme || (m.media.indexOf('dark') >= 0 ? 'dark' : 'light')];
     });
+    document.querySelector('meta[name=color-scheme]').content = theme || 'light dark';
     try { theme ? localStorage.setItem('theme', theme) : localStorage.removeItem('theme') } catch (e) {}
   };
   var tellGiscus = function (dark) {
@@ -132,7 +162,9 @@ document.addEventListener('touchstart', function () {}, { passive: true });
   };
   document.querySelector('.dog-ear').addEventListener('click', function () {
     var dark = !(root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
-    var apply = function () { setTheme(dark === system.matches ? null : dark ? 'dark' : 'light') };
+    // With a dark-mode extension around, the choice is always remembered: the site's default
+    // there is dark whatever the system says.
+    var apply = function () { setTheme(dark === system.matches && !('darkExtension' in root.dataset) ? null : dark ? 'dark' : 'light') };
     tellGiscus(dark);
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
     root.classList.add('theming');
