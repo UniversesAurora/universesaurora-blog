@@ -5,10 +5,11 @@ import { callouts } from './src/lib/markdown/callouts.ts';
 import { headings } from './src/lib/markdown/headings.ts';
 import { math } from './src/lib/markdown/math.ts';
 import { figures } from './src/lib/markdown/figures.ts';
+import { tables } from './src/lib/markdown/tables.ts';
 import { sidenotes } from './src/lib/markdown/sidenotes.ts';
 import { initial } from './src/lib/markdown/initial.ts';
 import { anchors } from './src/lib/markdown/anchors.ts';
-import { codeFrame } from './src/lib/markdown/code.ts';
+import { codeTransformers } from './src/lib/markdown/code.ts';
 import { paperLight, paperDark } from './src/lib/markdown/shiki-themes.ts';
 import siteFonts from './src/lib/fonts/integration.ts';
 import imageSizes from './src/lib/image-sizes.ts';
@@ -29,7 +30,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       mdastPlugins: [headings, callouts],
-      hastPlugins: [math, figures, sidenotes, initial, anchors],
+      hastPlugins: [math, figures, tables, sidenotes, initial, anchors],
       features: {
         gfm: { footnotes: { label: '注释' } },
         math: true,
@@ -45,7 +46,7 @@ export default defineConfig({
       themes: { light: paperLight, dark: paperDark },
       // Write both themes as CSS variables; base.css picks the one matching the page.
       defaultColor: false,
-      transformers: [codeFrame],
+      transformers: codeTransformers,
     },
   },
 });
