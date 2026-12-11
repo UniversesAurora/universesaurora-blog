@@ -26,8 +26,12 @@ const showToc = toc.length > 0;
 // Footnotes become notes in the margin on wide screens.
 const hasNotes = /\[\^[^\]]+\]:/.test(post.body ?? '');
 // The colophon names the licences of what the post holds: photos (pictures with a camera in their
-// EXIF, exif.ts; screenshots and drawings go with the text), code blocks.
-const hasPhotos = /<img\b[^>]*\bdata-camera=/.test(post.rendered?.html ?? '');
+// EXIF, exif.ts; screenshots and drawings go with the text), videos of its own (files in the post's
+// folder, published under /originals/; not those of other sites), code blocks.
+const html = post.rendered?.html ?? '';
+const hasPhotos = /<img\b[^>]*\bdata-camera=/.test(html);
+const hasVideos = /<video\b[^>]*\bsrc="\/originals\//.test(html);
+const shotKinds = [hasPhotos && '照片', hasVideos && '视频'].filter(Boolean).join('和');
 const hasCode = /^\s*(?:```|~~~)/m.test(post.body ?? '');
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
@@ -54,7 +58,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     </div>
     <footer class="colophon" data-pagefind-ignore>
       <p>本文首发于 <time datetime={date.toISOString()}>{formatDate(date)}</time>{changed && <>，最后修改于 <time datetime={changed.toISOString()}>{formatDate(changed)}</time></>}。</p>
-      <p>作者 {SITE.author}。文字以 <a href={SITE.license.url} rel="license">{SITE.license.name}</a> 发布{hasPhotos && <>，照片以 <a href={SITE.photoLicense.url}>{SITE.photoLicense.name}</a> 发布</>}{hasCode && <>，代码片段以 <a href={SITE.codeLicense.url}>{SITE.codeLicense.name}</a> 发布</>}；注明出处的他人作品除外。</p>
+      <p>作者 {SITE.author}。文字以 <a href={SITE.license.url} rel="license">{SITE.license.name}</a> 发布{shotKinds && <>，{shotKinds}以 <a href={SITE.photoLicense.url}>{SITE.photoLicense.name}</a> 发布</>}{hasCode && <>，代码片段以 <a href={SITE.codeLicense.url}>{SITE.codeLicense.name}</a> 发布</>}；注明出处的他人作品除外。</p>
     </footer>
   </article>
   {(newer || older) && (
