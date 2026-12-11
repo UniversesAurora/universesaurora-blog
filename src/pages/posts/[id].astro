@@ -179,26 +179,82 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     };
     var set = [].slice.call(document.querySelectorAll('.prose figure img'));
     var icon = function (d) { return '<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' };
+    var full = function (img) { return img.dataset.original || largest(img) };
+    // Under the picture: its alt text (the caption on the page) and what its EXIF says.
+    var span = function (cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e };
+    var fill = function (el, d) {
+      var shot = document.createElement('p');
+      el.replaceChildren();
+      if (d.alt) { var alt = document.createElement('p'); alt.className = 'pswp-alt'; alt.textContent = d.alt; el.append(alt) }
+      shot.className = 'pswp-shot';
+      if (d.camera) shot.append(span('pswp-camera f-heavy', d.camera));
+      if (d.lens) shot.append(span('pswp-lens', d.lens));
+      if (d.exposure) {
+        var ex = span('pswp-exposure', '');
+        d.exposure.split(/\s{2,}/).forEach(function (v) { ex.append(span('', v)) });
+        shot.append(ex);
+      }
+      // "2008.12.28 19:39" stamped as '08 12 28.
+      var m = /^\d\d(\d\d)\.(\d\d)\.(\d\d)/.exec(d.taken || '');
+      if (m) { var t = span('pswp-date', "'" + m[1] + ' ' + m[2] + ' ' + m[3]); t.title = d.taken; shot.append(t) }
+      if (shot.childNodes.length) el.append(shot);
+      el.hidden = !el.childNodes.length;
+    };
+    // The height the caption takes at this width, measured off screen (it may run to two lines),
+    // so every photo gets the same room above and below whatever is under it.
+    var heights = {};
+    var captionHeight = function (d, width) {
+      var key = width + '|' + d.alt + '|' + d.camera + '|' + d.lens + '|' + d.exposure + '|' + d.taken;
+      if (!(key in heights)) {
+        var box = document.createElement('div');
+        box.className = 'pswp-caption';
+        box.style.cssText = 'position:fixed;left:0;bottom:0;visibility:hidden;width:' + width + 'px';
+        fill(box, d);
+        document.body.append(box);
+        heights[key] = box.hidden ? 0 : box.getBoundingClientRect().height;
+        box.remove();
+      }
+      return heights[key];
+    };
+    // The full picture, loaded and decoded before the viewer opens and kept in memory: otherwise
+    // the viewer opens on the page's smaller copy, blown up and blurred, until it is ready, and
+    // again every time. A picture not ready in a moment opens anyway and sharpens as it comes.
+    var decoded = {};
+    var warm = function (src) {
+      if (!decoded[src]) {
+        var i = new Image();
+        i.src = src;
+        decoded[src] = { img: i, ready: (i.decode ? i.decode() : Promise.resolve()).catch(function () {}) };
+      }
+      return decoded[src].ready;
+    };
     var open = function (img) {
       if (!document.querySelector('link[data-pswp]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet'; link.href = pswpStyle; link.dataset.pswp = '';
         document.head.append(link);
       }
-      import(pswpModule).then(function (m) {
+      var soon = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
+      Promise.all([import(pswpModule), Promise.race([warm(full(img)), soon(400)])]).then(function (all) {
+        var m = all[0];
         var pswp = new m.default({
           dataSource: set.map(function (img) {
-            return { src: img.dataset.original || largest(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
+            return { src: full(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
               camera: img.dataset.camera, lens: img.dataset.lens, exposure: img.dataset.exposure, taken: img.dataset.taken,
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),
           index: set.indexOf(img),
           bgOpacity: 1,
-          // Room under the photo for its caption and details, except on phones, where they lie over it.
+          // Room for the controls above the photo and its caption below, the same for every photo,
+          // except on phones, where they lie over it.
           paddingFn: function (view, d) {
-            var b = view.x < 600 ? 0 : (d.camera || d.exposure) ? 96 : d.alt ? 60 : 0;
-            return { top: b ? 24 : 0, bottom: b, left: 0, right: 0 };
+            if (view.x < 600) return { top: 0, bottom: 0, left: 0, right: 0 };
+            var c = captionHeight(d, view.x);
+            return { top: 64, bottom: c ? c + 8 : 64, left: 0, right: 0 };
           },
+          // The mouse wheel (or a trackpad's pinch) zooms in and out as far as wanted.
+          wheelToZoom: true,
+          maxZoomLevel: 8,
           showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
           closeTitle: '关闭', zoomTitle: '放大', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
           errorMsg: '图片无法载入', indexIndicatorSep: ' / ',
@@ -215,28 +271,9 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         // Zoom out of and back into the picture on the page.
         pswp.addFilter('thumbEl', function (el, data) { return data.element || el });
         pswp.addFilter('placeholderSrc', function (src, slide) { return slide.data.msrc || src });
-        // Under the picture: its alt text (the caption on the page) and what its EXIF says.
-        var span = function (cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e };
         pswp.on('uiRegister', function () {
           pswp.ui.registerElement({ name: 'caption', className: 'pswp-caption', appendTo: 'root', order: 9, onInit: function (el) {
-            pswp.on('change', function () {
-              var d = pswp.currSlide.data, shot = document.createElement('p');
-              el.replaceChildren();
-              if (d.alt) { var alt = document.createElement('p'); alt.className = 'pswp-alt'; alt.textContent = d.alt; el.append(alt) }
-              shot.className = 'pswp-shot';
-              if (d.camera) shot.append(span('pswp-camera f-heavy', d.camera));
-              if (d.lens) shot.append(span('pswp-lens', d.lens));
-              if (d.exposure) {
-                var ex = span('pswp-exposure', '');
-                d.exposure.split(/\s{2,}/).forEach(function (v) { ex.append(span('', v)) });
-                shot.append(ex);
-              }
-              // "2008.12.28 19:39" stamped as '08 12 28.
-              var m = /^\d\d(\d\d)\.(\d\d)\.(\d\d)/.exec(d.taken || '');
-              if (m) { var t = span('pswp-date', "'" + m[1] + ' ' + m[2] + ' ' + m[3]); t.title = d.taken; shot.append(t) }
-              if (shot.childNodes.length) el.append(shot);
-              el.hidden = !el.childNodes.length;
-            });
+            pswp.on('change', function () { fill(el, pswp.currSlide.data) });
           } });
         });
         pswp.init();
@@ -244,11 +281,28 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var pad = function (n) { return (n < 10 ? '0' : '') + n };
         var count = function () { var c = pswp.element.querySelector('.pswp__counter'); if (c) c.textContent = pad(pswp.currIndex + 1) + ' / ' + pad(pswp.getNumItems()) };
         pswp.on('change', count); count();
+        // Zoomed in with a mouse, the controls and caption fade out once the mouse rests for a
+        // moment, leaving the photo alone; they come back as it moves.
+        var rest;
+        var zoomed = function () { var s = pswp.currSlide; return s && s.currZoomLevel > s.zoomLevels.initial * 1.01 };
+        var wake = function () {
+          pswp.element.classList.remove('pswp--resting');
+          clearTimeout(rest);
+          rest = setTimeout(function () { if (zoomed()) pswp.element.classList.add('pswp--resting') }, 1800);
+        };
+        pswp.element.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') wake() });
+        pswp.on('zoomPanUpdate', function () { if (!zoomed()) { clearTimeout(rest); pswp.element.classList.remove('pswp--resting') } else if (!pswp.element.classList.contains('pswp--resting')) wake() });
+        pswp.on('change', wake);
+        // The neighbours' full pictures, decoded ahead too.
+        pswp.on('change', function () { [-1, 1].forEach(function (k) { var i = set[(pswp.currIndex + k + set.length) % set.length]; if (i) warm(full(i)) }) });
+        pswp.on('destroy', function () { clearTimeout(rest) });
       });
     };
     set.forEach(function (img) {
       img.tabIndex = 0; img.setAttribute('role', 'button');
       img.addEventListener('click', function () { open(img) });
+      // A pointer resting on a picture starts loading its full copy.
+      img.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') warm(full(img)) });
       img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img) } });
     });
   </script>

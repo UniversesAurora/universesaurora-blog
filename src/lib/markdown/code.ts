@@ -80,9 +80,6 @@ export const codeFrame: ShikiTransformer = {
     const list = numbersOf(this.source, rawMeta(this.options.meta));
     if (!list) return;
     this.addClassToHast(node, 'line-numbers');
-    // The gutter is as wide as the longest number.
-    const digits = Math.max(...list.map((k) => String(k).length));
-    if (digits > 3) node.properties.style = `${node.properties.style ?? ''};--ln-digits:${digits}`;
   },
   line(node, n) {
     // Each line's number, written on it; a line where the numbers jump gets a break above it.
@@ -109,7 +106,15 @@ export const codeFrame: ShikiTransformer = {
     const title = /\btitle=(?:"([^"]*)"|'([^']*)')/.exec(rawMeta(this.options.meta));
     const file = title?.[1] ?? title?.[2];
     const head = el('div', 'code-head', [label, ...(file ? [el('code', 'code-title', [{ type: 'text', value: file }])] : [])]);
-    root.children = [el('div', 'code-block', [head, ...root.children]) as any];
+    const block = el('div', 'code-block', [head, ...root.children]);
+    // With numbers, the gutter is as wide as the longest; the header lines up with it (base.css).
+    const list = numbersOf(this.source, rawMeta(this.options.meta));
+    if (list) {
+      block.properties.className.push('numbered');
+      const digits = Math.max(...list.map((k) => String(k).length));
+      if (digits > 3) (block.properties as Record<string, unknown>).style = `--ln-digits:${digits}`;
+    }
+    root.children = [block as any];
   },
 };
 

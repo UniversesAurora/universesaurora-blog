@@ -2,7 +2,8 @@
 // One page of the article list: all posts or one tag's, newest first, PER_PAGE to a page,
 // grouped by year and set like the front page's contents: number, title, a dotted leader, the
 // date; the tags under the title. The tag bar on top links to each tag's own list; links to the
-// newer and older pages close the list. Plain links throughout: no script.
+// newer and older pages close the list. Plain links; the one script folds a tag bar longer than
+// two lines.
 import Base from '../layouts/Base.astro';
 import Mixed from './Mixed.astro';
 import { getPosts, formatMonthDay, yearOf, tagUrl, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, type Post } from '../lib/posts.ts';
@@ -24,7 +25,36 @@ const description = tag ? `浮枕星海带「${tag}」标签的文章，按时�
   <nav class="tag-filter f-heavy" aria-label="按标签查看">
     <a href="/posts/" aria-current={String(!tag)}>全部<sup class="oldstyle">{posts.length}</sup></a>
     {tags.map(({ tag: t, count }) => <a href={tagUrl(t)} aria-current={String(t === tag)}><Mixed text={t} /><sup class="oldstyle">{count}</sup></a>)}
+    <button class="tag-more" type="button" aria-expanded="false" hidden><span class="open-label">展开</span><span class="close-label">收起</span><sup class="oldstyle"></sup></button>
   </nav>
+  <script is:inline>
+    // A tag bar longer than two lines shows two, the second ending in a button to show the rest
+    // (with how many there are) and fold them away again. It starts open if the tag being viewed
+    // would be hidden.
+    (function () {
+      var nav = document.querySelector('.tag-filter'), more = nav.querySelector('.tag-more');
+      var links = [].slice.call(nav.querySelectorAll('a')), open = false, width = 0;
+      var lines = function (els) { var tops = []; els.forEach(function (e) { if (!e.hidden && tops.indexOf(e.offsetTop) < 0) tops.push(e.offsetTop) }); return tops.length };
+      var fold = function () {
+        links.forEach(function (a) { a.hidden = false });
+        more.hidden = true;
+        if (lines(links) <= 2) return;
+        more.hidden = false;
+        more.setAttribute('aria-expanded', String(open));
+        more.querySelector('sup').textContent = '';
+        if (open) return;
+        var hidden = 0;
+        for (var k = links.length - 1; k > 0 && lines(links.concat(more)) > 2; k--) { links[k].hidden = true; hidden++ }
+        more.querySelector('sup').textContent = hidden;
+      };
+      open = false;
+      fold();
+      var current = nav.querySelector('a[aria-current="true"]');
+      if (current && current.hidden) { open = true; fold() }
+      more.addEventListener('click', function () { open = !open; fold() });
+      new ResizeObserver(function () { if (nav.clientWidth !== width) { width = nav.clientWidth; fold() } }).observe(nav);
+    })();
+  </script>
   {[...years].map(([year, list]) => (
     <section class="year" aria-label={`${year} 年`}>
       <h2 class="year-label oldstyle">{year}</h2>
