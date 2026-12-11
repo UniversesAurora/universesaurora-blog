@@ -6,6 +6,7 @@ import { headings } from './src/lib/markdown/headings.ts';
 import { math } from './src/lib/markdown/math.ts';
 import { figures } from './src/lib/markdown/figures.ts';
 import { exif } from './src/lib/markdown/exif.ts';
+import { embeds } from './src/lib/markdown/embeds.ts';
 import { tables } from './src/lib/markdown/tables.ts';
 import { sidenotes } from './src/lib/markdown/sidenotes.ts';
 import { initial } from './src/lib/markdown/initial.ts';
@@ -33,7 +34,7 @@ export default defineConfig({
   },
   markdown: {
     processor: satteri({
-      mdastPlugins: [headings, callouts],
+      mdastPlugins: [headings, callouts, embeds],
       hastPlugins: [math, exif, figures, tables, sidenotes, initial, anchors],
       features: {
         gfm: { footnotes: { label: '注释' } },

@@ -177,7 +177,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       });
       return best;
     };
-    var set = [].slice.call(document.querySelectorAll('.prose figure img'));
+    var set = [].slice.call(document.querySelectorAll('.prose figure img:not(.no-view)'));
     var icon = function (d) { return '<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' };
     var full = function (img) { return img.dataset.original || largest(img) };
     // Under the picture: its alt text (the caption on the page) and what its EXIF says.
@@ -245,16 +245,17 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           }),
           index: set.indexOf(img),
           bgOpacity: 1,
-          // Room for the controls above the photo and its caption below, the same for every photo,
-          // except on phones, where they lie over it.
+          // Room for the controls above the photo and its caption below, the same for every photo
+          // and every screen: nothing lies over the photo until it is zoomed in.
           paddingFn: function (view, d) {
-            if (view.x < 600) return { top: 0, bottom: 0, left: 0, right: 0 };
             var c = captionHeight(d, view.x);
             return { top: 64, bottom: c ? c + 8 : 64, left: 0, right: 0 };
           },
           // The mouse wheel (or a trackpad's pinch) zooms in and out as far as wanted.
           wheelToZoom: true,
           maxZoomLevel: 8,
+          // A tap (on a touch screen) shows or hides the controls and caption, as in a photo app.
+          tapAction: function () { this.element.classList.toggle('pswp--resting') },
           showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
           closeTitle: '关闭', zoomTitle: '放大', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
           errorMsg: '图片无法载入', indexIndicatorSep: ' / ',
@@ -281,18 +282,27 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var pad = function (n) { return (n < 10 ? '0' : '') + n };
         var count = function () { var c = pswp.element.querySelector('.pswp__counter'); if (c) c.textContent = pad(pswp.currIndex + 1) + ' / ' + pad(pswp.getNumItems()) };
         pswp.on('change', count); count();
-        // Zoomed in with a mouse, the controls and caption fade out once the mouse rests for a
-        // moment, leaving the photo alone; they come back as it moves.
-        var rest;
-        var zoomed = function () { var s = pswp.currSlide; return s && s.currZoomLevel > s.zoomLevels.initial * 1.01 };
+        // Zoomed in, the controls and caption go, leaving the photo alone: with a mouse, once it
+        // rests for a moment (moving it brings them back); with fingers, as soon as they zoom in
+        // (a tap brings them back, and hides them again). Back out to the whole photo, they return.
+        var rest, touch = false, wasZoomed = false, el = pswp.element;
+        var zoomed = function () { var s = pswp.currSlide; return !!s && s.currZoomLevel > s.zoomLevels.initial * 1.01 };
+        var resting = function (on) { el.classList.toggle('pswp--resting', on) };
         var wake = function () {
-          pswp.element.classList.remove('pswp--resting');
+          resting(false);
           clearTimeout(rest);
-          rest = setTimeout(function () { if (zoomed()) pswp.element.classList.add('pswp--resting') }, 1800);
+          rest = setTimeout(function () { if (zoomed() && !touch) resting(true) }, 1800);
         };
-        pswp.element.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') wake() });
-        pswp.on('zoomPanUpdate', function () { if (!zoomed()) { clearTimeout(rest); pswp.element.classList.remove('pswp--resting') } else if (!pswp.element.classList.contains('pswp--resting')) wake() });
-        pswp.on('change', wake);
+        el.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse' }, true);
+        el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { touch = false; wake() } });
+        pswp.on('zoomPanUpdate', function () {
+          var z = zoomed();
+          if (z && !wasZoomed && touch) resting(true);
+          else if (z && !touch && !el.classList.contains('pswp--resting')) wake();
+          else if (!z && wasZoomed) { clearTimeout(rest); resting(false) }
+          wasZoomed = z;
+        });
+        pswp.on('change', function () { wasZoomed = zoomed(); if (!touch) wake() });
         // The neighbours' full pictures, decoded ahead too.
         pswp.on('change', function () { [-1, 1].forEach(function (k) { var i = set[(pswp.currIndex + k + set.length) % set.length]; if (i) warm(full(i)) }) });
         pswp.on('destroy', function () { clearTimeout(rest) });
@@ -338,6 +348,38 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       });
       tools.append(w, b);
       block.querySelector('.code-head').append(tools);
+      // The file's name: scrolls sideways when long (a mouse wheel too), and a click copies it.
+      var file = block.querySelector('.code-title');
+      if (file) {
+        var edges = function () {
+          file.classList.toggle('more-left', file.scrollLeft > 1);
+          file.classList.toggle('more-right', file.scrollLeft + file.clientWidth < file.scrollWidth - 1);
+        };
+        file.addEventListener('scroll', edges, { passive: true });
+        new ResizeObserver(edges).observe(file);
+        file.addEventListener('wheel', function (e) {
+          var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : 0, max = file.scrollWidth - file.clientWidth;
+          if (d && max > 1 && (d < 0 ? file.scrollLeft > 0 : file.scrollLeft < max - 1)) { file.scrollLeft += d; e.preventDefault() }
+        }, { passive: false });
+        file.tabIndex = 0; file.setAttribute('role', 'button'); file.title = '点击复制路径';
+        var down = null, said;
+        var copyPath = function () {
+          navigator.clipboard.writeText(file.textContent).then(function () {
+            file.dataset.done = '';
+            if (!said) { said = document.createElement('span'); said.className = 'code-copied'; said.textContent = '已复制'; file.after(said) }
+            clearTimeout(file.done);
+            file.done = setTimeout(function () { delete file.dataset.done; said.remove(); said = null }, 1600);
+          });
+        };
+        file.addEventListener('pointerdown', function (e) { down = [e.clientX, file.scrollLeft] });
+        file.addEventListener('click', function (e) {
+          // Not after dragging it along, or selecting part of it.
+          if (down && (Math.abs(e.clientX - down[0]) > 5 || Math.abs(file.scrollLeft - down[1]) > 2)) return;
+          if (String(getSelection()).length) return;
+          copyPath();
+        });
+        file.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyPath() } });
+      }
       // Blocks longer than 24 lines scroll inside the frame until opened.
       var lines = pre.querySelectorAll('.line').length;
       if (lines > 24) {
@@ -352,6 +394,66 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         block.append(u);
       }
     });
+    // Embedded tweets and videos (src/lib/markdown/embeds.ts). Their pictures come from X and
+    // YouTube: one that cannot be reached is hidden (a YouTube cover first tries its smaller size).
+    document.addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t.closest || !t.closest('.tweet, .youtube')) return;
+      if (t.dataset && t.dataset.fallback) { var f = t.dataset.fallback; delete t.dataset.fallback; t.src = f; return }
+      t.classList.add('broken');
+    }, true);
+    // A YouTube video plays in YouTube's own player, put in place of its cover on a click.
+    document.querySelectorAll('.yt').forEach(function (box) {
+      var play = function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + box.dataset.yt + '?autoplay=1&playsinline=1&rel=0' + (box.dataset.start ? '&start=' + box.dataset.start : '');
+        f.title = box.dataset.title || 'YouTube';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        box.append(f);
+        box.querySelector('.yt-play').remove();
+      };
+      box.querySelector('.yt-play').addEventListener('click', play);
+      box.querySelector('img').addEventListener('click', play);
+    });
+    // GIFs from X (short silent videos) play while on screen.
+    var gifs = document.querySelectorAll('video[data-gif]');
+    if (gifs.length) {
+      var seen = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause() });
+      });
+      gifs.forEach(function (v) { seen.observe(v) });
+    }
+    // Tweets the build could not fetch are left to X's own embed: its script is loaded only once
+    // one of them is near, after the page has loaded, in the page's colours.
+    var official = document.querySelectorAll('blockquote.twitter-tweet');
+    if (official.length) {
+      var near = new IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting })) return;
+        near.disconnect();
+        var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = document.documentElement.dataset.theme;
+        official.forEach(function (q) { q.dataset.theme = theme ? theme : dark ? 'dark' : 'light' });
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://platform.twitter.com/widgets.js';
+        document.body.append(s);
+      }, { rootMargin: '800px 0px' });
+      var watch = function () { official.forEach(function (q) { near.observe(q) }) };
+      if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
+    }
+    // A language name too long to sit over the line numbers gives up lining up with them (base.css).
+    var wide = function () {
+      document.querySelectorAll('.code-block.numbered').forEach(function (block) {
+        var lang = block.querySelector('.code-lang'), r = document.createRange();
+        block.classList.remove('lang-wide');
+        r.selectNodeContents(lang);
+        block.classList.toggle('lang-wide', r.getBoundingClientRect().width > lang.clientWidth - 4);
+      });
+    };
+    wide();
+    if (document.fonts) document.fonts.ready.then(wide);
+    var wideAt = innerWidth;
+    addEventListener('resize', function () { if (innerWidth !== wideAt) { wideAt = innerWidth; wide() } });
     // Folding sections in the contents. A section the reader opened or closed stays that way;
     // in the side contents, the one being read opens by itself and closes again once left.
     var setOpen = function (li, open) {

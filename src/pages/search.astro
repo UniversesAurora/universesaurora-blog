@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
   <h1 class="page-title">搜索</h1>
   <form class="search" role="search" action="/search/">
     <label class="sr-only" for="q">搜索文章</label>
-    <input id="q" name="q" type="search" placeholder="输入关键词，比如 内核、Bonjour" autocomplete="off" enterkeyhint="search" />
+    <input id="q" name="q" type="search" placeholder="输入关键词，比如 内核、Bonjour" enterkeyhint="search" />
   </form>
   <p class="search-status" aria-live="polite"></p>
   <ol class="search-results"></ol>
@@ -24,14 +24,61 @@ import Base from '../layouts/Base.astro';
       return pagefind;
     };
     const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-    // The sections of a post where the words were found (Pagefind splits pages at headings with
-    // an id): the three with the most hits, kept in the order they come in the post. Text before
-    // the first heading has no section of its own and stays with the post's link.
-    const sections = (r) => (r.sub_results ?? [])
-      .map((s, i) => ({ ...s, i, title: s.title.replace(/^§?\s*[\d.]+\s+/, '') }))
-      .filter((s) => s.url.includes('#'))
-      .sort((a, b) => b.locations.length - a.locations.length).slice(0, 3)
-      .sort((a, b) => a.i - b.i);
+    // Pagefind cuts Chinese into single characters, so on its own a search for 内核 also finds
+    // posts and sections with 内 and 核 apart. Its results are checked here against the words as
+    // typed (Chinese and Latin runs counted as separate words, so Linux内核 is Linux and 内核): a
+    // post is kept only if every word is in its title or text; it is cut at its headings and only
+    // the parts that have the words are shown, the three with the most, in the order they come in
+    // the post; and the excerpts are cut here around the words themselves, all of them marked.
+    const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
+    const termsOf = (q) => q.toLowerCase().split(/\s+/).flatMap((w) => w.match(CJK) ?? []).filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+    const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const count = (lower, t) => { let n = 0; for (let i = lower.indexOf(t); i >= 0; i = lower.indexOf(t, i + t.length)) n++; return n };
+    const cut = (text, terms) => {
+      const lower = text.toLowerCase();
+      const t = terms.find((t) => lower.includes(t)), at = lower.indexOf(t);
+      let start = Math.max(0, at - 24), end = Math.min(text.length, at + t.length + 56);
+      // Whole Latin words at the ends.
+      const space = text.lastIndexOf(' ', at), after = text.indexOf(' ', end);
+      if (start > 0 && /\w/.test(text[start - 1]) && space >= start - 12) start = Math.max(start, space + 1);
+      if (end < text.length && /\w/.test(text[end]) && after >= 0 && after - end < 12) end = after;
+      const re = new RegExp(terms.map(reEsc).join('|'), 'gi');
+      const piece = text.slice(start, end);
+      let html = '', last = 0;
+      for (const m of piece.matchAll(re)) { html += esc(piece.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length }
+      return (start > 0 ? '…' : '') + html + esc(piece.slice(last)) + (end < text.length ? '…' : '');
+    };
+    // The post's text in parts: what comes before the first heading (after the title, which
+    // Pagefind puts first), then each heading's part, up to the next heading.
+    const parts = (r) => {
+      const text = r.content, title = r.meta.title ?? '';
+      let from = text.startsWith(title) ? title.length : 0;
+      const heads = [{ url: r.url, title: '', at: from }];
+      for (const a of r.anchors ?? []) {
+        if (!/^h[1-6]$/.test(a.element) || !a.id || !a.text) continue;
+        let i = text.indexOf(a.text + '. ', from);
+        if (i < 0) i = text.indexOf(a.text, from);
+        if (i < 0) continue;
+        heads.push({ url: r.url.split('#')[0] + '#' + encodeURIComponent(a.id), title: a.text.replace(/^§?\s*[\d.]+\s+/, ''), at: i + a.text.length });
+        heads[heads.length - 2].end = i;
+        from = i + a.text.length;
+      }
+      heads[heads.length - 1].end = text.length;
+      return heads.map((h, i) => ({ ...h, i, text: text.slice(h.at, h.end).replace(/^[.\s]+/, '') }));
+    };
+    const check = (r, terms) => {
+      const all = (r.meta.title ?? '').toLowerCase() + '\n' + r.content.toLowerCase();
+      if (!terms.every((t) => all.includes(t))) return null;
+      const found = parts(r).map((p) => {
+        const lower = p.text.toLowerCase();
+        return { ...p, words: terms.filter((t) => lower.includes(t)).length, hits: terms.reduce((n, t) => n + count(lower, t), 0) };
+      }).filter((p) => p.hits);
+      const intro = found.find((p) => !p.title);
+      const subs = found.filter((p) => p.title).sort((a, b) => b.words - a.words || b.hits - a.hits).slice(0, 3).sort((a, b) => a.i - b.i);
+      const titled = (r.meta.title ?? '').toLowerCase().includes(terms[0]);
+      return { r, subs, intro, rank: (titled ? 1e6 : 0) + found.reduce((n, p) => n + p.hits, 0) };
+    };
     // An excerpt links to the place it was taken from: the link carries the words searched for as
     // they appear in the excerpt (the longest found; else Pagefind's first highlight, which for
     // Chinese may be only part of them) and the text around them, and the post's page finds that
@@ -59,14 +106,17 @@ import Base from '../layouts/Base.astro';
       try { pf = await load(); } catch { status.textContent = '搜索索引没有加载成功，请稍后再试。'; return; }
       const search = await pf.debouncedSearch(q, {}, 200);
       if (!search) return;
-      const results = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
-      status.textContent = results.length ? `找到 ${search.results.length} 篇` : '没有找到相关文章。';
-      list.innerHTML = results.map((r) => {
-        const subs = sections(r);
-        return `<li><a class="entry-title" href="${esc(r.url)}"><span class="f-heavy">${esc(r.meta.title ?? r.url)}</span></a>` +
+      const terms = termsOf(q);
+      const data = await Promise.all(search.results.slice(0, 50).map((r) => r.data()));
+      if (input.value !== q) return;
+      const results = data.map((r) => check(r, terms)).filter(Boolean).sort((a, b) => b.rank - a.rank);
+      status.textContent = results.length ? `找到 ${results.length} 篇` : '没有找到相关文章。';
+      list.innerHTML = results.map(({ r, subs, intro }) => {
+        const url = r.url.split('#')[0];
+        return `<li><a class="entry-title" href="${esc(url)}"><span class="f-heavy">${esc(r.meta.title ?? url)}</span></a>` +
           (subs.length
-            ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a>${excerpt(s.url, s.excerpt, q)}</li>`).join('')}</ul>`
-            : excerpt(r.url, r.excerpt, q)) +
+            ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a>${excerpt(s.url, cut(s.text, terms), q)}</li>`).join('')}</ul>`
+            : intro ? excerpt(url, cut(intro.text, terms), q) : '') +
           '</li>';
       }).join('');
     }
@@ -75,11 +125,17 @@ import Base from '../layouts/Base.astro';
     document.querySelector('.search').addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
     const q = new URLSearchParams(location.search).get('q');
     if (q) { input.value = q; run(q); } else input.focus();
-    // Coming back to this page from a result: browsers that keep the page as it was (iPhone, iPad)
-    // may still clear the box, which is marked autocomplete="off"; the words are in the address.
+    // Coming back to this page from a result, the words are put back from the address if the box
+    // was emptied: Safari (on iPhone and iPad, every browser) empties a box marked
+    // autocomplete="off" after it brings a kept page back, a moment after the pageshow event,
+    // which is why the box no longer has that mark; checked again a little later all the same.
     addEventListener('pageshow', (e) => {
-      const back = new URLSearchParams(location.search).get('q');
-      if (e.persisted && back && input.value !== back) { input.value = back; if (!list.children.length) run(back); }
+      if (!e.persisted) return;
+      const back = () => {
+        const q = new URLSearchParams(location.search).get('q');
+        if (q && !input.value) { input.value = q; if (!list.children.length) run(q); }
+      };
+      back(); setTimeout(back, 0); setTimeout(back, 300);
     });
   </script>
 </Base>

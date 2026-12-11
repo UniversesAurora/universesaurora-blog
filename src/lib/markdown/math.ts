@@ -15,7 +15,8 @@ export const math = defineHastPlugin({
       visit(node: any, ctx) {
         const code = node.children?.find((c: any) => c.type === 'element' && c.tagName === 'code');
         if (!code || !classes(code).includes('math-display')) return;
-        ctx.replaceNode(node, { type: 'raw', value: render(ctx.textContent(code), true) } as any);
+        // In a box that scrolls when the formula is wider than the column (base.css).
+        ctx.replaceNode(node, { type: 'raw', value: `<div class="math-display">${render(ctx.textContent(code), true)}</div>` } as any);
       },
     },
     {
