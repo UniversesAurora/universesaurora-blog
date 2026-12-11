@@ -865,6 +865,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose figure img { display: block; margin-inline: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in; }
 .prose figcaption { margin-top: .7rem; font-size: .8em; line-height: 1.6; color: var(--soft); text-align: center; }
 /* A photo's camera and exposure from its EXIF (figures.ts), a quieter line under the caption. */
+/* Someone else's picture: its credit on a line of its own, smaller (figures.ts). */
+.prose figcaption .credit { display: block; margin-top: .1rem; font-size: .88em; opacity: .85; }
 .prose figcaption .shot { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .9em; margin-top: .15rem; font-size: .92em; opacity: .85; }
 .prose figcaption .shot-exposure { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .75em; font-family: var(--font-mono); font-size: .9em; }
 .prose figcaption .shot-camera + .shot-exposure { padding-left: .9em; border-left: 1px solid var(--rule); }
@@ -937,6 +939,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   font-family: var(--font-text); color: var(--viewer-ink); text-align: center; pointer-events: none;
 }
 .pswp-alt { margin: 0; max-width: 44rem; font-size: .95rem; line-height: 1.6; }
+.pswp-credit { margin: .1rem 0 0; font-size: .8rem; opacity: .7; }
+.pswp-credit a { color: inherit; text-underline-offset: .2em; }
 .pswp-shot {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25rem 1rem;
   margin: 0; font-size: .78rem; line-height: 1.5; color: var(--viewer-soft);
