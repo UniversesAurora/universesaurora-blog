@@ -75,5 +75,11 @@ import Base from '../layouts/Base.astro';
     document.querySelector('.search').addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
     const q = new URLSearchParams(location.search).get('q');
     if (q) { input.value = q; run(q); } else input.focus();
+    // Coming back to this page from a result: browsers that keep the page as it was (iPhone, iPad)
+    // may still clear the box, which is marked autocomplete="off"; the words are in the address.
+    addEventListener('pageshow', (e) => {
+      const back = new URLSearchParams(location.search).get('q');
+      if (e.persisted && back && input.value !== back) { input.value = back; if (!list.children.length) run(back); }
+    });
   </script>
 </Base>

@@ -363,6 +363,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media (hover: hover) { .tag-filter a:hover { border-color: var(--accent); color: var(--accent); } }
 .tag-filter a[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tag-filter sup { font-size: .7em; margin-left: .25em; color: inherit; opacity: .7; }
+/* The button that shows the rest of a long tag bar, and folds it again: a tag with a dashed edge. */
+.tag-more {
+  font: inherit; color: var(--soft); background: none; cursor: pointer;
+  padding: .1em .75em; border: 1px dashed var(--rule); border-radius: 2em; transition: border-color .2s, color .2s;
+}
+.tag-more[aria-expanded='true'] .open-label, .tag-more[aria-expanded='false'] .close-label { display: none; }
+.tag-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .tag-more:hover { border-color: var(--accent); color: var(--accent); } }
 
 /* Pages of the article list: newer on the left, older on the right, the page numbers between;
    the current page is marked like the current tag. */
@@ -741,7 +749,16 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
    can start anywhere and jump, src/lib/markdown/code.ts), and they are not copied. A gutter wider
    than three digits grows by a digit's width for each one more. Where the numbers jump, a dashed
    break across the gutter. */
-.code-block pre.line-numbers { --ln-extra: calc((max(var(--ln-digits, 3), 3) - 3) * 1ch); }
+/* The gutter's sizes in the code's em (a digit of Roboto Mono is .6em), taken where they are
+   declared so the header, in a smaller size, can line up with them: --ln-rule is where the gutter's
+   rule is and --ln-text where the code starts, from the frame's padding. */
+@property --code-em { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.code-block.numbered {
+  --code-em: .8em;
+  --ln-extra: calc((max(var(--ln-digits, 3), 3) - 3) * .6 * var(--code-em));
+  --ln-rule: calc(1.6 * var(--code-em) + var(--ln-extra));
+  --ln-text: calc(2.6 * var(--code-em) + var(--ln-extra));
+}
 .code-block pre.line-numbers .line::before {
   content: attr(data-line);
   display: inline-block; width: calc(2.2em + var(--ln-extra)); margin-left: -.6em; margin-right: 1em; padding-right: .7em;
@@ -782,6 +799,15 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   font-size: 1.05em; letter-spacing: 0; color: var(--soft); background: none; padding: 0;
 }
 .code-lang:not(:empty) + .code-title::before { content: ''; display: inline-block; width: 1px; height: .9em; margin-right: .8em; vertical-align: -.1em; background: var(--rule); }
+/* With line numbers, the gutter's rule runs on up through the header and the header's words start
+   where the code does: the language and the file's name, apart, with no rule between them. */
+.code-block.numbered .code-head { position: relative; padding-left: calc(min(var(--gutter), 1.5rem) + var(--ln-text)); }
+.code-block.numbered .code-head::before {
+  content: ''; position: absolute; top: 0; bottom: -.3rem; width: 1px; background: var(--rule);
+  left: calc(min(var(--gutter), 1.5rem) + var(--ln-rule) - 1px);
+}
+.code-block.numbered .code-title::before { display: none; }
+.code-block.numbered .code-lang:not(:empty) + .code-title { margin-left: 1em; }
 .code-block.folded pre {
   max-height: 30em; overflow-y: auto;
   mask-image: linear-gradient(#000 calc(100% - 4em), transparent);
@@ -833,6 +859,10 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   --pswp-bg: var(--viewer-bg); --pswp-icon-color: var(--viewer-ink); --pswp-icon-color-secondary: var(--viewer-bg);
   --pswp-placeholder-bg: var(--viewer-bg);
 }
+/* Zoomed in, with the mouse at rest: everything but the photo fades out (the post's script). */
+.pswp :is(.pswp__top-bar, .pswp__button--arrow, .pswp-caption) { transition: opacity .4s; }
+.pswp.pswp--resting :is(.pswp__top-bar, .pswp__button--arrow, .pswp-caption) { opacity: 0; pointer-events: none; }
+.pswp.pswp--resting { cursor: none; }
 .pswp .pswp__top-bar { height: 4rem; align-items: center; padding-inline: .75rem; }
 .pswp .pswp__button {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 .15rem;
