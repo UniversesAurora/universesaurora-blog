@@ -9,12 +9,15 @@
 // 256 KB, where a JPEG keeps its EXIF. A photo without EXIF (most stock photos) gets nothing.
 import { defineHastPlugin } from 'satteri';
 import exifr from 'exifr';
+import { imageMetadata } from 'astro/assets/utils';
 import { open } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { originalUrl } from '../originals';
 
 const HEAD = 256 * 1024;
 
 export interface Shot { camera?: string; lens?: string; exposure?: string; taken?: string }
+interface Read { shot: Shot; width?: number; height?: number }
 
 /** The first HEAD bytes of an image (exifr's own file reading fails on Node 26). */
 async function head(src: string, base: URL | undefined): Promise<Uint8Array | null> {
@@ -76,25 +79,46 @@ function taken(raw?: string): string | undefined {
   return m && m[1] !== '0000' ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : undefined;
 }
 
-const cache = new Map<string, Promise<Shot>>();
+/**
+ * A text field as the camera wrote it, up to its end: some cameras fill the rest of a fixed-size
+ * field with stray bytes after the terminating NUL (a Samsung NX1's lens: "NX 50-150mm F2.8 S\0\1…").
+ */
+const field = (v: unknown): string =>
+  String(v ?? '').split('\0')[0].replace(/[\u0000-\u001f\u007f-\u009f\ufffd]/g, '').trim();
 
-export function readShot(src: string, base: URL | undefined): Promise<Shot> {
+const cache = new Map<string, Promise<Read>>();
+
+/** The picture's size from its first bytes, or for a remote one whose header runs longer, the whole file. */
+async function sizeOf(bytes: Uint8Array, src: string) {
+  try {
+    return await imageMetadata(bytes, src);
+  } catch {
+    if (!/^https?:\/\//.test(src)) return undefined;
+    const res = await fetch(src, { headers: { 'User-Agent': 'blog-build/1.0' } }).catch(() => null);
+    return res?.ok ? imageMetadata(new Uint8Array(await res.arrayBuffer()), src).catch(() => undefined) : undefined;
+  }
+}
+
+function readShot(src: string, base: URL | undefined): Promise<Read> {
   const key = /^https?:/.test(src) ? src : `${base}|${src}`;
   let p = cache.get(key);
   if (!p) {
     p = (async () => {
       const bytes = await head(src, base);
-      if (!bytes) return {};
+      if (!bytes) return { shot: {} };
+      const size = /^https?:\/\//.test(src) ? await sizeOf(bytes, src) : undefined;
       const t = await exifr
         .parse(bytes, { tiff: true, exif: true, gps: false, xmp: false, icc: false, iptc: false, jfif: false, ihdr: false, reviveValues: true, translateValues: false })
         .catch(() => null);
-      if (!t) return {};
-      const lens = String(t.LensModel ?? '').trim();
+      const lens = t ? field(t.LensModel) : '';
       return {
-        camera: camera(t.Make, t.Model),
-        lens: lens && !/^-+$/.test(lens) ? lens : undefined,
-        exposure: exposure(t),
-        taken: taken(typeof t.DateTimeOriginal === 'string' ? t.DateTimeOriginal : undefined) ?? dateOf(t.DateTimeOriginal),
+        width: size?.width, height: size?.height,
+        shot: t ? {
+          camera: camera(field(t.Make), field(t.Model)),
+          lens: lens && !/^-+$/.test(lens) ? lens : undefined,
+          exposure: exposure(t),
+          taken: taken(typeof t.DateTimeOriginal === 'string' ? t.DateTimeOriginal : undefined) ?? dateOf(t.DateTimeOriginal),
+        } : {},
       };
     })();
     cache.set(key, p);
@@ -117,10 +141,21 @@ export const exif = (factory: { fileURL: URL | undefined }) =>
       async visit(node: any, ctx) {
         const src = String(node.properties?.src ?? '');
         if (!src) return;
-        const shot = await readShot(src, factory.fileURL);
-        const data = Object.fromEntries(Object.entries(shot).filter(([, v]) => v).map(([k, v]) => [`data-${k}`, v]));
-        if (!Object.keys(data).length) return;
-        ctx.replaceNode(node, { ...node, properties: { ...node.properties, ...data } });
+        const { shot, width, height } = await readShot(src, factory.fileURL);
+        const props: Record<string, unknown> = Object.fromEntries(Object.entries(shot).filter(([, v]) => v).map(([k, v]) => [`data-${k}`, v]));
+        if (/^https?:\/\//.test(src)) {
+          // A remote picture is shown from where it is, as it is; the build only reads its size (so
+          // the page does not shift as it loads) and details, and it loads when scrolled near.
+          if (width && height) Object.assign(props, { width, height });
+          Object.assign(props, { loading: 'lazy', decoding: 'async' });
+        } else {
+          // A picture of the post's own: the page shows the build's compressed copies, the viewer
+          // the file itself, copied as it is to /originals/ (src/lib/originals.ts).
+          const original = originalUrl(src, factory.fileURL);
+          if (original) props['data-original'] = original;
+        }
+        if (!Object.keys(props).length) return;
+        ctx.replaceNode(node, { ...node, properties: { ...node.properties, ...props } });
       },
     },
   });

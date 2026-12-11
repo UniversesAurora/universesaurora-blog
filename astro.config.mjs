@@ -14,12 +14,13 @@ import { codeTransformers } from './src/lib/markdown/code.ts';
 import { paperLight, paperDark } from './src/lib/markdown/shiki-themes.ts';
 import siteFonts from './src/lib/fonts/integration.ts';
 import imageSizes from './src/lib/image-sizes.ts';
+import originals from './src/lib/originals.ts';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: 'https://fusionphoenix.org',
   trailingSlash: 'always',
-  integrations: [siteFonts(), imageSizes()],
+  integrations: [siteFonts(), imageSizes(), originals()],
   build: {
     // The CSS is small: put it in each page instead of making the browser fetch a file.
     inlineStylesheets: 'always',
@@ -27,10 +28,8 @@ export default defineConfig({
   image: {
     // Images in posts get several sizes, so phones download small ones.
     layout: 'constrained',
-    // Remote images from these sites are fetched at build time and served from here like local
-    // ones. Only the test pages (drafts) use them: Pixabay's photos, and sample photos from many
-    // cameras (with their EXIF) from the metadata-extractor project. Posts keep theirs in their folders.
-    domains: ['cdn.pixabay.com', 'raw.githubusercontent.com'],
+    // No remote image is fetched and re-encoded: a picture linked from another site is shown from
+    // there, the build reading only its size and EXIF (src/lib/markdown/exif.ts).
   },
   markdown: {
     processor: satteri({

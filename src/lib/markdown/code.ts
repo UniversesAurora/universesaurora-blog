@@ -4,6 +4,10 @@
 //   ```c showLineNumbers title="src/main.c" {3,5-7} /printf/
 //
 //   showLineNumbers     line numbers
+//   showLineNumbers=30  line numbers from 30, for lines copied from the middle of a file
+//   showLineNumbers=30-35,45-50
+//                       numbered by these ranges in turn (past the last, the count goes on), with
+//                       a break drawn in the gutter where the numbers jump: two excerpts of a file
 //   title="…"           the file's name, shown in the header
 //   {3,5-7}             highlight these lines
 //   /printf/            highlight this word wherever it appears
@@ -43,13 +47,51 @@ const rawMeta = (meta: any): string => (typeof meta === 'string' ? meta : meta?.
 const el = (tagName: string, className: string, children: any[] = []) =>
   ({ type: 'element', tagName, properties: { className: className.split(' ') }, children });
 
+/**
+ * The number each line of the block shows, from `showLineNumbers` or `showLineNumbers=30-35,45-50`
+ * (not written with braces, which ask for highlighted lines); null for a block without numbers.
+ */
+const lineNumbers = (meta: string, count: number): number[] | null => {
+  const m = /\bshowLineNumbers(?:=([\d,\s-]+))?/.exec(meta);
+  if (!m) return null;
+  const ranges = (m[1] ?? '1').split(',').map((r) => r.trim()).filter(Boolean)
+    .map((r) => r.split('-').map(Number)).filter(([a]) => a >= 0);
+  const out: number[] = [];
+  for (const [from, to] of ranges) for (let k = from; (to === undefined || k <= to) && out.length < count; k++) {
+    out.push(k);
+    if (to === undefined) break;
+  }
+  // Past the given ranges, the count goes on.
+  while (out.length < count) out.push((out.at(-1) ?? 0) + 1);
+  return out;
+};
+
+/** The numbers of the block being highlighted (Shiki visits its lines before the <pre>). */
+let numbers = { source: '', meta: '', list: null as number[] | null };
+const numbersOf = (source: string, meta: string) => {
+  if (numbers.source !== source || numbers.meta !== meta)
+    numbers = { source, meta, list: lineNumbers(meta, source.replace(/\n$/, '').split('\n').length) };
+  return numbers.list;
+};
+
 export const codeFrame: ShikiTransformer = {
   name: 'code-frame',
   pre(node) {
-    if (/\bshowLineNumbers\b/.test(rawMeta(this.options.meta))) this.addClassToHast(node, 'line-numbers');
+    const list = numbersOf(this.source, rawMeta(this.options.meta));
+    if (!list) return;
+    this.addClassToHast(node, 'line-numbers');
+    // The gutter is as wide as the longest number.
+    const digits = Math.max(...list.map((k) => String(k).length));
+    if (digits > 3) node.properties.style = `${node.properties.style ?? ''};--ln-digits:${digits}`;
   },
-  // Diffs: added and removed lines get a tint as well as their colour.
   line(node, n) {
+    // Each line's number, written on it; a line where the numbers jump gets a break above it.
+    const list = numbersOf(this.source, rawMeta(this.options.meta));
+    if (list?.[n - 1] !== undefined) {
+      node.properties['data-line'] = String(list[n - 1]);
+      if (n > 1 && list[n - 1] !== list[n - 2] + 1) this.addClassToHast(node, 'line-jump');
+    }
+    // Diffs: added and removed lines get a tint as well as their colour.
     if (this.options.lang !== 'diff') return;
     if (split.source !== this.source) split = { source: this.source, lines: this.source.split('\n') };
     const first = split.lines[n - 1]?.[0];

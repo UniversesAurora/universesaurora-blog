@@ -73,19 +73,102 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     </>
   )}
   <script is:inline slot="end" define:vars={{ pswpModule, pswpStyle }}>
-    // Each gallery row gets its photos' proportions, so the CSS can set them at one height.
-    document.querySelectorAll('.gallery-row').forEach(function (row) {
-      var sum = 0;
-      row.querySelectorAll('img').forEach(function (img) {
-        var r = img.getAttribute('width') / img.getAttribute('height');
-        if (r > 0) { img.style.setProperty('--r', r); sum += r; }
-      });
-      if (sum) row.classList.add('sized');
+    // Arriving from a search excerpt (?hl=word&near=the text around it, src/pages/search.astro):
+    // find that spot, in the linked section if there is one, scroll it to the middle of the screen
+    // and mark the word. Spaces are ignored in comparing: the index joins the page's text its own way.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var word = params.get('hl');
+      if (!word) return;
+      history.replaceState(history.state, '', location.pathname + location.hash);
+      var prose = document.querySelector('.prose');
+      if (!prose) return;
+      var squash = function (t) { return t.replace(/\s+/g, '') };
+      var text = '', at = [];
+      var walk = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT);
+      for (var node; (node = walk.nextNode());) {
+        for (var i = 0; i < node.data.length; i++) if (!/\s/.test(node.data[i])) { text += node.data[i]; at.push([node, i]) }
+      }
+      var w = squash(word), near = squash(params.get('near') || '');
+      var section = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var from = 0;
+      if (section) {
+        from = at.findIndex(function (p) { return section.compareDocumentPosition(p[0]) & Node.DOCUMENT_POSITION_FOLLOWING });
+        if (from < 0) from = 0;
+      }
+      var find = function (t) { var k = text.indexOf(t, from); return k < 0 ? text.indexOf(t) : k };
+      var c = near ? find(near) : -1;
+      var start = c >= 0 ? text.indexOf(w, c) : find(w);
+      if (start < 0) return;
+      var a = at[start], b = at[start + w.length - 1];
+      var range = document.createRange();
+      range.setStart(a[0], a[1]);
+      range.setEnd(b[0], b[1] + 1);
+      // A folded callout around it is opened.
+      for (var d = a[0].parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+      if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set('search-hit', new Highlight(range));
+      else try { var m = document.createElement('mark'); m.className = 'search-hit'; range.surroundContents(m) } catch (e) {}
+      var go = function () {
+        var r = range.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + r.top - (innerHeight - r.height) / 2, behavior: 'instant' });
+      };
+      go();
+      // Again once the fonts are in, which can move the text.
+      if (document.fonts) document.fonts.ready.then(go);
+    })();
+
+    // Wide tables: a shadow on each side where more of the table is hidden.
+    document.querySelectorAll('.table-wrap').forEach(function (box) {
+      var frame = box.parentElement;
+      var update = function () {
+        frame.classList.toggle('more-left', box.scrollLeft > 1);
+        frame.classList.toggle('more-right', box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+      };
+      box.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(box);
+    });
+    // Galleries: each row of photos, as the post writes it, is laid out in lines that fill the
+    // width with their photos at one height. Of all the ways to split the row into lines (in
+    // order), the one whose lines come nearest the gallery's --h is taken, a photo alone on a line
+    // counting as far off, so a row of several never leaves one alone and blown up; no line is taller than --hmax (a single portrait photo
+    // stays narrower, centred). Laid out again when the width changes.
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var lay = function (row) {
+      var imgs = Array.prototype.slice.call(row.querySelectorAll('img'));
+      var r = imgs.map(function (img) { return img.getAttribute('width') / img.getAttribute('height') || 1.5 });
+      var cs = getComputedStyle(row.closest('.gallery'));
+      var want = parseFloat(cs.getPropertyValue('--h')) * rem, most = parseFloat(cs.getPropertyValue('--hmax')) * rem;
+      // Half a pixel to spare: the browser rounds sizes up to 1/64 px, and a line a hair too wide would wrap.
+      var W = row.clientWidth - .5, gap = parseFloat(getComputedStyle(row).columnGap) || 0, n = r.length;
+      if (W <= 0 || !n) return;
+      var height = function (i, j) { var sum = 0; for (var k = i; k < j; k++) sum += r[k]; return Math.min((W - gap * (j - i - 1)) / sum, most) };
+      // best[j]: the least cost of lines for the first j photos; from[j]: where its last line starts.
+      var best = [0], from = [0];
+      for (var j = 1; j <= n; j++) {
+        best[j] = Infinity;
+        for (var i = 0; i < j; i++) {
+          var h = height(i, j), c = best[i] + Math.pow(Math.log(h / want), 2) + (n > 1 && j - i === 1 ? 1 : 0);
+          if (c < best[j]) { best[j] = c; from[j] = i }
+        }
+      }
+      for (var end = n; end > 0; end = from[end]) {
+        var h = height(from[end], end);
+        for (var k = from[end]; k < end; k++) imgs[k].style.width = Math.floor(r[k] * h * 100) / 100 + 'px';
+      }
+      row.classList.add('sized');
+    };
+    var rows = document.querySelectorAll('.gallery-row');
+    var watch = new ResizeObserver(function (entries) { entries.forEach(function (e) { lay(e.target) }) });
+    rows.forEach(function (row) {
+      row.querySelectorAll('img').forEach(function (img) { img.style.setProperty('--r', img.getAttribute('width') / img.getAttribute('height')) });
+      lay(row);
+      watch.observe(row);
     });
     // Click (or Enter on) a picture to see it full screen in PhotoSwipe: swipe or use the arrow
     // keys for the post's other pictures, galleries and single pictures alike; pinch or double-tap to zoom, Esc to close. The viewer
     // (about 16 KB) and its styles load the first time a picture is opened.
-    // The largest copy the build made of a picture, from its srcset.
+    // What the viewer shows: a post's own picture from its file as it is (data-original), else the
+    // largest copy the build made, from its srcset, or a remote picture itself.
     var largest = function (img) {
       var best = img.currentSrc || img.src, bw = 0;
       (img.getAttribute('srcset') || '').split(',').forEach(function (c) {
@@ -95,6 +178,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       return best;
     };
     var set = [].slice.call(document.querySelectorAll('.prose figure img'));
+    var icon = function (d) { return '<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' };
     var open = function (img) {
       if (!document.querySelector('link[data-pswp]')) {
         var link = document.createElement('link');
@@ -104,7 +188,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       import(pswpModule).then(function (m) {
         var pswp = new m.default({
           dataSource: set.map(function (img) {
-            return { src: largest(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
+            return { src: img.dataset.original || largest(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
               camera: img.dataset.camera, lens: img.dataset.lens, exposure: img.dataset.exposure, taken: img.dataset.taken,
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),
@@ -118,7 +202,16 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
           closeTitle: '关闭', zoomTitle: '放大', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
           errorMsg: '图片无法载入', indexIndicatorSep: ' / ',
+          // The controls in the site's own line (base.css); the zoom's upright stroke hides when zoomed in, making + a −.
+          arrowPrevSVG: icon('<path d="M20 12H4.5M10 6.5 4.5 12l5.5 5.5"/>'),
+          arrowNextSVG: icon('<path d="M4 12h15.5M14 6.5l5.5 5.5-5.5 5.5"/>'),
+          closeSVG: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+          zoomSVG: icon('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5M8 10.5h5"/><path class="pswp__zoom-icn-bar-v" d="M10.5 8v5"/>'),
+          preloaderSVG: icon('<path d="M12 4a8 8 0 0 1 8 8"/>'),
+          // Back on the page, the picture gets the focus without the page scrolling to it.
+          returnFocus: false,
         });
+        pswp.on('destroy', function () { var el = pswp.currSlide && pswp.currSlide.data.element; if (el) el.focus({ preventScroll: true }) });
         // Zoom out of and back into the picture on the page.
         pswp.addFilter('thumbEl', function (el, data) { return data.element || el });
         pswp.addFilter('placeholderSrc', function (src, slide) { return slide.data.msrc || src });
@@ -147,6 +240,10 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           } });
         });
         pswp.init();
+        // The counter as 03 / 14 (PhotoSwipe writes 3 / 14 on each change; this runs after it).
+        var pad = function (n) { return (n < 10 ? '0' : '') + n };
+        var count = function () { var c = pswp.element.querySelector('.pswp__counter'); if (c) c.textContent = pad(pswp.currIndex + 1) + ' / ' + pad(pswp.getNumItems()) };
+        pswp.on('change', count); count();
       });
     };
     set.forEach(function (img) {
