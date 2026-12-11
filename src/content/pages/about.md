@@ -10,12 +10,6 @@ title: 关于
 
 ## 授权
 
-本站的内容按种类以不同的协议发布（除特别说明外）：
+除特别说明外，文字以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 发布，我拍的照片以 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans) 发布，我写的代码片段以 [MIT](https://opensource.org/license/mit) 发布。
 
-- **文字**：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。可以转载、翻译和改编，但要署名（作者浮枕，并附上原文链接），不得用于商业用途，改编后的作品也要以相同协议发布。
-- **我拍的照片**：[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans)。可以署名转载，不得用于商业用途，不得裁剪、调色或以其他方式修改后发布。截图和示意图跟文字一样。
-- **我写的代码片段**：[MIT](https://opensource.org/license/mit)（Copyright © 2022–2026 浮枕）。可以复制、修改，用在任何项目里，包括商业项目，只需在项目里保留这份版权和许可声明。
-
-文章里引用和讲解的别人的代码、转载的别人的照片和图片，版权归原作者，不适用上面的协议，以原作者的授权为准。它们都注明了出处：图片在图注里，代码在前后的正文里。
-
-需要上面以外的授权（比如商业使用照片），可以联系我。
+文中引用的他人作品版权归原作者，以原作者的授权为准，出处见图注或正文。
