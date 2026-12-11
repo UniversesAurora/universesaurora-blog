@@ -91,18 +91,18 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
@@ -660,6 +660,12 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
    turns it on (more-left, more-right on the frame) only while that is so, so a table that fits, or
    one scrolled to its end, has none. (Covers in the paper colour would show against its grain.) */
 .table-frame { position: relative; margin-block: 1.75em; }
+/* Like a code block, the table reaches past the column into the page's margins (on a phone, to
+   the screen's edges): its rules run edge to edge and a wide table scrolls edge to edge, while the
+   first and last columns are padded by as much, so at rest its text keeps to the column. */
+.table-frame { --pad: min(var(--gutter), 1.5rem); margin-inline: calc(-1 * var(--pad)); }
+.prose :is(th, td):first-child { padding-left: calc(.75em + var(--pad)); }
+.prose :is(th, td):last-child { padding-right: calc(.75em + var(--pad)); }
 .table-frame::before, .table-frame::after {
   content: ''; position: absolute; top: 0; bottom: 0; width: 1em; z-index: 1;
   pointer-events: none; opacity: 0; transition: opacity .2s;
@@ -768,6 +774,15 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   border-right: 1px solid var(--rule);
   text-align: right; color: var(--soft); opacity: .6; user-select: none;
 }
+/* Wrapped, a line may run on over several rows: the gutter's rule is drawn down the whole block
+   instead (from the code's top to its foot, where the numbers' own edges would stop at each
+   line's first row), and the continuing rows have no number. */
+.code-block.wrapped pre.line-numbers {
+  background: linear-gradient(var(--rule), var(--rule)) no-repeat content-box !important;
+  background-size: 1px 100% !important;
+  background-position: calc(var(--ln-rule) - 1px) 0 !important;
+}
+.code-block.wrapped pre.line-numbers .line::before { border-right-color: transparent; }
 .code-block pre.line-numbers .line.line-jump::before {
   background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px) 0 0 / 100% 1.5px no-repeat;
 }
@@ -935,29 +950,47 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
    videos load from X and YouTube when scrolled near; one that cannot be reached leaves its place
    empty (the post's script marks it .broken). */
 .prose figure.tweet, .prose figure.youtube, .prose figure.video { margin: 2em 0; }
-.tweet-card {
-  max-width: 36rem; margin: 0 auto; padding: 1rem 1.1rem .75rem;
-  border: 1px solid var(--rule); border-top: 1.5px solid var(--ink); border-radius: 2px;
-  background: color-mix(in oklab, var(--code-bg) 55%, transparent); color: var(--ink);
-  font-size: .95rem; line-height: 1.65;
+/* A tweet is set like the site's own pieces, not like X: the band of a code block (an ink rule
+   above, a thin one below, reaching into the margins so its text lines up with the column), the
+   author as the band's heading, a quoted tweet with the blockquote's rule, and the date and counts
+   joined by the dotted leader of the article list. */
+.prose .tweet-card {
+  --tw-blue: #1d9bf0;
+  --pad: min(var(--gutter), 1.5rem);
+  position: relative; margin: 0 calc(-1 * var(--pad)); padding: .95rem var(--pad) .7rem;
+  border: 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--code-bg) 70%, transparent);
+  color: var(--ink); font-size: .96rem; line-height: 1.75;
 }
+/* The whole card leads to the tweet (the post's script), its own links and media apart. */
+.tweet-card[data-href] { cursor: pointer; }
 .prose .tweet-card img { box-shadow: none; border-radius: 0; margin: 0; }
 .tweet-head { display: flex; align-items: center; gap: .75rem; }
-.tweet-author { display: flex; align-items: center; gap: .65rem; min-width: 0; color: inherit; text-decoration: none; }
-.tweet-avatar { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; overflow: hidden; background: var(--rule); }
-.tweet-avatar.square { border-radius: 4px; }
-.tweet-avatar img { width: 100%; height: 100%; object-fit: cover; cursor: auto; }
-.tweet-who { display: grid; min-width: 0; line-height: 1.35; }
-.tweet-name { display: flex; align-items: center; gap: .25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tweet-badge { flex: none; width: 1.05em; height: 1.05em; color: var(--accent); }
-.tweet-badge.business { color: #c9a227; }
-.tweet-badge.government { color: var(--soft); }
-.tweet-handle { font-size: .85em; color: var(--soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tweet-logo { margin-left: auto; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--ink); opacity: .75; transition: opacity .2s; }
-.tweet-logo svg { width: 1.05rem; height: 1.05rem; }
-@media (hover: hover) { .tweet-logo:hover, .tweet-author:hover .tweet-name { opacity: 1; color: var(--accent); } }
-.tweet-text { margin: .75rem 0 0; overflow-wrap: anywhere; }
-.tweet-photos { display: grid; gap: 2px; margin-top: .8rem; border-radius: 6px; overflow: hidden; }
+.tweet-author { display: flex; align-items: center; gap: .7rem; min-width: 0; color: inherit; text-decoration: none; }
+.tweet-avatar {
+  flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; overflow: hidden;
+  background: var(--rule); box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--rule);
+}
+.tweet-avatar.square { border-radius: .45rem; }
+.tweet-avatar img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.tweet-who { display: grid; min-width: 0; line-height: 1.4; }
+.tweet-name { display: flex; align-items: center; gap: .3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: color .2s; }
+.tweet-badge { flex: none; width: 1em; height: 1em; color: var(--tw-blue); }
+.tweet-badge.business { color: #e2b719; }
+.tweet-badge.government { color: #829aab; }
+.tweet-handle { font-size: .8em; letter-spacing: .02em; color: var(--soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The bird, as the site was before it was X. */
+.tweet-logo { margin-left: auto; align-self: flex-start; display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-right: -.4rem; border-radius: 3px; color: var(--tw-blue); transition: background-color .2s; }
+.tweet-logo svg { width: 1.15rem; height: 1.15rem; }
+@media (hover: hover) {
+  .tweet-logo:hover { background: color-mix(in oklab, var(--tw-blue) 14%, transparent); }
+  .tweet-author:hover .tweet-name { color: var(--accent); }
+}
+.tweet-text { margin: .8rem 0 0; overflow-wrap: anywhere; }
+.tweet-text a { color: var(--accent); text-decoration: none; }
+@media (hover: hover) { .tweet-text a:hover { text-decoration: underline; text-underline-offset: .25em; } }
+.tweet-text a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tweet-photos { display: grid; gap: 2px; margin-top: .8rem; }
 .tweet-photos.n2 { grid-template: 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
 .tweet-photos:is(.n3, .n4) { grid-template: 1fr 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
 .tweet-photos.n3 > :first-child { grid-row: span 2; }
@@ -965,28 +998,32 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .tweet-photos > img { min-width: 0; min-height: 0; }
 .prose .tweet-photos img { width: 100%; height: 100%; object-fit: cover; background: var(--rule); cursor: zoom-in; }
 .tweet-photos.n1 img { height: auto; max-height: 34rem; object-fit: contain; }
-.tweet-video { display: block; width: 100%; height: auto; max-height: 34rem; margin-top: .8rem; border-radius: 6px; background: #000; }
-.tweet-link { display: block; margin-top: .8rem; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; color: inherit; text-decoration: none; }
+.tweet-video { display: block; width: 100%; height: auto; max-height: 34rem; margin-top: .8rem; background: #000; }
+.tweet-link { display: block; margin-top: .8rem; border: 1px solid var(--rule); color: inherit; text-decoration: none; background: var(--paper); transition: border-color .2s; }
 .tweet-link:not(.large) { display: flex; }
 .tweet-link img { display: block; width: 100%; height: auto; aspect-ratio: 1.91 / 1; object-fit: cover; background: var(--rule); }
 .tweet-link:not(.large) img { flex: none; width: 6.5rem; height: auto; aspect-ratio: 1; }
-.tweet-link-text { display: grid; gap: .1rem; padding: .55rem .8rem .65rem; min-width: 0; font-size: .88em; line-height: 1.5; }
-.tweet-link-domain { color: var(--soft); font-size: .9em; }
+.tweet-link-text { display: grid; gap: .1rem; padding: .55rem .8rem .65rem; min-width: 0; font-size: .88em; line-height: 1.55; }
+.tweet-link-domain { color: var(--soft); font-size: .85em; letter-spacing: .02em; }
 .tweet-link-desc { color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) { .tweet-link:hover { border-color: var(--accent); } .tweet-link:hover .tweet-link-title { color: var(--accent); } }
 .tweet-poll { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.tweet-poll li { display: flex; justify-content: space-between; padding: .2rem .6rem; border-radius: 3px; background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 22%, transparent) var(--share), transparent var(--share)); }
+.tweet-poll li { display: flex; justify-content: space-between; padding: .2rem .6rem; background: linear-gradient(90deg, var(--glow) var(--share), transparent var(--share)); border-left: 2px solid var(--accent); }
 .tweet-poll-n { font-variant-numeric: tabular-nums; color: var(--soft); }
-.tweet-quote { margin-top: .8rem; padding: .7rem .85rem; border: 1px solid var(--rule); border-radius: 6px; font-size: .95em; }
-.tweet-quote .tweet-avatar { width: 1.5rem; height: 1.5rem; }
+/* A quoted tweet is a quotation in the tweet: the blockquote's rule on its left. */
+.tweet-quote { margin-top: .8rem; padding: .1rem 0 .1rem 1.1em; border-left: 2px solid var(--accent); font-size: .94em; }
+.tweet-quote[data-href] { cursor: pointer; }
+.tweet-quote .tweet-avatar { width: 1.4rem; height: 1.4rem; box-shadow: none; }
+.tweet-quote .tweet-author { gap: .5rem; }
 .tweet-quote .tweet-who { display: flex; gap: .4em; align-items: baseline; }
-.tweet-quote .tweet-text { margin-top: .4rem; }
-.tweet-date { margin-left: auto; flex: none; font-size: .8em; color: var(--soft); text-decoration: none; }
-.tweet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--rule); font-size: .82em; color: var(--soft); }
-.tweet-foot a { color: inherit; text-decoration: none; }
-@media (hover: hover) { .tweet-foot a:hover, .tweet-date:hover { color: var(--accent); } }
-.tweet-stat { display: inline-flex; align-items: center; gap: .3em; font-variant-numeric: tabular-nums; }
-.tweet-stat svg, .tweet-foot svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tweet-quote .tweet-text { margin-top: .35rem; }
+.tweet-date { margin-left: auto; flex: none; font-size: .8em; color: var(--soft); text-decoration: none; font-variant-numeric: tabular-nums; }
+.tweet-foot { display: flex; align-items: center; gap: .9rem; margin-top: .85rem; font-size: .8em; color: var(--soft); }
+.tweet-foot > a { flex: none; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+.tweet-leader { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted var(--rule); translate: 0 .05em; margin-inline: -.2rem; }
+@media (hover: hover) { .tweet-foot a:hover, .tweet-date:hover { color: var(--accent); } .tweet-quote[data-href]:hover .tweet-name { color: var(--accent); } }
+.tweet-stat { flex: none; display: inline-flex; align-items: center; gap: .35em; font-variant-numeric: tabular-nums; }
+.tweet-stat svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .tweet-gone { color: var(--soft); overflow-wrap: anywhere; }
 .tweet-gone p { margin: 0; }
 .tweet-gone p + p { margin-top: .3rem; font-size: .85em; }
@@ -1001,14 +1038,19 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose .yt img { width: 100%; height: 100%; object-fit: cover; box-shadow: none; border-radius: 0; cursor: pointer; }
 .yt img.broken { visibility: hidden; }
 .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* The play button as on iPhone: frosted glass, a rounded triangle. */
 .yt-play {
-  position: absolute; inset: 0; margin: auto; width: 4rem; height: 4rem; padding: 0; cursor: pointer;
-  display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 50%;
-  background: rgb(0 0 0 / .45); color: #fff; transition: background-color .2s, scale .2s var(--ease);
+  position: absolute; inset: 0; margin: auto; width: 4.5rem; height: 4.5rem; padding: 0; cursor: pointer;
+  display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff;
+  background: rgb(255 255 255 / .2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .45), inset 0 1px 1px rgb(255 255 255 / .25), 0 .5rem 1.6rem rgb(0 0 0 / .28);
+  transition: background-color .25s, scale .25s var(--ease);
 }
-.yt-play svg { width: 2rem; height: 2rem; margin-left: .2rem; }
-.yt-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (hover: hover) { .yt:hover .yt-play { background: color-mix(in oklab, var(--accent) 75%, black); scale: 1.06; } }
+.yt-play svg { width: 2.5rem; height: 2.5rem; margin-left: .15rem; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .2)); }
+.yt-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) { .yt:hover .yt-play { background: rgb(255 255 255 / .3); scale: 1.06; } }
+.yt-play:active { scale: .96; }
 .video-from { margin-left: .8em; }
 .video-from::before { content: "— "; }
 /* A video file, in the browser's own player. */

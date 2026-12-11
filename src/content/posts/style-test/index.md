@@ -182,7 +182,7 @@ static int check_len(unsigned int len)
 }
 ```
 
-语言名短的（比如 C、Go），右对齐在行号上方；放不下的（比如下面的 Shell）就不对齐，也不画竖线。文件路径很长时可以横向滚动，点一下复制路径：
+语言名放得下的（比如 C、Go、下面的 Shell），右对齐在行号上方；放不下的（比如三位行号上的 Python）就不对齐，也不画竖线。文件路径很长时可以横向滚动，点一下复制路径：
 
 ```sh title="/usr/lib/modules/6.12.0-55.el10.x86_64/kernel/drivers/scsi/megaraid/megaraid_sas.ko.xz" showLineNumbers=120
 modinfo megaraid_sas | grep -E '^(version|srcversion)'

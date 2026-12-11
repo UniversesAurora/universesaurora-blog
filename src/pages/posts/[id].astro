@@ -254,8 +254,9 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           // The mouse wheel (or a trackpad's pinch) zooms in and out as far as wanted.
           wheelToZoom: true,
           maxZoomLevel: 8,
-          // A tap (on a touch screen) shows or hides the controls and caption, as in a photo app.
-          tapAction: function () { this.element.classList.toggle('pswp--resting') },
+          // A tap (on a touch screen) shows or hides the controls and caption, as in a photo app
+          // (handled below, with the fading).
+          tapAction: function () { this.dispatch('tapToggle') },
           showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
           closeTitle: '关闭', zoomTitle: '放大', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
           errorMsg: '图片无法载入', indexIndicatorSep: ' / ',
@@ -282,27 +283,29 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var pad = function (n) { return (n < 10 ? '0' : '') + n };
         var count = function () { var c = pswp.element.querySelector('.pswp__counter'); if (c) c.textContent = pad(pswp.currIndex + 1) + ' / ' + pad(pswp.getNumItems()) };
         pswp.on('change', count); count();
-        // Zoomed in, the controls and caption go, leaving the photo alone: with a mouse, once it
-        // rests for a moment (moving it brings them back); with fingers, as soon as they zoom in
-        // (a tap brings them back, and hides them again). Back out to the whole photo, they return.
-        var rest, touch = false, wasZoomed = false, el = pswp.element;
+        // Zoomed in, the controls and caption fade out after a moment, leaving the photo alone;
+        // moving the mouse or tapping brings them back, and zoomed in they fade again. A tap with
+        // them showing hides them at once. Back out to the whole photo, they return and stay.
+        var rest, wasZoomed = false, el = pswp.element;
         var zoomed = function () { var s = pswp.currSlide; return !!s && s.currZoomLevel > s.zoomLevels.initial * 1.01 };
         var resting = function (on) { el.classList.toggle('pswp--resting', on) };
         var wake = function () {
           resting(false);
           clearTimeout(rest);
-          rest = setTimeout(function () { if (zoomed() && !touch) resting(true) }, 1800);
+          rest = setTimeout(function () { if (zoomed()) resting(true) }, 1800);
         };
-        el.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse' }, true);
-        el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { touch = false; wake() } });
+        el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') wake() });
+        pswp.on('tapToggle', function () {
+          if (el.classList.contains('pswp--resting')) wake();
+          else { clearTimeout(rest); resting(true) }
+        });
         pswp.on('zoomPanUpdate', function () {
           var z = zoomed();
-          if (z && !wasZoomed && touch) resting(true);
-          else if (z && !touch && !el.classList.contains('pswp--resting')) wake();
+          if (z && !wasZoomed) wake();
           else if (!z && wasZoomed) { clearTimeout(rest); resting(false) }
           wasZoomed = z;
         });
-        pswp.on('change', function () { wasZoomed = zoomed(); if (!touch) wake() });
+        pswp.on('change', function () { wasZoomed = zoomed(); wake() });
         // The neighbours' full pictures, decoded ahead too.
         pswp.on('change', function () { [-1, 1].forEach(function (k) { var i = set[(pswp.currIndex + k + set.length) % set.length]; if (i) warm(full(i)) }) });
         pswp.on('destroy', function () { clearTimeout(rest) });
@@ -415,6 +418,15 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       };
       box.querySelector('.yt-play').addEventListener('click', play);
       box.querySelector('img').addEventListener('click', play);
+    });
+    // A tweet's card (and a quoted tweet in it) leads to the tweet when clicked anywhere but on its
+    // own links, pictures and videos, or after selecting some of its text.
+    document.querySelectorAll('.tweet-card[data-href], .tweet-quote[data-href]').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, video, img, .tweet-poll')) return;
+        if (e.target.closest('[data-href]') !== card || String(getSelection()).length) return;
+        location.href = card.dataset.href;
+      });
     });
     // GIFs from X (short silent videos) play while on screen.
     var gifs = document.querySelectorAll('video[data-gif]');
