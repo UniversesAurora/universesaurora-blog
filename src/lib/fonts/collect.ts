@@ -37,6 +37,8 @@ export const HEAVY_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong',
 export const HEAVY_CLASS = 'f-heavy';
 /** Elements set in italic by CSS rather than by <em> carry this class. */
 export const ITALIC_CLASS = 'f-italic';
+/** Elements set in the code font by CSS rather than by <code> carry this class. */
+export const MONO_CLASS = 'f-mono';
 /** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
 export const INITIAL_CLASS = 'has-initial';
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
@@ -101,7 +103,7 @@ export function collectPageText(html: string): PageText {
     }
     if (node.type === ELEMENT_NODE) {
       if (SKIP.has(node.name)) return;
-      if (mode === 'text' && MONO_TAGS.has(node.name)) { mode = 'mono'; italic = false; }
+      if (mode === 'text' && (MONO_TAGS.has(node.name) || /(^|\s)f-mono(\s|$)/.test(String(node.attributes?.class ?? '')))) { mode = 'mono'; italic = false; }
       if (mode === 'mono' && /font-style:\s*italic/.test(node.attributes?.style ?? '')) italic = true;
       if (node.name === 'math') mode = 'math';
       // The radical sign is drawn by the browser from the font, not written in the page.
@@ -113,11 +115,18 @@ export function collectPageText(html: string): PageText {
       const cls = String(node.attributes?.class ?? '').split(/\s+/);
       heavy ||= HEAVY_TAGS.has(node.name) || cls.includes(HEAVY_CLASS);
       italic ||= ITALIC_TAGS.has(node.name) || cls.includes(ITALIC_CLASS);
-      // Text that is drawn but is not in a text node: placeholders, the values of buttons, and the
-      // alt text of images, which the photo viewer shows as the caption.
-      for (const attr of ['placeholder', 'value', ...(node.name === 'img' ? ['alt'] : [])]) {
+      // Text that is drawn but is not in a text node: placeholders, the values of buttons, and what
+      // the photo viewer shows under a picture: its alt text, and the camera (semibold), lens,
+      // exposure and date (code font; the date as a film camera's stamp, '08 12 28) from its EXIF.
+      for (const attr of ['placeholder', 'value', ...(node.name === 'img' ? ['alt', 'data-lens'] : [])]) {
         const v = node.attributes?.[attr];
         if (typeof v === 'string') add(decode(v), heavy, italic);
+      }
+      if (node.name === 'img') {
+        const a = node.attributes ?? {};
+        if (typeof a['data-camera'] === 'string') add(decode(a['data-camera']), true, false);
+        if (typeof a['data-exposure'] === 'string') addMono(decode(a['data-exposure']), false);
+        if (typeof a['data-taken'] === 'string') addMono(decode(a['data-taken']) + "'", false);
       }
       // ::first-letter takes leading punctuation with the letter.
       if (cls.includes(INITIAL_CLASS)) {

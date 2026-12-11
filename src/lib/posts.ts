@@ -17,19 +17,17 @@ export const numberTransition = (id: string) => `view-transition-name: no-${id};
  */
 export const postNumber = (posts: Post[], i: number) => String(posts.length - i).padStart(2, '0');
 
-/** Published posts, newest first: what lists, feeds and the sitemap show. */
-export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', (p) => !p.data.draft);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-}
-
 /**
- * Drafts get a page of their own only locally and on the preview site, and are listed nowhere
- * (the style test page, /posts/style-test/, is one).
+ * Drafts (the test pages among them, such as /posts/style-test/) are built only locally and on the
+ * preview site, and there they are listed like any post, so lists, pages and tags can be tried out
+ * with them. The real site has none of them: not in lists, feeds, the sitemap or search.
  */
-export async function getDrafts(): Promise<Post[]> {
-  if (!import.meta.env.DEV && !SITE.preview) return [];
-  return getCollection('posts', (p) => p.data.draft);
+export const SHOW_DRAFTS = import.meta.env.DEV || SITE.preview;
+
+/** Posts, newest first: what lists, feeds and the sitemap show. */
+export async function getPosts(): Promise<Post[]> {
+  const posts = await getCollection('posts', (p) => SHOW_DRAFTS || !p.data.draft);
+  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 const TZ = 'Asia/Shanghai';
@@ -94,8 +92,8 @@ export const listUrl = (tag?: string, page = 1) =>
 /** Link to the article list of one tag. */
 export const tagUrl = (tag: string) => listUrl(tag);
 
-/** Posts on one page of the article list. */
-export const PER_PAGE = 20;
+/** Posts on one page of the article list; on the preview site only two, so its few posts make pages. */
+export const PER_PAGE = SITE.preview ? 2 : 20;
 
 /** Every tag of the published posts with how many posts have it, most used first. */
 export const tagCounts = (posts: Post[]) =>

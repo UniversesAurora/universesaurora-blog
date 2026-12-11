@@ -286,13 +286,15 @@ $$
 几张照片放在一个 `> [!gallery] 说明` 里，一行一张图；空一行 `>` 开始新的一排。每排按照片的比例铺满宽度，点开全屏看，左右滑动翻页。
 
 > [!gallery] 测试画廊：比例不同的几张图
-> ![黄昏的山](./gallery-1.webp)
-> ![竖拍的一张](./gallery-2.webp)
-> ![宽一些的](./gallery-3.webp)
+> ![海边的礁石](https://cdn.pixabay.com/photo/2023/03/05/16/20/sea-7831815_1280.jpg)
+> ![樱花和小桥](https://cdn.pixabay.com/photo/2020/04/05/09/22/cherry-blossoms-5005234_1280.jpg)
+> ![湖上的小船](https://cdn.pixabay.com/photo/2025/10/01/09/01/boat-9866008_1280.jpg)
 >
-> ![正方形](./gallery-4.webp)
-> ![又一张横拍](./gallery-5.webp)
-> ![全景](./gallery-6.webp)
+> ![山顶的十字架](https://cdn.pixabay.com/photo/2018/10/27/18/18/nature-3777181_1280.jpg)
+> ![仰拍两栋楼](https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/Leica%20D-LUX%20%28Typ%20109%29.jpg)
+> ![大英博物馆的中庭](https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/Panasonic%20Lumix%20DMC-GF2.jpg)
+
+更多照片的画廊见「测试：画廊」，普通排布的很多照片见「测试：一篇很多照片的文章」。
 
 # 脚注
 
