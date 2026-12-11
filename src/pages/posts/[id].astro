@@ -453,13 +453,16 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       var watch = function () { official.forEach(function (q) { near.observe(q) }) };
       if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
     }
-    // A language name too long to sit over the line numbers gives up lining up with them (base.css).
+    // A language name too long to sit over the line numbers gives up lining up with them (base.css):
+    // it has to leave at least half the frame's padding free at the edge, so that on a narrow screen
+    // a name that only just fits does not run against the screen's edge.
     var wide = function () {
       document.querySelectorAll('.code-block.numbered').forEach(function (block) {
         var lang = block.querySelector('.code-lang'), r = document.createRange();
+        var pad = parseFloat(getComputedStyle(block.querySelector('pre')).paddingLeft) || 0;
         block.classList.remove('lang-wide');
         r.selectNodeContents(lang);
-        block.classList.toggle('lang-wide', r.getBoundingClientRect().width > lang.clientWidth - 4);
+        block.classList.toggle('lang-wide', r.getBoundingClientRect().width > lang.clientWidth - Math.max(6, pad / 2));
       });
     };
     wide();

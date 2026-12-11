@@ -746,6 +746,10 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   tab-size: 4;
 }
 .code-block pre code { font-size: 1em; }
+/* The code is as wide as its longest line (or the frame), so a marked line's band, sized on it,
+   runs as far as the longest line when the block scrolls: all bands end together. */
+.code-block pre code { display: block; width: max-content; min-width: 100%; }
+.code-block.wrapped pre code { width: auto; }
 /* Shiki writes both themes' colours; show the one that matches the page. */
 .astro-code, .astro-code span { color: var(--shiki-light); }
 :root[data-theme='dark'] :is(.astro-code, .astro-code span) { color: var(--shiki-dark); }
@@ -772,7 +776,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   content: attr(data-line);
   display: inline-block; width: calc(2.2em + var(--ln-extra)); margin-left: -.6em; margin-right: 1em; padding-right: .7em;
   border-right: 1px solid var(--rule);
-  text-align: right; color: var(--soft); opacity: .6; user-select: none;
+  text-align: right; color: color-mix(in oklab, var(--soft) 60%, transparent); user-select: none;
 }
 /* Wrapped, a line may run on over several rows: the gutter's rule is drawn down the whole block
    instead (from the code's top to its foot, where the numbers' own edges would stop at each
@@ -957,9 +961,13 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose .tweet-card {
   --tw-blue: #1d9bf0;
   --pad: min(var(--gutter), 1.5rem);
-  position: relative; margin: 0 calc(-1 * var(--pad)); padding: .95rem var(--pad) .7rem;
-  border: 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule);
-  background: color-mix(in oklab, var(--code-bg) 70%, transparent);
+  --airmail: color-mix(in oklab, var(--accent) 85%, transparent);
+  position: relative; margin: 0 calc(-1 * var(--pad)); padding: 1.1rem var(--pad) .7rem;
+  border: 0; border-bottom: 1px solid var(--rule);
+  /* Along the top, an airmail envelope's border, in the site's colour and the bird's blue. */
+  background:
+    repeating-linear-gradient(-45deg, var(--airmail) 0 7px, transparent 7px 11px, var(--tw-blue) 11px 18px, transparent 18px 22px) top / 100% 4px no-repeat,
+    color-mix(in oklab, var(--code-bg) 70%, transparent);
   color: var(--ink); font-size: .96rem; line-height: 1.75;
 }
 /* The whole card leads to the tweet (the post's script), its own links and media apart. */
@@ -979,13 +987,64 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .tweet-badge.business { color: #e2b719; }
 .tweet-badge.government { color: #829aab; }
 .tweet-handle { font-size: .8em; letter-spacing: .02em; color: var(--soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The bird, as the site was before it was X. */
-.tweet-logo { margin-left: auto; align-self: flex-start; display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-right: -.4rem; border-radius: 3px; color: var(--tw-blue); transition: background-color .2s; }
-.tweet-logo svg { width: 1.15rem; height: 1.15rem; }
-@media (hover: hover) {
-  .tweet-logo:hover { background: color-mix(in oklab, var(--tw-blue) 14%, transparent); }
-  .tweet-author:hover .tweet-name { color: var(--accent); }
+/* At the top right, the bird printed on a stamp (perforated, a cream paper in either theme), and
+   over its left edge a postmark with the tweet's date and wavy cancelling lines, in the accent,
+   tilted as if stamped by hand. Room is kept for them at the end of the head. */
+.tweet-card > .tweet-head { position: relative; min-height: 3rem; padding-right: 7rem; }
+.tweet-stamp {
+  --r: 2.6px; --s: 7.2px;
+  position: absolute; right: -.15rem; top: -.35rem; z-index: 0;
+  width: 2.45rem; height: 2.9rem; padding: calc(var(--r) + 1.5px); box-sizing: border-box;
+  background: #f3ede1; rotate: 4deg;
+  -webkit-mask: radial-gradient(var(--r), #0000 97%, #000) round calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s), linear-gradient(#000 0 0) content-box;
+  mask: radial-gradient(var(--r), #0000 97%, #000) round calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s), linear-gradient(#000 0 0) content-box;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25));
+  transition: rotate .3s var(--ease), translate .3s var(--ease);
 }
+.tweet-stamp-face {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: linear-gradient(160deg, #5bbcf7, #1d8ad6 70%);
+  box-shadow: inset 0 0 0 1.5px #f3ede1, inset 0 0 0 2.2px rgb(29 138 214 / .5);
+  color: #fff;
+}
+.tweet-stamp-face svg { width: 1.2rem; height: 1.2rem; }
+.tweet-stamp:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .tweet-stamp:hover { rotate: 0deg; translate: 0 -2px; } }
+.tweet-postmark {
+  position: absolute; right: 2.05rem; top: -.2rem; z-index: 1; pointer-events: none;
+  color: color-mix(in oklab, var(--accent) 80%, transparent); rotate: -14deg;
+}
+.tweet-postmark-ring {
+  display: grid; align-content: center; justify-items: center;
+  width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  border: 1.3px solid currentColor; outline: 1px solid currentColor; outline-offset: 1.5px;
+  font-size: .5rem; line-height: 1.5; letter-spacing: .08em;
+}
+.tweet-postmark-ring > :not(.tweet-postmark-date) { font-size: .9em; }
+.tweet-postmark-date {
+  align-self: stretch; text-align: center; margin-block: .08rem;
+  border-block: 1px solid currentColor; font-family: var(--font-mono); letter-spacing: 0;
+}
+.tweet-postmark-ring [lang='en']:not(.tweet-postmark-date) { font-family: var(--font-mono); letter-spacing: 0; }
+.tweet-waves {
+  position: absolute; right: calc(100% - .5rem); top: 50%; translate: 0 -50%; z-index: -1;
+  width: 3rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round;
+  mask-image: linear-gradient(to left, #000 50%, transparent);
+}
+@media (max-width: 30rem) { .tweet-waves { display: none; } .tweet-card > .tweet-head { padding-right: 6rem; } }
+@media (hover: hover) { .tweet-author:hover .tweet-name { color: var(--accent); } }
+/* A tweet that is gone comes back stamped like a letter returned to its sender. */
+.tweet-card.tweet-gone { padding-right: calc(var(--pad) + 5.5rem); min-height: 4.6rem; }
+/* A YouTube video that is gone uses the card, but it is no letter. */
+.prose figure.youtube .tweet-card.tweet-gone { background: color-mix(in oklab, var(--code-bg) 70%, transparent); border-top: 1.5px solid var(--ink); padding-right: var(--pad); min-height: 0; }
+.tweet-return {
+  position: absolute; right: calc(var(--pad) + .2rem); top: 50%; translate: 0 -50%; rotate: -9deg;
+  display: grid; justify-items: center; padding: .2rem .55rem .25rem;
+  border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px; border-radius: 3px;
+  color: color-mix(in oklab, var(--accent) 80%, transparent); line-height: 1.3;
+}
+.tweet-return > :first-child { font-size: 1.05rem; letter-spacing: .4em; margin-right: -.4em; }
+.tweet-return > :last-child { font-size: .6rem; letter-spacing: .15em; }
 .tweet-text { margin: .8rem 0 0; overflow-wrap: anywhere; }
 .tweet-text a { color: var(--accent); text-decoration: none; }
 @media (hover: hover) { .tweet-text a:hover { text-decoration: underline; text-underline-offset: .25em; } }

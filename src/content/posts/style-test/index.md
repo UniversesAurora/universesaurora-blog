@@ -182,11 +182,45 @@ static int check_len(unsigned int len)
 }
 ```
 
-语言名放得下的（比如 C、Go、下面的 Shell），右对齐在行号上方；放不下的（比如三位行号上的 Python）就不对齐，也不画竖线。文件路径很长时可以横向滚动，点一下复制路径：
+语言名放得下的（比如 C、Go），右对齐在行号上方；放不下的（比如下面的 Shell）就不对齐，也不画竖线。文件路径很长时可以横向滚动，点一下复制路径：
 
 ```sh title="/usr/lib/modules/6.12.0-55.el10.x86_64/kernel/drivers/scsi/megaraid/megaraid_sas.ko.xz" showLineNumbers=120
 modinfo megaraid_sas | grep -E '^(version|srcversion)'
 dracut --force --add-drivers megaraid_sas
+```
+
+Python、TypeScript、Dockerfile 也都比三位行号宽，语言名和文件名照没有行号时那样从正文的位置排起，头部不画竖线。短路径：
+
+```python title="setup.py" showLineNumbers
+from setuptools import setup
+
+setup(name="demo", version="0.1.0")
+```
+
+长路径：
+
+```typescript title="packages/frontend/src/components/settings/notifications/NotificationPreferencesPanel.tsx" showLineNumbers=212
+export function NotificationPreferencesPanel({ user }: { user: User }) {
+  const [prefs, setPrefs] = useState(user.notificationPreferences);
+  return <Panel title="通知">{/* … */}</Panel>;
+}
+```
+
+没有路径：
+
+```dockerfile showLineNumbers
+FROM node:24-alpine
+WORKDIR /app
+COPY . .
+```
+
+四位行号的 Go，语言名放得下，带中等长度的路径：
+
+```go title="src/runtime/proc.go" showLineNumbers=4180
+func goexit0(gp *g) {
+	gdestroy(gp)
+	schedule()
+}
 ```
 
 超过 24 行的代码会折叠，折叠时可以在框里上下滚动，点下面的按钮展开全部：

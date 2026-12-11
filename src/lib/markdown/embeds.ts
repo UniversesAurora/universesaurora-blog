@@ -72,6 +72,18 @@ function when(iso: string): string {
   return `${p.year} 年 ${+p.month} 月 ${+p.day} 日 ${p.hour}:${p.minute}`;
 }
 
+/** The postmark over the stamp, like a Chinese date stamp: the office (推特) above, the date across
+    the band in the middle, the time below; wavy cancelling lines running off to the left. Only
+    an ornament (the date is written out at the foot), so hidden from screen readers. */
+function postmark(iso: string): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  const waves = [6, 12, 18, 24].map((y) => `M0 ${y}` + 'q3.75-2.6 7.5 0t7.5 0'.repeat(4)).join('');
+  return `<span class="tweet-postmark" aria-hidden="true">` +
+    `<svg class="tweet-waves" viewBox="0 0 60 30"><path d="${waves}"/></svg>` +
+    `<span class="tweet-postmark-ring"><span>推特</span><span class="tweet-postmark-date f-mono" lang="en">${p.year}.${p.month}.${p.day}</span><span class="f-mono" lang="en">${p.hour}:${p.minute}</span></span></span>`;
+}
+
 /** The tweet's text with its links, mentions and tags, without the links shown otherwise below it. */
 function tweetText(t: any, hide: (url: string) => boolean): string {
   const chars = Array.from(String(t.text ?? ''));
@@ -181,7 +193,7 @@ function tweetBody(t: any, quoted = false): string {
   const lang = t.lang && !/^(zh|und|qme|qht|zxx|art)/.test(t.lang) ? ` lang="${esc(t.lang)}"` : '';
   return `<div class="tweet-head">${author(t.user ?? {}, quoted)}` +
     (quoted ? `<a class="tweet-date" href="${esc(link)}"><time datetime="${esc(t.created_at)}">${when(t.created_at)}</time></a>`
-      : `<a class="tweet-logo" href="${esc(link)}" aria-label="在推特上看这条推文">${svg(ICONS.bird)}</a>`) + '</div>' +
+      : `<a class="tweet-stamp" href="${esc(link)}" aria-label="在推特上看这条推文"><span class="tweet-stamp-face">${svg(ICONS.bird)}</span></a>${postmark(t.created_at)}`) + '</div>' +
     (text ? `<p class="tweet-text"${lang}>${text}</p>` : '') +
     media(t) + (quoted ? '' : card(t, urlOf)) +
     (!quoted && q ? `<div class="tweet-quote"${q.user ? ` data-href="https://x.com/${esc(q.user.screen_name)}/status/${esc(q.id_str)}"` : ''}>${q.__typename === 'TweetTombstone' || !q.user ? '<p class="tweet-gone">被引用的推文已经删除，或者不再公开。</p>' : tweetBody(q, true)}</div>` : '') +
@@ -198,7 +210,7 @@ async function tweet(user: string | undefined, id: string, url: string, alt: str
     return `<figure class="tweet"><blockquote class="tweet-card" cite="${esc(link)}" data-href="${esc(link)}">${tweetBody(got.data)}</blockquote>${caption}</figure>`;
   }
   if ((got.ok && (got.data?.__typename === 'TweetTombstone' || !got.data?.user)) || (!got.ok && got.gone)) {
-    return `<figure class="tweet"><div class="tweet-card tweet-gone"><p>这条推文已经删除，或者不再公开。</p><p><a href="${esc(link)}" lang="en">${esc(link.replace(/^https:\/\//, ''))}</a></p></div>${caption}</figure>`;
+    return `<figure class="tweet"><div class="tweet-card tweet-gone"><span class="tweet-return" aria-hidden="true"><span class="f-heavy">退回</span><span>查无此推</span></span><p>这条推文已经删除，或者不再公开。</p><p><a href="${esc(link)}" lang="en">${esc(link.replace(/^https:\/\//, ''))}</a></p></div>${caption}</figure>`;
   }
   // Not fetched (no network while building): X's own embed, which the post's script loads when
   // scrolled near; until then, and where X cannot be reached, a link.
