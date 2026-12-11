@@ -54,7 +54,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     </div>
     <footer class="colophon" data-pagefind-ignore>
       <p>本文首发于 <time datetime={date.toISOString()}>{formatDate(date)}</time>{changed && <>，最后修改于 <time datetime={changed.toISOString()}>{formatDate(changed)}</time></>}。</p>
-      <p>作者 {SITE.author}。文字以 <a href={SITE.license.url} rel="license">{SITE.license.name}</a> 协议发布：转载请署名，不得商用，改编后以相同协议发布{hasPhotos && <>；照片以 <a href={SITE.photoLicense.url}>{SITE.photoLicense.name}</a> 协议发布：可以署名转载，不得商用，不得修改</>}{hasCode && <>；代码片段以 <a href={SITE.codeLicense.url}>{SITE.codeLicense.name}</a> 协议发布，可以用在任何项目里</>}。文中注明出处的他人作品除外，以原作者的授权为准（<a href={SITE.licensePage}>授权说明</a>）。</p>
+      <p>作者 {SITE.author}。文字以 <a href={SITE.license.url} rel="license">{SITE.license.name}</a> 发布{hasPhotos && <>，照片以 <a href={SITE.photoLicense.url}>{SITE.photoLicense.name}</a> 发布</>}{hasCode && <>，代码片段以 <a href={SITE.codeLicense.url}>{SITE.codeLicense.name}</a> 发布</>}；注明出处的他人作品除外。</p>
     </footer>
   </article>
   {(newer || older) && (
