@@ -91,18 +91,18 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
@@ -559,6 +559,9 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   padding: 0 var(--gutter) calc(1.5rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
   border: 0; border-top: 2px solid var(--ink); background: var(--paper); color: var(--ink);
   font-size: 1rem; line-height: 1.6;
+  /* The paper goes on below the sheet: on iPhone and iPad a hairline can open between its foot and
+     the browser's toolbar, through which the page showed. */
+  box-shadow: 0 3rem 0 var(--paper);
 }
 .toc-sheet[open] { animation: sheet-up .3s var(--ease); }
 @keyframes sheet-up { from { translate: 0 100%; } }
@@ -799,15 +802,32 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   font-size: 1.05em; letter-spacing: 0; color: var(--soft); background: none; padding: 0;
 }
 .code-lang:not(:empty) + .code-title::before { content: ''; display: inline-block; width: 1px; height: .9em; margin-right: .8em; vertical-align: -.1em; background: var(--rule); }
-/* With line numbers, the gutter's rule runs on up through the header and the header's words start
-   where the code does: the language and the file's name, apart, with no rule between them. */
-.code-block.numbered .code-head { position: relative; padding-left: calc(min(var(--gutter), 1.5rem) + var(--ln-text)); }
-.code-block.numbered .code-head::before {
+/* A long file name scrolls sideways (no bar: a wheel, a swipe or the keys), fading at an edge
+   with more beyond; clicking it copies it (the post's script). */
+.code-title { overflow: auto hidden; text-overflow: clip; scrollbar-width: none; cursor: copy; }
+.code-title::-webkit-scrollbar { display: none; }
+.code-title.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 2em), transparent); }
+.code-title.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 2em), transparent); }
+.code-title.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 2em calc(100% - 2em), transparent); }
+.code-title[data-done] { color: var(--accent); }
+.code-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.code-copied { flex: none; color: var(--accent); }
+/* With line numbers, the language is set over the numbers and ends where they end, the gutter's
+   rule runs on up through the header, and the file's name starts where the code does. A language
+   name too long to fit over the numbers (the post's script finds it, .lang-wide) gives that up:
+   the header is set as without numbers, without the rule between the words. */
+.code-block.numbered:not(.lang-wide) .code-head { position: relative; padding-left: 0; column-gap: 0; }
+.code-block.numbered:not(.lang-wide) .code-head::before {
   content: ''; position: absolute; top: 0; bottom: -.3rem; width: 1px; background: var(--rule);
   left: calc(min(var(--gutter), 1.5rem) + var(--ln-rule) - 1px);
 }
+.code-block.numbered:not(.lang-wide) .code-lang {
+  display: block; flex: none; width: calc(min(var(--gutter), 1.5rem) + .9 * var(--code-em) + var(--ln-extra));
+  text-align: right; white-space: nowrap;
+}
+.code-block.numbered:not(.lang-wide) .code-title { margin-left: calc(1.7 * var(--code-em)); }
+.code-block.numbered:not(.lang-wide) :is(.code-title, .code-copied) { margin-right: 1rem; }
 .code-block.numbered .code-title::before { display: none; }
-.code-block.numbered .code-lang:not(:empty) + .code-title { margin-left: 1em; }
 .code-block.folded pre {
   max-height: 30em; overflow-y: auto;
   mask-image: linear-gradient(#000 calc(100% - 4em), transparent);
@@ -894,11 +914,9 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 }
 .pswp-caption {
   position: absolute; inset-inline: 0; bottom: 0; display: grid; justify-items: center; gap: .4rem;
-  padding: 2rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  padding: .5rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
   font-family: var(--font-text); color: var(--viewer-ink); text-align: center; pointer-events: none;
-  background: linear-gradient(transparent, color-mix(in oklab, var(--viewer-bg) 80%, transparent) 45%);
 }
-@media (min-width: 37.5rem) { .pswp-caption { padding-top: .5rem; background: none; } }
 .pswp-alt { margin: 0; max-width: 44rem; font-size: .95rem; line-height: 1.6; }
 .pswp-shot {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25rem 1rem;
@@ -912,6 +930,89 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   font-family: var(--font-mono); letter-spacing: .2em; color: var(--viewer-stamp);
   text-shadow: 0 0 .3em color-mix(in oklab, var(--viewer-stamp-glow) 70%, transparent), 0 0 .9em color-mix(in oklab, var(--viewer-stamp-glow) 35%, transparent);
 }
+
+/* Embedded tweets, YouTube videos and video files (src/lib/markdown/embeds.ts). Their pictures and
+   videos load from X and YouTube when scrolled near; one that cannot be reached leaves its place
+   empty (the post's script marks it .broken). */
+.prose figure.tweet, .prose figure.youtube, .prose figure.video { margin: 2em 0; }
+.tweet-card {
+  max-width: 36rem; margin: 0 auto; padding: 1rem 1.1rem .75rem;
+  border: 1px solid var(--rule); border-top: 1.5px solid var(--ink); border-radius: 2px;
+  background: color-mix(in oklab, var(--code-bg) 55%, transparent); color: var(--ink);
+  font-size: .95rem; line-height: 1.65;
+}
+.prose .tweet-card img { box-shadow: none; border-radius: 0; margin: 0; }
+.tweet-head { display: flex; align-items: center; gap: .75rem; }
+.tweet-author { display: flex; align-items: center; gap: .65rem; min-width: 0; color: inherit; text-decoration: none; }
+.tweet-avatar { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; overflow: hidden; background: var(--rule); }
+.tweet-avatar.square { border-radius: 4px; }
+.tweet-avatar img { width: 100%; height: 100%; object-fit: cover; cursor: auto; }
+.tweet-who { display: grid; min-width: 0; line-height: 1.35; }
+.tweet-name { display: flex; align-items: center; gap: .25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tweet-badge { flex: none; width: 1.05em; height: 1.05em; color: var(--accent); }
+.tweet-badge.business { color: #c9a227; }
+.tweet-badge.government { color: var(--soft); }
+.tweet-handle { font-size: .85em; color: var(--soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tweet-logo { margin-left: auto; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--ink); opacity: .75; transition: opacity .2s; }
+.tweet-logo svg { width: 1.05rem; height: 1.05rem; }
+@media (hover: hover) { .tweet-logo:hover, .tweet-author:hover .tweet-name { opacity: 1; color: var(--accent); } }
+.tweet-text { margin: .75rem 0 0; overflow-wrap: anywhere; }
+.tweet-photos { display: grid; gap: 2px; margin-top: .8rem; border-radius: 6px; overflow: hidden; }
+.tweet-photos.n2 { grid-template: 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
+.tweet-photos:is(.n3, .n4) { grid-template: 1fr 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
+.tweet-photos.n3 > :first-child { grid-row: span 2; }
+.tweet-photos.many { aspect-ratio: auto; grid-template-rows: none; grid-auto-rows: 9rem; }
+.tweet-photos > img { min-width: 0; min-height: 0; }
+.prose .tweet-photos img { width: 100%; height: 100%; object-fit: cover; background: var(--rule); cursor: zoom-in; }
+.tweet-photos.n1 img { height: auto; max-height: 34rem; object-fit: contain; }
+.tweet-video { display: block; width: 100%; height: auto; max-height: 34rem; margin-top: .8rem; border-radius: 6px; background: #000; }
+.tweet-link { display: block; margin-top: .8rem; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; color: inherit; text-decoration: none; }
+.tweet-link:not(.large) { display: flex; }
+.tweet-link img { display: block; width: 100%; height: auto; aspect-ratio: 1.91 / 1; object-fit: cover; background: var(--rule); }
+.tweet-link:not(.large) img { flex: none; width: 6.5rem; height: auto; aspect-ratio: 1; }
+.tweet-link-text { display: grid; gap: .1rem; padding: .55rem .8rem .65rem; min-width: 0; font-size: .88em; line-height: 1.5; }
+.tweet-link-domain { color: var(--soft); font-size: .9em; }
+.tweet-link-desc { color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (hover: hover) { .tweet-link:hover { border-color: var(--accent); } .tweet-link:hover .tweet-link-title { color: var(--accent); } }
+.tweet-poll { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.tweet-poll li { display: flex; justify-content: space-between; padding: .2rem .6rem; border-radius: 3px; background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 22%, transparent) var(--share), transparent var(--share)); }
+.tweet-poll-n { font-variant-numeric: tabular-nums; color: var(--soft); }
+.tweet-quote { margin-top: .8rem; padding: .7rem .85rem; border: 1px solid var(--rule); border-radius: 6px; font-size: .95em; }
+.tweet-quote .tweet-avatar { width: 1.5rem; height: 1.5rem; }
+.tweet-quote .tweet-who { display: flex; gap: .4em; align-items: baseline; }
+.tweet-quote .tweet-text { margin-top: .4rem; }
+.tweet-date { margin-left: auto; flex: none; font-size: .8em; color: var(--soft); text-decoration: none; }
+.tweet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--rule); font-size: .82em; color: var(--soft); }
+.tweet-foot a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .tweet-foot a:hover, .tweet-date:hover { color: var(--accent); } }
+.tweet-stat { display: inline-flex; align-items: center; gap: .3em; font-variant-numeric: tabular-nums; }
+.tweet-stat svg, .tweet-foot svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tweet-gone { color: var(--soft); overflow-wrap: anywhere; }
+.tweet-gone p { margin: 0; }
+.tweet-gone p + p { margin-top: .3rem; font-size: .85em; }
+.tweet-card .broken { visibility: hidden; }
+/* X's own embed, for a tweet the build could not fetch: a link until X's script replaces it. */
+.prose blockquote.twitter-tweet { max-width: 36rem; margin: 0 auto; }
+.prose .twitter-tweet-rendered { margin-inline: auto; }
+
+/* A YouTube video: its cover and a play button; a click puts YouTube's own player in its place. */
+.yt { position: relative; max-width: 100%; margin: 0 auto; overflow: hidden; background: #0d0b0d; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); }
+.youtube.short .yt { max-width: 20rem; }
+.prose .yt img { width: 100%; height: 100%; object-fit: cover; box-shadow: none; border-radius: 0; cursor: pointer; }
+.yt img.broken { visibility: hidden; }
+.yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-play {
+  position: absolute; inset: 0; margin: auto; width: 4rem; height: 4rem; padding: 0; cursor: pointer;
+  display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 50%;
+  background: rgb(0 0 0 / .45); color: #fff; transition: background-color .2s, scale .2s var(--ease);
+}
+.yt-play svg { width: 2rem; height: 2rem; margin-left: .2rem; }
+.yt-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .yt:hover .yt-play { background: color-mix(in oklab, var(--accent) 75%, black); scale: 1.06; } }
+.video-from { margin-left: .8em; }
+.video-from::before { content: "— "; }
+/* A video file, in the browser's own player. */
+.prose figure.video video { display: block; width: auto; max-width: 100%; height: auto; max-height: 80vh; margin: 0 auto; background: #000; border-radius: 2px; }
 
 /* Callouts (:::note, :::warning in Markdown). */
 .callout {
@@ -941,7 +1042,10 @@ details.callout > summary:focus-visible { outline: 2px solid var(--tone); outlin
 
 /* Maths is MathML, drawn by the browser. */
 math { font-family: var(--font-math); font-size: 1.05em; }
-math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
+/* A formula wider than the column scrolls in a box of its own (src/lib/markdown/math.ts): Safari
+   lets a <math> run past it and widens the whole page. */
+.math-display { margin-block: 1.4em; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-block: .2em; }
+.math-display > math[display='block'] { margin: 0; width: max-content; min-width: 100%; }
 
 /*
  * Footnotes: a list at the end, or notes in the right margin where there is room (see "Where the
