@@ -1,62 +1,8 @@
 ---
-// Every post, newest first, grouped by year, set like the front page's contents: number, title,
-// a dotted leader, the date; the tags under the title. The tag buttons filter the list on this page;
-// without JavaScript all posts stay listed.
-import Base from '../../layouts/Base.astro';
-import Mixed from '../../components/Mixed.astro';
-import { getPosts, formatMonthDay, yearOf, tagUrl, postUrl, titleTransition, numberTransition, postNumber } from '../../lib/posts.ts';
+// The article list's first page; later pages are page/[page].astro, each tag's list tag/[tag]/.
+import PostList from '../../components/PostList.astro';
+import { getPosts, listPages } from '../../lib/posts.ts';
 
-const posts = await getPosts();
-const years = Map.groupBy(posts, (p) => yearOf(p.data.date));
-const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
-const tags = [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
-  .map(([t, list]) => ({ tag: t, count: list.length }))
-  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+const [first] = listPages(await getPosts());
 ---
-<Base title="文章" section="posts" description="浮枕星海的全部文章，按年份排列，可按标签筛选。">
-  <h1 class="page-title">文章</h1>
-  <nav class="tag-filter f-heavy" aria-label="按标签筛选">
-    <a href="/posts/" data-tag="" aria-current="true">全部<sup class="oldstyle">{posts.length}</sup></a>
-    {tags.map(({ tag, count }) => <a href={tagUrl(tag)} data-tag={tag}>{tag}<sup class="oldstyle">{count}</sup></a>)}
-  </nav>
-  {[...years].map(([year, list]) => (
-    <section class="year" aria-label={`${year} 年`}>
-      <h2 class="year-label oldstyle">{year}</h2>
-      <ol>
-        {list.map((p) => (
-          <li class="entry" data-tags={p.data.tags.join('\n')}>
-            <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
-            <div class="entry-line">
-              <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
-              <span class="leader" aria-hidden="true"></span>
-              <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
-            </div>
-            <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)} data-tag={t}><Mixed text={t} /></a>)}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  ))}
-  <script is:inline slot="end">
-  (function () {
-    var links = document.querySelectorAll('[data-tag]');
-    function show(tag) {
-      document.querySelectorAll('.entry').forEach(function (e) { e.hidden = !!tag && e.dataset.tags.split('\n').indexOf(tag) < 0 });
-      document.querySelectorAll('.year').forEach(function (y) { y.hidden = !y.querySelector('.entry:not([hidden])') });
-      document.querySelectorAll('.tag-filter a').forEach(function (a) { a.setAttribute('aria-current', String(a.dataset.tag === (tag || ''))) });
-    }
-    links.forEach(function (a) {
-      a.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        var tag = a.dataset.tag;
-        history.replaceState(null, '', tag ? '?tag=' + encodeURIComponent(tag) : location.pathname);
-        show(tag);
-      });
-    });
-    // A link to a tag no post has any more (a deleted post's) shows the whole list.
-    var tag = new URLSearchParams(location.search).get('tag');
-    if (tag && ![].some.call(links, function (a) { return a.dataset.tag === tag })) { tag = ''; history.replaceState(null, '', location.pathname) }
-    show(tag);
-  })();
-  </script>
-</Base>
+<PostList {...first.props} />

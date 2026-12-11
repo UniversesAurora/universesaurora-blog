@@ -9,7 +9,8 @@ import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTr
 const posts = await getPosts();
 const [lead, ...rest] = posts;
 const stories = rest.slice(0, 3);
-const older = rest.slice(3);
+// The contents below the stories stop after a dozen; the article list has the rest.
+const older = rest.slice(3, 3 + 12);
 const no = (i: number) => postNumber(posts, i);
 // The lead has room for a full line of tags: four take about 190px, and the panel is at least
 // 280px wide on the narrowest phones. A post with more shows only its first four.

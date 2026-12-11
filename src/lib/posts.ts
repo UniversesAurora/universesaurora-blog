@@ -84,5 +84,31 @@ export function readingMinutes(post: Post): number {
   return Math.max(1, Math.round(cjk / 400 + words / 200 + codeLines / 60));
 }
 
-/** Link to the article list filtered to one tag. */
-export const tagUrl = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`;
+/** How a tag is written in its page's address: as it is, with spaces and slashes made hyphens. */
+export const tagSlug = (tag: string) => tag.trim().replace(/[\s/?#%]+/g, '-');
+
+/** The article list: page 1 is /posts/, later pages /posts/page/2/; a tag's list is /posts/tag/<tag>/. */
+export const listUrl = (tag?: string, page = 1) =>
+  (tag ? `/posts/tag/${encodeURIComponent(tagSlug(tag))}/` : '/posts/') + (page > 1 ? `page/${page}/` : '');
+
+/** Link to the article list of one tag. */
+export const tagUrl = (tag: string) => listUrl(tag);
+
+/** Posts on one page of the article list. */
+export const PER_PAGE = 20;
+
+/** Every tag of the published posts with how many posts have it, most used first. */
+export const tagCounts = (posts: Post[]) =>
+  [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
+    .map(([tag, list]) => ({ tag, count: list.length }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+
+/** The pages of one article list (all posts, or one tag's): getStaticPaths entries, page 1 included. */
+export function listPages(posts: Post[], tag?: string) {
+  const list = tag ? posts.filter((p) => p.data.tags.includes(tag)) : posts;
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  return Array.from({ length: pages }, (_, i) => ({
+    page: i + 1,
+    props: { tag, page: i + 1, pages, entries: list.slice(i * PER_PAGE, (i + 1) * PER_PAGE), total: list.length },
+  }));
+}

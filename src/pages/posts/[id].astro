@@ -4,6 +4,10 @@ import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
 import Mixed from '../../components/Mixed.astro';
 import { SITE } from '../../lib/site.ts';
+// The photo viewer, fetched the first time someone opens a photo. The minified module is not among
+// the package's exports, so it is imported by path; both come out as files of their own.
+import pswpModule from '../../../node_modules/photoswipe/dist/photoswipe.esm.min.js?url';
+import pswpStyle from 'photoswipe/photoswipe.css?url';
 import { getPosts, getDrafts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
@@ -69,7 +73,67 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       </dialog>
     </>
   )}
-  <dialog class="zoom" aria-label="图片放大"><img alt="" /></dialog>
+  <script is:inline slot="end" define:vars={{ pswpModule, pswpStyle }}>
+    // Each gallery row gets its photos' proportions, so the CSS can set them at one height.
+    document.querySelectorAll('.gallery-row').forEach(function (row) {
+      var sum = 0;
+      row.querySelectorAll('img').forEach(function (img) {
+        var r = img.getAttribute('width') / img.getAttribute('height');
+        if (r > 0) { img.style.setProperty('--r', r); sum += r; }
+      });
+      if (sum) { row.style.setProperty('--sum', sum); row.classList.add('sized'); }
+    });
+    // Click (or Enter on) a picture to see it full screen in PhotoSwipe: in a gallery, swipe or
+    // use the arrow keys for its other photos; pinch or double-tap to zoom, Esc to close. The viewer
+    // (about 16 KB) and its styles load the first time a picture is opened.
+    // The largest copy the build made of a picture, from its srcset.
+    var largest = function (img) {
+      var best = img.currentSrc || img.src, bw = 0;
+      (img.getAttribute('srcset') || '').split(',').forEach(function (c) {
+        var p = c.trim().split(/\s+/), w = parseInt(p[1], 10);
+        if (w > bw) { bw = w; best = p[0]; }
+      });
+      return best;
+    };
+    var open = function (img) {
+      var set = img.closest('.gallery') ? [].slice.call(img.closest('.gallery').querySelectorAll('img')) : [img];
+      if (!document.querySelector('link[data-pswp]')) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet'; link.href = pswpStyle; link.dataset.pswp = '';
+        document.head.append(link);
+      }
+      import(pswpModule).then(function (m) {
+        var pswp = new m.default({
+          dataSource: set.map(function (img) {
+            return { src: largest(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
+              width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
+          }),
+          index: set.indexOf(img),
+          bgOpacity: 0.96,
+          // Room under the photo for its caption, except on phones, where the caption lies over it.
+          paddingFn: function (view) { var b = view.x > 600 && set.some(function (i) { return i.alt }) ? 64 : 0; return { top: b ? 24 : 0, bottom: b, left: 0, right: 0 } },
+          showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
+          closeTitle: '关闭', zoomTitle: '放大', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
+          errorMsg: '图片无法载入', indexIndicatorSep: ' / ',
+        });
+        // Zoom out of and back into the picture on the page.
+        pswp.addFilter('thumbEl', function (el, data) { return data.element || el });
+        pswp.addFilter('placeholderSrc', function (src, slide) { return slide.data.msrc || src });
+        // The alt text, which is the caption on the page, under the picture.
+        pswp.on('uiRegister', function () {
+          pswp.ui.registerElement({ name: 'caption', className: 'pswp-caption', appendTo: 'root', order: 9, onInit: function (el) {
+            pswp.on('change', function () { el.textContent = pswp.currSlide.data.alt || ''; el.hidden = !el.textContent });
+          } });
+        });
+        pswp.init();
+      });
+    };
+    document.querySelectorAll('.prose figure img').forEach(function (img) {
+      img.tabIndex = 0; img.setAttribute('role', 'button');
+      img.addEventListener('click', function () { open(img) });
+      img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img) } });
+    });
+  </script>
   <script is:inline slot="end">
   (function () {
     // Copy buttons on code blocks, and folding for long ones.
@@ -116,15 +180,6 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         block.append(u);
       }
     });
-    // Click an image to see it large; click again or press Esc to close.
-    var zoom = document.querySelector('.zoom'), big = zoom.querySelector('img');
-    document.querySelectorAll('.prose figure img').forEach(function (img) {
-      img.addEventListener('click', function () {
-        big.src = img.currentSrc || img.src; big.alt = img.alt;
-        zoom.showModal();
-      });
-    });
-    zoom.addEventListener('click', function () { zoom.close() });
     // Folding sections in the contents. A section the reader opened or closed stays that way;
     // in the side contents, the one being read opens by itself and closes again once left.
     var setOpen = function (li, open) {

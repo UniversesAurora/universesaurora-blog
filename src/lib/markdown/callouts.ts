@@ -8,6 +8,9 @@
 //   :::
 //
 // Obsidian has many callout types; they map onto the four tones the site has.
+//
+// `> [!gallery] Caption` is not a callout: its lines of images become a photo gallery, one row
+// per paragraph (a blank `>` line starts a new row), with the caption under it.
 import { defineMdastPlugin } from 'satteri';
 import { markLatin } from '../latin.ts';
 
@@ -69,6 +72,19 @@ export const callouts = defineMdastPlugin({
       titleParts.push(n);
     }
     const title = titleParts.map(text).join('').trim();
+    if (m[1].toLowerCase() === 'gallery') {
+      // `> [!gallery] Caption` and lines of images: a gallery, not a callout. Each paragraph is
+      // a row; the rows are marked so the figure plugin leaves a lone image in one alone.
+      const rows = [...(body.length ? [{ type: 'paragraph', children: body }] : []), ...rest]
+        .filter((n: any) => n.type === 'paragraph')
+        .map((n: any) => ({ type: 'paragraph', data: { hProperties: { className: ['gallery-row'] } }, children: n.children }));
+      ctx.replaceNode(node, [
+        { type: 'html', value: '<figure class="gallery">' },
+        ...rows,
+        { type: 'html', value: `${title ? `<figcaption>${markLatin(title)}</figcaption>` : ''}</figure>` },
+      ] as any);
+      return;
+    }
     ctx.replaceNode(node, [
       { type: 'html', value: open(tone, title, fold) },
       ...(body.length ? [{ type: 'paragraph', children: body }] : []),

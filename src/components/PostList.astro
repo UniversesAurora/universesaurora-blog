@@ -1,0 +1,59 @@
+---
+// One page of the article list: all posts or one tag's, newest first, PER_PAGE to a page,
+// grouped by year and set like the front page's contents: number, title, a dotted leader, the
+// date; the tags under the title. The tag bar on top links to each tag's own list; links to the
+// newer and older pages close the list. Plain links throughout: no script.
+import Base from '../layouts/Base.astro';
+import Mixed from './Mixed.astro';
+import { getPosts, formatMonthDay, yearOf, tagUrl, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, type Post } from '../lib/posts.ts';
+
+interface Props { tag?: string; page: number; pages: number; entries: Post[]; total: number }
+const { tag, page, pages, entries } = Astro.props;
+
+const posts = await getPosts();
+const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
+const tags = tagCounts(posts);
+const years = Map.groupBy(entries, (p) => yearOf(p.data.date));
+
+const name = tag ? `标签：${tag}` : '文章';
+const title = page > 1 ? `${name}（第 ${page} 页）` : name;
+const description = tag ? `浮枕星海带「${tag}」标签的文章，按时间排列。` : '浮枕星海的全部文章，按年份排列，可按标签查看。';
+---
+<Base title={title} section="posts" description={description}>
+  <h1 class="page-title">文章</h1>
+  <nav class="tag-filter f-heavy" aria-label="按标签查看">
+    <a href="/posts/" aria-current={String(!tag)}>全部<sup class="oldstyle">{posts.length}</sup></a>
+    {tags.map(({ tag: t, count }) => <a href={tagUrl(t)} aria-current={String(t === tag)}><Mixed text={t} /><sup class="oldstyle">{count}</sup></a>)}
+  </nav>
+  {[...years].map(([year, list]) => (
+    <section class="year" aria-label={`${year} 年`}>
+      <h2 class="year-label oldstyle">{year}</h2>
+      <ol>
+        {list.map((p) => (
+          <li class="entry">
+            <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
+            <div class="entry-line">
+              <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
+              <span class="leader" aria-hidden="true"></span>
+              <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
+            </div>
+            <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  {pages > 1 && (
+    <nav class="page-nav f-heavy" aria-label="分页">
+      {page > 1 ? <a class="page-step" href={listUrl(tag, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
+      <ol class="page-numbers">
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <li>{n === page
+            ? <span class="oldstyle" aria-current="page">{n}</span>
+            : <a class="oldstyle" href={listUrl(tag, n)} aria-label={`第 ${n} 页`}>{n}</a>}</li>
+        ))}
+      </ol>
+      {page < pages ? <a class="page-step next" href={listUrl(tag, page + 1)} rel="next">较早 <span aria-hidden="true">→</span></a> : <span class="page-step" />}
+    </nav>
+  )}
+</Base>

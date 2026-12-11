@@ -19,12 +19,11 @@
 /2022/05/28/preface/index.html /posts/preface/ 301
 /2022/05/28/preface /posts/preface/ 301
 
-# Tag and category pages open the article list filtered to that tag; a tag no post has any
-# more (the posts on sk_buff and nvdimm were deleted) shows the whole list.
-/tags/:tag/ /posts/?tag=:tag 301
-/tags/:tag/* /posts/?tag=:tag 301
-/categories/:tag/ /posts/?tag=:tag 301
-/categories/:tag/* /posts/?tag=:tag 301
+# Tag and category pages open that tag's article list (a tag no post has any more is a 404).
+/tags/:tag/ /posts/tag/:tag/ 301
+/tags/:tag/* /posts/tag/:tag/ 301
+/categories/:tag/ /posts/tag/:tag/ 301
+/categories/:tag/* /posts/tag/:tag/ 301
 
 # Everything else.
 /about.html /about/ 301

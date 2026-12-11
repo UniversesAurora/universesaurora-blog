@@ -1,0 +1,11 @@
+---
+// One tag's article list, first page: /posts/tag/<tag>/.
+import PostList from '../../../../components/PostList.astro';
+import { getPosts, listPages, tagCounts, tagSlug } from '../../../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(({ tag }) => ({ params: { tag: tagSlug(tag) }, props: listPages(posts, tag)[0].props }));
+}
+---
+<PostList {...Astro.props} />
