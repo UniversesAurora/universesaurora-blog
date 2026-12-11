@@ -32,6 +32,26 @@ import Base from '../layouts/Base.astro';
       .filter((s) => s.url.includes('#'))
       .sort((a, b) => b.locations.length - a.locations.length).slice(0, 3)
       .sort((a, b) => a.i - b.i);
+    // An excerpt links to the place it was taken from: the link carries the words searched for as
+    // they appear in the excerpt (the longest found; else Pagefind's first highlight, which for
+    // Chinese may be only part of them) and the text around them, and the post's page finds that
+    // spot, scrolls to it and marks it (src/pages/posts/[id].astro). If it is not found there, the
+    // link still leads to the section.
+    const hit = (url, excerpt, q) => {
+      const box = document.createElement('div');
+      box.innerHTML = excerpt;
+      const text = box.textContent, lower = text.toLowerCase();
+      const terms = [q.trim(), ...q.trim().split(/\s+/)].filter(Boolean).sort((a, b) => b.length - a.length);
+      const term = terms.find((t) => lower.includes(t.toLowerCase()));
+      const mark = box.querySelector('mark');
+      const word = term ? text.substr(lower.indexOf(term.toLowerCase()), term.length) : mark?.textContent;
+      if (!word) return esc(url);
+      const at = term ? lower.indexOf(term.toLowerCase()) : text.indexOf(word);
+      const near = text.slice(Math.max(0, at - 12), at + word.length + 12);
+      const [path, hash] = url.split('#');
+      return esc(`${path}?hl=${encodeURIComponent(word)}&near=${encodeURIComponent(near)}${hash ? '#' + hash : ''}`);
+    };
+    const excerpt = (url, html, q) => `<p><a class="hit" href="${hit(url, html, q)}">${html}</a></p>`;
     async function run(q) {
       history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
       if (!q.trim()) { status.textContent = ''; list.replaceChildren(); return; }
@@ -45,8 +65,8 @@ import Base from '../layouts/Base.astro';
         const subs = sections(r);
         return `<li><a class="entry-title" href="${esc(r.url)}"><span class="f-heavy">${esc(r.meta.title ?? r.url)}</span></a>` +
           (subs.length
-            ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a><p>${s.excerpt}</p></li>`).join('')}</ul>`
-            : `<p>${r.excerpt}</p>`) +
+            ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a>${excerpt(s.url, s.excerpt, q)}</li>`).join('')}</ul>`
+            : excerpt(r.url, r.excerpt, q)) +
           '</li>';
       }).join('');
     }

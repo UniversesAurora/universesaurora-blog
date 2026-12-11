@@ -28,11 +28,17 @@ export const tables = defineHastPlugin({
   element: {
     filter: ['table'],
     visit(node: any, ctx) {
+      // The frame holds the shadows that show there is more table to one side; the box inside it scrolls.
       ctx.replaceNode(node, {
         type: 'element',
         tagName: 'div',
-        properties: { className: ['table-wrap'], tabIndex: 0, role: 'region', ariaLabel: '表格' },
-        children: [markShortCells(node)],
+        properties: { className: ['table-frame'] },
+        children: [{
+          type: 'element',
+          tagName: 'div',
+          properties: { className: ['table-wrap'], tabIndex: 0, role: 'region', ariaLabel: '表格' },
+          children: [markShortCells(node)],
+        }],
       } as any);
     },
   },

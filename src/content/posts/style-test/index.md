@@ -144,6 +144,20 @@ def fib(n: int) -> int:
 print([fib(i) for i in range(10)])
 ```
 
+从文件中间摘出来的几行，行号接着原文件写（`showLineNumbers=812`），摘了不连续的两段时写成 `showLineNumbers=812-815,1046-1050`，行号跳开的地方有一道虚线：
+
+```c title="net/core/skbuff.c" showLineNumbers=812-815,1046-1050
+void __kfree_skb(struct sk_buff *skb)
+{
+	skb_release_all(skb, SKB_DROP_REASON_NOT_SPECIFIED);
+	kfree_skbmem(skb);
+struct sk_buff *skb_clone(struct sk_buff *skb, gfp_t gfp_mask)
+{
+	struct sk_buff_fclones *fclones = container_of(skb,
+						       struct sk_buff_fclones,
+						       skb1);
+```
+
 带文件名、高亮第 2 行和第 4 到 5 行、高亮单词 `UUID`：
 
 ```ini title="/etc/fstab" {2,4-5} /UUID/

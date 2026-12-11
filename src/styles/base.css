@@ -91,18 +91,18 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, [data-footnote-ref], [data-footnote-backref]):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
@@ -381,7 +381,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .page-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .page-numbers :is(a, span) {
   display: grid; place-items: center; min-width: 2em; height: 2em; padding-inline: .3em;
-  border-radius: 2em; text-decoration: none;
+  border-radius: 2em; text-decoration: none; font-variant-numeric: lining-nums tabular-nums;
+  /* The figures centred in the circle by their own height: the line's room for ascenders above
+     them, more than for descenders below, would otherwise set them low. */
+  text-box: trim-both cap alphabetic;
 }
 @media (hover: hover) { .page-numbers a:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 .page-numbers [aria-current='page'] { background: var(--ink); color: var(--paper); }
@@ -642,18 +645,18 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 .article-body .prose > p:last-of-type::after { content: '∎'; margin-left: .4em; color: var(--accent); }
 
 /* A table wider than the column scrolls in its box (src/lib/markdown/tables.ts) instead of widening
-   the page. A soft shadow on a side means more of the table is that way: the paper-coloured covers
-   scroll with the table and hide the shadow once its edge is reached. */
-.table-wrap {
-  margin-block: 1.75em;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  background:
-    linear-gradient(to right, var(--paper) 40%, transparent) left / 2.5em 100% no-repeat local,
-    linear-gradient(to left, var(--paper) 40%, transparent) right / 2.5em 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--ink) 16%, transparent), transparent) left / .9em 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--ink) 16%, transparent), transparent) right / .9em 100% no-repeat scroll;
+   the page. A soft shadow on a side means more of the table is hidden that way: the post's script
+   turns it on (more-left, more-right on the frame) only while that is so, so a table that fits, or
+   one scrolled to its end, has none. (Covers in the paper colour would show against its grain.) */
+.table-frame { position: relative; margin-block: 1.75em; }
+.table-frame::before, .table-frame::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 1em; z-index: 1;
+  pointer-events: none; opacity: 0; transition: opacity .2s;
 }
+.table-frame::before { left: 0; background: radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--ink) 18%, transparent), transparent); }
+.table-frame::after { right: 0; background: radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--ink) 18%, transparent), transparent); }
+.table-frame.more-left::before, .table-frame.more-right::after { opacity: 1; }
+.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
 .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .9em; font-variant-numeric: lining-nums tabular-nums; }
 .prose th, .prose td { padding: .45em .75em; text-align: left; border-bottom: 1px solid var(--rule); }
@@ -716,7 +719,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 @media (hover: hover) { :is(.copy, .code-wrap):hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 /* Wrapped code: long lines continue on the next line, under their own text, not the number. */
 .code-block.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: 3.3em; text-indent: -3.3em; }
+.code-block.wrapped pre.line-numbers .line { display: inline-block; padding-left: calc(3.3em + var(--ln-extra)); text-indent: calc(-3.3em - var(--ln-extra)); }
 .code-block pre {
   margin: 0;
   padding: .3rem min(var(--gutter), 1.5rem) 1.1rem;
@@ -734,13 +737,19 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
    comment stays upright: slanting it by machine looks broken. */
 .astro-code span { font-style: var(--shiki-light-font-style, inherit); font-weight: var(--shiki-light-font-weight, inherit); }
 .astro-code { font-synthesis-style: none; }
-/* Line numbers, for blocks whose fence says showLineNumbers; they are not copied. */
-.code-block pre.line-numbers code { counter-reset: line; }
+/* Line numbers, for blocks whose fence says showLineNumbers; each line carries its number (they
+   can start anywhere and jump, src/lib/markdown/code.ts), and they are not copied. A gutter wider
+   than three digits grows by a digit's width for each one more. Where the numbers jump, a dashed
+   break across the gutter. */
+.code-block pre.line-numbers { --ln-extra: calc((max(var(--ln-digits, 3), 3) - 3) * 1ch); }
 .code-block pre.line-numbers .line::before {
-  counter-increment: line; content: counter(line);
-  display: inline-block; width: 2.2em; margin-left: -.6em; margin-right: 1em; padding-right: .7em;
+  content: attr(data-line);
+  display: inline-block; width: calc(2.2em + var(--ln-extra)); margin-left: -.6em; margin-right: 1em; padding-right: .7em;
   border-right: 1px solid var(--rule);
   text-align: right; color: var(--soft); opacity: .6; user-select: none;
+}
+.code-block pre.line-numbers .line.line-jump::before {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px) 0 0 / 100% 1.5px no-repeat;
 }
 
 /* Marked lines (src/lib/markdown/code.ts) are tinted across the whole frame, past the padding. */
@@ -797,15 +806,12 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .figure-number { margin-right: .8em; color: var(--accent); }
 
 /* Galleries (`> [!gallery]`, src/lib/markdown/callouts.ts): each row of photos, as the post
-   writes them, fills the width with the photos at one height, so none is cropped. That takes each
-   photo's proportions, which the post's script puts in --r (and the row's sum in --sum): a photo
-   starts --h tall and grows in step with its width, so a line's photos stay one height. A row that
-   would come out lower than --h (three photos on a phone) breaks into more lines by itself. No photo
-   grows taller than --hmax: a line too short to fill the width under that (one portrait photo, or
-   the photo left over when a row breaks) stays narrower, centred.
-   Without the script the photos stand at one height and are cropped to fit. */
-.prose .gallery { --h: 6.5rem; --hmax: 15rem; margin-block: 2em; }
-@media (min-width: 48rem) { .prose .gallery { --h: 8rem; --hmax: 24rem; } }
+   writes it, fills the width in lines of photos at one height, so none is cropped. The post's
+   script splits a row into the lines whose heights come nearest --h, none taller than --hmax, and
+   sets each photo's width (--r is its proportions). Without the script the photos stand at one
+   height and are cropped to fit. */
+.prose .gallery { --h: 8.5rem; --hmax: 15rem; margin-block: 2em; }
+@media (min-width: 48rem) { .prose .gallery { --h: 13rem; --hmax: 24rem; } }
 .prose .gallery-row { display: flex; justify-content: center; gap: .35rem; margin: 0; }
 .prose .gallery-row + .gallery-row { margin-top: .35rem; }
 .prose .gallery-row img {
@@ -813,34 +819,68 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   object-fit: cover; border-radius: 2px; cursor: zoom-in; transition: filter .25s;
 }
 .prose .gallery-row.sized { flex-wrap: wrap; }
-.prose .gallery-row.sized img { flex: var(--r) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--hmax)); height: auto; aspect-ratio: var(--r); }
+.prose .gallery-row.sized img { flex: none; max-width: none; height: auto; aspect-ratio: var(--r); }
 @media (hover: hover) { .prose .gallery-row img:hover { filter: brightness(1.06); } }
-/* PhotoSwipe, the full-screen viewer: dark like a light box whatever the page's colours. Under the
-   photo, its caption, and for a photo with EXIF a strip like the line a camera prints under a
-   picture: the camera in semibold, then lens and exposure in the code font, and the date the way a
-   film camera stamps it into the corner of a frame, in glowing orange digits: '08 12 28. On wide
-   screens the photo leaves room for all this; on phones it lies over the photo's foot, on a shade. */
-.pswp.pswp { --pswp-bg: #121012; --pswp-icon-color: #e6dfe6; --pswp-icon-color-secondary: #121012; }
-.pswp__counter { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .12em; opacity: .65; }
+/* PhotoSwipe, the full-screen viewer: a dark light box in either theme (colours: VIEWER in
+   palette.ts). Its controls are redrawn in the site's line: thin round-capped strokes like the
+   code block's buttons, the arrows long and light like the pager's, in round buttons with a
+   hairline ring that takes the accent on hover; the counter in the code font, 03 / 14.
+   Under the photo, its caption, and for a photo with EXIF a strip like the line a camera prints
+   under a picture: the camera in semibold, then lens and exposure in the code font, and the date
+   the way a film camera stamps it into a frame's corner, in glowing orange digits: '08 12 28.
+   On wide screens the photo leaves room for all this; on phones it lies over its foot, on a shade. */
+.pswp.pswp {
+  --pswp-bg: var(--viewer-bg); --pswp-icon-color: var(--viewer-ink); --pswp-icon-color-secondary: var(--viewer-bg);
+  --pswp-placeholder-bg: var(--viewer-bg);
+}
+.pswp .pswp__top-bar { height: 4rem; align-items: center; padding-inline: .75rem; }
+.pswp .pswp__button {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 .15rem;
+  border-radius: 50%; color: var(--viewer-ink); opacity: .72; transition: opacity .2s, background-color .2s, border-color .2s;
+}
+.pswp .pswp__button .pswp__icn {
+  position: static; width: 1.35rem; height: 1.35rem; margin: 0; transform: none;
+  color: inherit; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.pswp.pswp--zoom-allowed .pswp__button--zoom { display: grid; }
+.pswp .pswp__button:focus-visible { opacity: 1; outline: 1px solid var(--viewer-accent); outline-offset: 2px; }
+.pswp .pswp__button--arrow {
+  width: 3.25rem; height: 3.25rem; margin-top: -1.625rem;
+  border: 1px solid color-mix(in oklab, var(--viewer-ink) 22%, transparent);
+  background: color-mix(in oklab, var(--viewer-bg) 45%, transparent); backdrop-filter: blur(6px);
+}
+.pswp .pswp__button--arrow--prev { left: 1.25rem; }
+.pswp .pswp__button--arrow--next { right: 1.25rem; }
+.pswp .pswp__button--arrow .pswp__icn { width: 1.5rem; height: 1.5rem; stroke-width: 1.3; }
+@media (hover: hover) {
+  .pswp .pswp__button:hover { opacity: 1; background-color: color-mix(in oklab, var(--viewer-ink) 9%, transparent); }
+  .pswp .pswp__button--arrow:hover { border-color: var(--viewer-accent); color: var(--viewer-accent); }
+}
+.pswp .pswp__preloader { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+.pswp .pswp__preloader .pswp__icn { position: static; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--viewer-soft); stroke-width: 1.5; stroke-linecap: round; }
+.pswp .pswp__counter {
+  height: auto; margin: 0 0 0 .6rem; order: -1; line-height: 1;
+  font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; color: var(--viewer-soft); text-shadow: none; opacity: 1;
+}
 .pswp-caption {
   position: absolute; inset-inline: 0; bottom: 0; display: grid; justify-items: center; gap: .4rem;
   padding: 2rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
-  font-family: var(--font-text); color: #e6dfe6; text-align: center; pointer-events: none;
-  background: linear-gradient(transparent, rgb(18 16 18 / .8) 45%);
+  font-family: var(--font-text); color: var(--viewer-ink); text-align: center; pointer-events: none;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--viewer-bg) 80%, transparent) 45%);
 }
 @media (min-width: 37.5rem) { .pswp-caption { padding-top: .5rem; background: none; } }
 .pswp-alt { margin: 0; max-width: 44rem; font-size: .95rem; line-height: 1.6; }
 .pswp-shot {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25rem 1rem;
-  margin: 0; font-size: .78rem; line-height: 1.5; color: #a99ca9;
+  margin: 0; font-size: .78rem; line-height: 1.5; color: var(--viewer-soft);
 }
-.pswp-camera { color: #e6dfe6; letter-spacing: .04em; }
+.pswp-camera { color: var(--viewer-ink); letter-spacing: .04em; }
 .pswp-exposure { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .9em; font-family: var(--font-mono); }
-.pswp-camera + :is(.pswp-lens, .pswp-exposure), .pswp-lens + .pswp-exposure { padding-left: 1rem; border-left: 1px solid rgb(230 223 230 / .25); }
+.pswp-camera + :is(.pswp-lens, .pswp-exposure), .pswp-lens + .pswp-exposure { padding-left: 1rem; border-left: 1px solid color-mix(in oklab, var(--viewer-ink) 25%, transparent); }
 .pswp-lens { font-family: var(--font-mono); }
 .pswp-date {
-  font-family: var(--font-mono); letter-spacing: .2em; color: #ff9a4d;
-  text-shadow: 0 0 .3em rgb(255 122 40 / .7), 0 0 .9em rgb(255 96 24 / .35);
+  font-family: var(--font-mono); letter-spacing: .2em; color: var(--viewer-stamp);
+  text-shadow: 0 0 .3em color-mix(in oklab, var(--viewer-stamp-glow) 70%, transparent), 0 0 .9em color-mix(in oklab, var(--viewer-stamp-glow) 35%, transparent);
 }
 
 /* Callouts (:::note, :::warning in Markdown). */
@@ -966,6 +1006,13 @@ math[display='block'] { margin-block: 1.4em; overflow-x: auto; overflow-y: hidde
 .search-sections a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .search-sections a:hover { color: var(--accent); } }
 .search-results mark { background: var(--glow); color: var(--ink); padding-inline: .1em; }
+/* An excerpt is a link to where its words are (above the result's own link, like the sections). */
+.search-results a.hit { position: relative; z-index: 1; display: block; color: inherit; text-decoration: none; border-radius: .3em; }
+.search-results a.hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .search-results a.hit:hover { color: var(--ink); } }
+/* On the post, the words the search found, after following an excerpt. */
+::highlight(search-hit) { background-color: var(--glow); color: var(--ink); }
+mark.search-hit { background: var(--glow); color: var(--ink); }
 
 /* ---------- About ---------- */
 

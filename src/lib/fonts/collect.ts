@@ -122,6 +122,8 @@ export function collectPageText(html: string): PageText {
         const v = node.attributes?.[attr];
         if (typeof v === 'string') add(decode(v), heavy, italic);
       }
+      // Code line numbers, drawn from the line's data-line by CSS.
+      if (typeof node.attributes?.['data-line'] === 'string') addMono(node.attributes['data-line'], false);
       if (node.name === 'img') {
         const a = node.attributes ?? {};
         if (typeof a['data-camera'] === 'string') add(decode(a['data-camera']), true, false);

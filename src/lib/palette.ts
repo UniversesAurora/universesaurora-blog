@@ -51,7 +51,14 @@ const SYSTEM_DARK_ROOT = ":root:not([data-theme='light'])";
  * --underside is the other theme's paper, seen under the folded corner. (Written with plain
  * variables rather than CSS light-dark(), which Safari has only since 17.5.)
  */
+/**
+ * The photo viewer is a dark light box in either theme: a deeper version of the dark paper, the
+ * dark theme's inks and accent, and the orange of a film camera's date stamp.
+ */
+export const VIEWER = { bg: '#121012', ink: DARK.ink, soft: DARK.soft, accent: DARK.accent, stamp: '#ff9a4d', stampGlow: '#ff7a28' };
+const viewerVars = Object.entries(VIEWER).map(([k, v]) => `${cssName('viewer-' + k)}:${v}`).join(';');
+
 export const COLOUR_CSS =
-  `:root{${vars(LIGHT, DARK)}}` +
+  `:root{${vars(LIGHT, DARK)};${viewerVars}}` +
   `${DARK_ROOT}{${vars(DARK, LIGHT)}}` +
   `@media (prefers-color-scheme:dark){${SYSTEM_DARK_ROOT}{${vars(DARK, LIGHT)}}}`;
