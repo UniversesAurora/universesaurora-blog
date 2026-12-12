@@ -932,12 +932,14 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
    sets each photo's width (--r is its proportions). Without the script the photos stand at one
    height and are cropped to fit. */
 .prose .gallery { --h: 8.5rem; --hmax: 15rem; margin-block: 2em; }
+@media (min-width: 36rem) { .prose .gallery { --h: 11rem; --hmax: 20rem; } }
 @media (min-width: 48rem) { .prose .gallery { --h: 13rem; --hmax: 24rem; } }
 .prose .gallery-row { display: flex; justify-content: center; gap: .35rem; margin: 0; }
 .prose .gallery-row + .gallery-row { margin-top: .35rem; }
 /* The photos of a line stand a narrow gap apart. A line held to --hmax, short of the width, takes
-   up the room in its gaps up to three times the gap (the post's script), the rest left at its
-   sides, centred: not all spread between the photos, as a lone picture's centring margins would. */
+   up the room in its gaps only if they need widen a little (the post's script); otherwise the room
+   is left at its sides, centred: not spread between the photos, as a lone picture's centring
+   margins would. */
 .prose .gallery-row img {
   flex: 1 1 auto; width: auto; min-width: 0; height: 12rem; margin: 0;
   position: relative; object-fit: cover; cursor: zoom-in;
