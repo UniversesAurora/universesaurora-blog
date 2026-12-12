@@ -963,12 +963,13 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .pswp :is(.pswp__top-bar, .pswp__button--arrow, .pswp-caption) { transition: opacity .4s; }
 .pswp.pswp--resting :is(.pswp__top-bar, .pswp__button--arrow, .pswp-caption) { opacity: 0; pointer-events: none; }
 .pswp.pswp--resting { cursor: none; }
-/* Open on an iPhone, the viewer reaches under Safari's bars (the post's script); the controls and
-   caption keep clear of them and of the notch. Elsewhere the insets are nothing. */
-.pswp .pswp__top-bar {
-  height: calc(4rem + env(safe-area-inset-top)); align-items: center;
-  padding: env(safe-area-inset-top) calc(.75rem + env(safe-area-inset-right)) 0 calc(.75rem + env(safe-area-inset-left));
-}
+.pswp .pswp__top-bar { height: 4rem; align-items: center; padding-inline: .75rem; }
+/* On a phone or tablet the viewer lies on the page, over the part in view (the post's script):
+   its dark ground and the photo run on above and below it, under the browser's bars, cut off only
+   at the sides (where the next and last photos wait). */
+.pswp.pswp--in-page { position: absolute; overflow: visible; clip-path: inset(-100vh 0); }
+.pswp--in-page :is(.pswp__scroll-wrap, .pswp__item) { overflow: visible; }
+.pswp--in-page .pswp__bg { inset: -100vh 0; height: auto; }
 .pswp .pswp__button {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 .15rem;
   border-radius: 50%; color: var(--viewer-ink); opacity: .72; transition: opacity .2s, background-color .2s, border-color .2s;
@@ -984,8 +985,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   border: 1px solid color-mix(in oklab, var(--viewer-ink) 22%, transparent);
   background: color-mix(in oklab, var(--viewer-bg) 45%, transparent); backdrop-filter: blur(6px);
 }
-.pswp .pswp__button--arrow--prev { left: calc(1.25rem + env(safe-area-inset-left)); }
-.pswp .pswp__button--arrow--next { right: calc(1.25rem + env(safe-area-inset-right)); }
+.pswp .pswp__button--arrow--prev { left: 1.25rem; }
+.pswp .pswp__button--arrow--next { right: 1.25rem; }
 .pswp .pswp__button--arrow .pswp__icn { width: 1.5rem; height: 1.5rem; stroke-width: 1.3; }
 @media (hover: hover) {
   .pswp .pswp__button:hover { opacity: 1; background-color: color-mix(in oklab, var(--viewer-ink) 9%, transparent); }
@@ -999,7 +1000,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 }
 .pswp-caption {
   position: absolute; inset-inline: 0; bottom: 0; display: grid; justify-items: center; gap: .4rem;
-  padding: .5rem calc(1.25rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+  padding: .5rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
   font-family: var(--font-text); color: var(--viewer-ink); text-align: center; pointer-events: none;
 }
 .pswp-alt { margin: 0; max-width: 44rem; font-size: .95rem; line-height: 1.6; }

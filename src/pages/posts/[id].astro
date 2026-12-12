@@ -263,23 +263,12 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       }
       return decoded[src].ready;
     };
-    // On an iPhone, Safari keeps the page between its status bar and its toolbar, and paints flat
-    // bands over both. While the viewer is open the page is let out under them (viewport-fit=cover,
-    // put back on closing, so the rest of the site is set as before): the photo shows right to the
-    // screen's edges. Its room, where a photo rests and how far one zoomed in can be dragged, still
-    // ends below the controls and above the caption, which keep clear of the bars (base.css).
-    var viewport = document.querySelector('meta[name="viewport"]'), plainViewport = viewport && viewport.content;
-    var cover = function (on) { if (viewport) viewport.content = on ? plainViewport + ', viewport-fit=cover' : plainViewport };
-    var probe;
-    var insets = function () {
-      if (!probe) {
-        probe = document.createElement('div');
-        probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
-        document.body.append(probe);
-      }
-      var cs = getComputedStyle(probe);
-      return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
-    };
+    // On a phone or tablet the browser's bars (on an iPhone, the status bar and Safari's toolbar)
+    // lie over the page, and a layer fixed to the screen stops at them: they show flat bands. So
+    // there the viewer is laid on the page itself, over the part in view, where the photo and its
+    // dark ground run on under the bars to the screen's edges; the controls and caption, and the
+    // photo's room (where it rests, how far one zoomed in is dragged), stay inside the view.
+    var inPage = matchMedia('(pointer: coarse)').matches;
     var open = function (img) {
       if (!document.querySelector('link[data-pswp]')) {
         var link = document.createElement('link');
@@ -296,13 +285,12 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),
           index: set.indexOf(img),
-          // Not quite opaque: Safari on an iPhone cuts an opaque fixed layer off at its toolbar.
-          bgOpacity: .99,
+          bgOpacity: 1,
           // Room for the controls above the photo and its caption below, the same for every photo
           // and every screen: nothing lies over the photo until it is zoomed in.
           paddingFn: function (view, d) {
-            var c = captionHeight(d, view.x), safe = insets();
-            return { top: 64 + safe.top, bottom: c ? c + 8 : 64 + safe.bottom, left: 0, right: 0 };
+            var c = captionHeight(d, view.x);
+            return { top: 64, bottom: c ? c + 8 : 64, left: 0, right: 0 };
           },
           // The mouse wheel (or a trackpad's pinch) zooms in and out as far as wanted.
           wheelToZoom: true,
@@ -331,7 +319,17 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
             pswp.on('change', function () { fill(el, pswp.currSlide.data) });
           } });
         });
-        cover(true);
+        if (inPage) {
+          var place = function () {
+            var s = pswp.element.style;
+            s.height = innerHeight + 'px';
+            s.top = (parseFloat(s.top) || 0) - pswp.element.getBoundingClientRect().top + 'px';
+          };
+          pswp.on('firstUpdate', function () { pswp.element.classList.add('pswp--in-page'); place() });
+          pswp.on('resize', place);
+          addEventListener('scroll', place, { passive: true });
+          pswp.on('destroy', function () { removeEventListener('scroll', place) });
+        }
         pswp.init();
         // The counter as 03 / 14 (PhotoSwipe writes 3 / 14 on each change; this runs after it).
         var pad = function (n) { return (n < 10 ? '0' : '') + n };
@@ -362,7 +360,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         pswp.on('change', function () { wasZoomed = zoomed(); wake() });
         // The neighbours' full pictures, decoded ahead too.
         pswp.on('change', function () { [-1, 1].forEach(function (k) { var i = set[(pswp.currIndex + k + set.length) % set.length]; if (i) warm(full(i)) }) });
-        pswp.on('destroy', function () { clearTimeout(rest); cover(false) });
+        pswp.on('destroy', function () { clearTimeout(rest) });
       });
     };
     set.forEach(function (img) {
