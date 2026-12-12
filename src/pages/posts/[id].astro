@@ -296,7 +296,12 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),
           index: set.indexOf(img),
-          bgOpacity: 1,
+          // The dark ground lets the page show faintly through, and fades in and out as the photo
+          // opens out of its place and goes back (a little slower than PhotoSwipe's own third of a
+          // second, so the fading is seen).
+          bgOpacity: .9,
+          showAnimationDuration: 420,
+          hideAnimationDuration: 380,
           // Room for the controls above the photo and its caption below, the same for every photo
           // and every screen: nothing lies over the photo until it is zoomed in.
           // With a mouse the arrows stand at the sides (base.css: 1.25rem in, 3.25rem wide): a photo
