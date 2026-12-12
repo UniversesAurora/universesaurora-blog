@@ -91,33 +91,33 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
+:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
+:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
 a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
 a.entry-title:focus-visible > span {
   color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
 }
 @media (hover: hover) {
-  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
+  :is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
   a:hover > :is(.entry-title > span, .pager a > span, .links .name),
   a.entry-title:hover > span {
     color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
