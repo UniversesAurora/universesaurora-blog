@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Mixed from '../components/Mixed.astro';
 import { coverOf, coverPosition } from '../lib/cover.ts';
 import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber } from '../lib/posts.ts';
+import { INITIAL_CLASS, INITIAL_CJK_CLASS, startsCjk } from '../lib/fonts/collect.ts';
 
 const posts = await getPosts();
 const [lead, ...rest] = posts;
@@ -33,7 +34,7 @@ const cover = lead && (await coverOf(lead));
         <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
       </div>
       <div class="lead-body">
-        <p class="dek has-initial">{excerpt(lead, 160)}</p>
+        <p class:list={['dek', INITIAL_CLASS, { [INITIAL_CJK_CLASS]: startsCjk(excerpt(lead, 160)) }]}>{excerpt(lead, 160)}</p>
         {/* The whole panel is already the link to the post; this only says so, so it is hidden from screen readers. */}
         <p class="read-on f-heavy" aria-hidden="true">继续阅读<span>→</span></p>
       </div>
