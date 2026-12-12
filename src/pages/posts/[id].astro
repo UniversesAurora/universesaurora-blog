@@ -278,6 +278,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       var soon = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
       Promise.all([import(pswpModule), Promise.race([warm(full(img)), soon(400)])]).then(function (all) {
         var m = all[0];
+        var arrows = set.length > 1 && matchMedia('(hover: hover)').matches;
         var pswp = new m.default({
           dataSource: set.map(function (img) {
             return { src: full(img), msrc: img.currentSrc || img.src, alt: img.dataset.caption || img.alt, element: img,
@@ -288,9 +289,13 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           bgOpacity: 1,
           // Room for the controls above the photo and its caption below, the same for every photo
           // and every screen: nothing lies over the photo until it is zoomed in.
+          // With a mouse the arrows stand at the sides (base.css: 1.25rem in, 3.25rem wide): a photo
+          // keeps clear of them too, a little off, so a wide one is seen whole; zoomed in, it is
+          // dragged as far as beside them, and shows on beyond, under them.
           paddingFn: function (view, d) {
             var c = captionHeight(d, view.x);
-            return { top: 64, bottom: c ? c + 8 : 64, left: 0, right: 0 };
+            var side = arrows ? 5.25 * parseFloat(getComputedStyle(document.documentElement).fontSize) : 0;
+            return { top: 64, bottom: c ? c + 8 : 64, left: side, right: side };
           },
           // The mouse wheel (or a trackpad's pinch) zooms in and out as far as wanted.
           wheelToZoom: true,
