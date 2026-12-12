@@ -985,6 +985,10 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   border: 1px solid color-mix(in oklab, var(--viewer-ink) 22%, transparent);
   background: color-mix(in oklab, var(--viewer-bg) 45%, transparent); backdrop-filter: blur(6px);
 }
+/* The arrows are for a mouse: a finger swipes. They lie over a wide photo, so they fade out a
+   moment after the mouse stops, zoomed in or not (the post's script), unless pointed at. */
+@media (hover: none) { .pswp .pswp__button--arrow { display: none; } }
+.pswp.pswp--still .pswp__button--arrow:not(:hover, :focus-visible) { opacity: 0; pointer-events: none; transition-duration: .6s; }
 .pswp .pswp__button--arrow--prev { left: 1.25rem; }
 .pswp .pswp__button--arrow--next { right: 1.25rem; }
 .pswp .pswp__button--arrow .pswp__icn { width: 1.5rem; height: 1.5rem; stroke-width: 1.3; }

@@ -346,7 +346,15 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           clearTimeout(rest);
           rest = setTimeout(function () { if (zoomed()) resting(true) }, 1800);
         };
-        el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') wake() });
+        // The arrows fade on their own a moment after the mouse stops, whatever the zoom.
+        var stillTimer;
+        var stir = function () {
+          el.classList.remove('pswp--still');
+          clearTimeout(stillTimer);
+          stillTimer = setTimeout(function () { el.classList.add('pswp--still') }, 1500);
+        };
+        el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { wake(); stir() } });
+        stir();
         pswp.on('tapToggle', function () {
           if (el.classList.contains('pswp--resting')) wake();
           else { clearTimeout(rest); resting(true) }
@@ -360,7 +368,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         pswp.on('change', function () { wasZoomed = zoomed(); wake() });
         // The neighbours' full pictures, decoded ahead too.
         pswp.on('change', function () { [-1, 1].forEach(function (k) { var i = set[(pswp.currIndex + k + set.length) % set.length]; if (i) warm(full(i)) }) });
-        pswp.on('destroy', function () { clearTimeout(rest) });
+        pswp.on('destroy', function () { clearTimeout(rest); clearTimeout(stillTimer) });
       });
     };
     set.forEach(function (img) {
