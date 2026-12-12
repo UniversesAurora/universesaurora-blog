@@ -418,15 +418,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media (hover: hover) { .page-numbers a:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 .page-numbers [aria-current='page'] { background: var(--ink); color: var(--paper); }
 .page-numbers .page-gap { display: grid; place-items: end center; min-width: 1.2em; height: 2em; color: var(--soft); letter-spacing: 0; }
-.page-numbers .narrow-only { display: none; }
-/* On a narrow screen the numbers take a line of their own above the newer and older links, and
-   show one page each side of this one. */
-@media (max-width: 40rem) {
-  .page-nav { grid-template-columns: 1fr 1fr; row-gap: 1.1rem; }
-  .page-numbers { grid-column: 1 / -1; grid-row: 1; }
-  .page-numbers .wide-only { display: none; }
-  .page-numbers .narrow-only { display: grid; }
-}
+.page-numbers [hidden] { display: none; }
+/* The script on the page fits the numbers to one line; the arrows alone where even the fewest
+   numbers do not fit beside the words. */
+.page-nav.fitted .page-numbers { flex-wrap: nowrap; }
+.page-nav.arrows-only .page-step { font-size: 0; }
+.page-nav.arrows-only .page-step span { font-size: .95rem; }
 
 .year { display: grid; gap: 0 2rem; border-top: 1px solid var(--ink); padding-top: .75rem; margin-bottom: 2.5rem; }
 @media (min-width: 48rem) { .year { grid-template-columns: 7rem 1fr; } }
@@ -914,7 +911,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 
 /* Figures are numbered like in a paper; the caption is the image's alt text. */
 .prose figure { margin: 2em 0; }
-.prose figure img { display: block; margin-inline: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in; }
+.prose figure img { display: block; margin-inline: auto; box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in; }
 .prose figcaption { margin-top: .7rem; font-size: .8em; line-height: 1.6; color: var(--soft); text-align: center; }
 /* A photo's camera and exposure from its EXIF (figures.ts), a quieter line under the caption. */
 /* Someone else's picture: its credit on a line of its own, smaller (figures.ts). */
@@ -935,15 +932,16 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose .gallery-row + .gallery-row { margin-top: .35rem; }
 .prose .gallery-row img {
   flex: 1 1 auto; width: auto; min-width: 0; height: 12rem;
-  object-fit: cover; border-radius: 2px; cursor: zoom-in;
-  transition: scale .55s cubic-bezier(.34, 1.45, .55, 1), box-shadow .4s var(--ease);
+  position: relative; object-fit: cover; cursor: zoom-in;
+  /* Going back, it stays above its neighbours until it has shrunk back into its place. */
+  transition: scale .6s cubic-bezier(.3, 1.35, .5, 1), box-shadow .5s var(--ease), z-index 0s .6s;
 }
 .prose .gallery-row.sized { flex-wrap: wrap; }
 .prose .gallery-row.sized img { flex: none; max-width: none; height: auto; aspect-ratio: var(--r); }
 /* With a mouse, the photo pointed at comes forward a little over its neighbours, overshooting
    and settling like a print lifted off the table. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .prose .gallery-row img:hover { position: relative; z-index: 1; scale: 1.06; box-shadow: 0 .6rem 1.6rem -.4rem rgb(0 0 0 / .35); }
+  .prose .gallery-row img:hover { z-index: 2; scale: 1.18; box-shadow: 0 1.2rem 2.6rem -.6rem rgb(0 0 0 / .45); transition-delay: 0s; }
 }
 /* PhotoSwipe, the full-screen viewer: a dark light box in either theme (colours: VIEWER in
    palette.ts). Its controls are redrawn in the site's line: thin round-capped strokes like the
@@ -1147,7 +1145,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose .twitter-tweet-rendered { margin-inline: auto; }
 
 /* A YouTube video: its cover and a play button; a click puts YouTube's own player in its place. */
-.yt { position: relative; max-width: 100%; margin: 0 auto; overflow: hidden; background: #0d0b0d; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); }
+.yt { position: relative; max-width: 100%; margin: 0 auto; overflow: hidden; background: #0d0b0d; box-shadow: 0 0 0 1px var(--rule); }
 .youtube.short .yt { max-width: 20rem; }
 .prose .yt img { width: 100%; height: 100%; object-fit: cover; box-shadow: none; border-radius: 0; cursor: pointer; }
 .yt img.broken { visibility: hidden; }
@@ -1168,7 +1166,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .video-from { margin-left: .8em; }
 .video-from::before { content: "— "; }
 /* A video file, in the browser's own player. */
-.prose figure.video video { display: block; width: auto; max-width: 100%; height: auto; max-height: 80vh; margin: 0 auto; background: #000; border-radius: 2px; }
+.prose figure.video video { display: block; width: auto; max-width: 100%; height: auto; max-height: 80vh; margin: 0 auto; background: #000; }
 
 /* Callouts (:::note, :::warning in Markdown). */
 .callout {
@@ -1311,7 +1309,7 @@ mark.search-hit { background: var(--glow); color: var(--ink); }
 .portrait { display: flex; align-items: center; gap: 1.25rem; margin: 0; }
 .portrait img {
   flex: none; display: block; width: 6.5rem; height: auto; aspect-ratio: 1;
-  border-radius: 2px; box-shadow: 0 0 0 1px var(--rule), .4rem .4rem 0 var(--paper-deep);
+  box-shadow: 0 0 0 1px var(--rule), .4rem .4rem 0 var(--paper-deep);
   /* Faded, like an old print; full colour when pointed at. */
   filter: saturate(.5) sepia(.2) contrast(.92) brightness(1.04);
   transition: filter .6s var(--ease);

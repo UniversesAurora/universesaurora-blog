@@ -16,20 +16,6 @@ const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
 const tags = tagCounts(posts);
 const years = Map.groupBy(entries, (p) => yearOf(p.data.date));
 
-// The page numbers, as search engines show them: the first and the last, the pages next to this one
-// (two each side; one on a narrow screen, where the rest are hidden), and … for the pages skipped.
-// Each hidden number or … is marked with the screens it shows on.
-const near = (r: number) => new Set([1, pages, ...Array.from({ length: 2 * r + 1 }, (_, i) => page - r + i)].filter((n) => n >= 1 && n <= pages));
-const wide = near(2), narrow = near(1);
-const steps: { n?: number; wide: boolean; narrow: boolean }[] = [];
-const after = (set: Set<number>, n: number) => [...set].filter((m) => m > n).sort((a, b) => a - b)[0];
-for (const n of [...wide].sort((a, b) => a - b)) {
-  steps.push({ n, wide: true, narrow: narrow.has(n) });
-  const gapWide = after(wide, n) > n + 1, gapNarrow = narrow.has(n) && after(narrow, n) > n + 1;
-  if (gapWide || gapNarrow) steps.push({ wide: gapWide, narrow: gapNarrow });
-}
-const only = (s: { wide: boolean; narrow: boolean }) => (s.wide && s.narrow ? undefined : s.wide ? 'wide-only' : 'narrow-only');
-
 const name = tag ? `标签：${tag}` : '文章';
 const title = page > 1 ? `${name}（第 ${page} 页）` : name;
 const description = tag ? `浮枕星海带「${tag}」标签的文章，按时间排列。` : '浮枕星海的全部文章，按年份排列，可按标签查看。';
@@ -91,13 +77,56 @@ const description = tag ? `浮枕星海带「${tag}」标签的文章，按时�
     <nav class="page-nav f-heavy" aria-label="分页">
       {page > 1 ? <a class="page-step" href={listUrl(tag, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
       <ol class="page-numbers">
-        {steps.map((s) => s.n === undefined
-          ? <li class:list={['page-gap', only(s)]} aria-hidden="true">…</li>
-          : <li class={only(s)}>{s.n === page
-            ? <span class="oldstyle" aria-current="page">{s.n}</span>
-            : <a class="oldstyle" href={listUrl(tag, s.n)} aria-label={`第 ${s.n} 页`}>{s.n}</a>}</li>)}
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (<>
+          <li data-n={n}>{n === page
+            ? <span class="oldstyle" aria-current="page">{n}</span>
+            : <a class="oldstyle" href={listUrl(tag, n)} aria-label={`第 ${n} 页`}>{n}</a>}</li>
+          {n < pages && <li class="page-gap" aria-hidden="true" hidden>…</li>}
+        </>))}
       </ol>
       {page < pages ? <a class="page-step next" href={listUrl(tag, page + 1)} rel="next">较早 <span aria-hidden="true">→</span></a> : <span class="page-step" />}
     </nav>
+  )}
+  {pages > 1 && (
+    <script is:inline>
+      // As many page numbers as fit on the line between the newer and older links: all of them if
+      // there is room, else, as search engines show them, the first and the last and those nearest
+      // this page, with … for the pages skipped. Where not even that fits, the two links keep only
+      // their arrows.
+      (function () {
+        var nav = document.querySelector('.page-nav'), list = nav.querySelector('.page-numbers');
+        var items = [].slice.call(list.children), steps = nav.querySelectorAll('.page-step');
+        var nums = items.filter(function (li) { return li.dataset.n });
+        var pages = nums.length, page = +list.querySelector('[aria-current]').textContent, width = 0;
+        var show = function (r) {
+          nums.forEach(function (li) { var n = +li.dataset.n; li.hidden = !(n === 1 || n === pages || Math.abs(n - page) <= r) });
+          // A … after a shown number when the next shown one is not the page after it.
+          var last = 0;
+          items.forEach(function (li) {
+            if (!li.dataset.n) { li.hidden = true; return }
+            if (li.hidden) return;
+            var n = +li.dataset.n;
+            if (last && n > last + 1) items[items.indexOf(li) - 1].hidden = false;
+            last = n;
+          });
+        };
+        // The numbers sit in the middle, so each side needs room for the wider of the two links.
+        var room = function () {
+          var gap = parseFloat(getComputedStyle(nav).columnGap) || 0, wide = 0;
+          steps.forEach(function (s) { wide = Math.max(wide, s.getBoundingClientRect().width) });
+          return nav.clientWidth - 2 * wide - 2 * gap;
+        };
+        nav.classList.add('fitted');
+        var fit = function () {
+          nav.classList.remove('arrows-only');
+          for (var pass = 0; pass < 2; pass++) {
+            for (var r = pages; r >= 0; r--) { show(r); if (list.scrollWidth <= room() + .5) return }
+            nav.classList.add('arrows-only');
+          }
+        };
+        fit();
+        new ResizeObserver(function () { if (nav.clientWidth !== width) { width = nav.clientWidth; fit() } }).observe(nav);
+      })();
+    </script>
   )}
 </Base>
