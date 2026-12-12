@@ -24,6 +24,7 @@
   --font-mono: 'Roboto Mono', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   /* Formulas: STIX Two Math; Chinese in them, Source Han Serif. */
   --font-math: 'STIX Two Math', 'Source Han Serif Text', 'Cambria Math', math;
+  --font-console: 'Unifont', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
   --measure: 34em;
   --gutter: clamp(1.25rem, 5vw, 3rem);
@@ -1360,20 +1361,34 @@ mark.search-hit { background: var(--glow); color: var(--ink); }
 
 /* ---------- 404 ---------- */
 
-/* Wide enough for a log line (about 70 columns) to fit on one line; the text stays narrower. */
+/* Wide enough for a log line (80 columns of the console font) to fit on one line; the text stays
+   narrower. The bitmap font is drawn only at whole multiples of its 16 pixels, where every pixel
+   of a letter is a square: the 404 six times over (four on phones), the log at its own size. */
 .not-found {
   max-width: 48rem; margin: 5rem auto 0; padding: 2rem 0 2.25rem;
   text-align: center;
 }
 .not-found > p:not(.code) { max-width: 30em; margin-inline: auto; }
-/* Lining figures: old-style ones (which suit running text) make a lone 404 look uneven. */
-.not-found .code { font-size: 4.5rem; line-height: 1; color: var(--accent); letter-spacing: .1em; font-variant-numeric: lining-nums; }
-.not-found h1 { font-size: 1.4rem; letter-spacing: .2em; margin: .75rem 0 1.5rem; }
-.not-found .code-block { margin: 0 0 1.5rem; text-align: left; }
-.not-found .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.oops .ts { color: var(--soft); }
-.oops .lvl { color: var(--danger); }
-.oops-path { color: var(--accent); }
+.f-console { font-family: var(--font-console); font-synthesis: none; }
+.not-found .code { font-size: 96px; line-height: 1; color: var(--accent); }
+@media (max-width: 40rem) { .not-found .code { font-size: 64px; } }
+.not-found h1 { font-size: 1.4rem; letter-spacing: .2em; margin: 1.25rem 0 1.5rem; }
+/* A text console's screen, black in either theme. A long line wraps under its own text, past the
+   timestamp; the cursor blinks where the console stopped. */
+.console {
+  margin: 0 0 1.5rem; padding: 16px;
+  font-size: 16px; line-height: 20px; text-align: left;
+  background: var(--console-bg); color: var(--console-ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.console .line { display: block; padding-left: 15ch; text-indent: -15ch; }
+.console .ts { color: var(--console-green); }
+.console .err { color: var(--console-red); }
+.console .panic { color: var(--console-bright); }
+.console .oops-path { color: var(--console-yellow); }
+.console .cursor { animation: console-blink 1.07s steps(1) infinite; }
+@keyframes console-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .console .cursor { animation: none; } }
 .not-found nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.5rem; font-size: .9em; }
 
 /* ---------- Motion ---------- */

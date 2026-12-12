@@ -25,8 +25,9 @@ export interface FontSource {
  * latin, latin-italic, body, heavy: text (Source Serif 4, Zhuque Fangsong, Source Han Serif 600).
  * mono, mono-italic, mono-cjk: code (Roboto Mono and its italic for comments, LXGW WenKai Mono).
  * math, math-cjk: formulas (STIX Two Math, and Source Han Serif at 400 for Chinese in them).
+ * console: the 404 page's kernel log and its 404, in a text console's bitmap font (GNU Unifont).
  */
-export const ROLES = ['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk'] as const;
+export const ROLES = ['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk', 'console'] as const;
 export type Role = (typeof ROLES)[number];
 /** Faces that draw Latin letters, so they also carry the word space; all but the maths font are
  * limited to Latin text (LATIN_RANGE in integration.ts). */
@@ -139,5 +140,17 @@ export const FONTS: FontSource[] = [
     weight: '400',
     axes: { wght: 400 },
     role: 'math-cjk',
+  },
+  {
+    // GNU Unifont, the bitmap font of GRUB and of Chinese on a Linux text console: 8 by 16 pixels
+    // to a letter, drawn as squares (64 units to the em, 4 to a pixel), so it is crisp at 16px and
+    // whole multiples of it. Only the 404 page uses it, for Latin text: Chinese in a mistyped
+    // address falls through to the code fonts (base.css, --font-console).
+    id: 'unifont',
+    family: 'Unifont',
+    url: 'https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/unifont-18.0.02.otf',
+    sha256: '0ff8da810d395c4211187c4a2dcb5e0daf93a97e175ffc68f1a96d99d622a8e7',
+    weight: '400',
+    role: 'console',
   },
 ];

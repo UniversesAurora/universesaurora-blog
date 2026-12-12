@@ -1,18 +1,20 @@
 ---
-// Not found. The address that failed is shown as a line of a kernel log, the way the author's
-// posts usually begin their troubleshooting; the timestamp is 404 seconds after boot. The log is
-// set as an ordinary code block (styles in base.css), coloured by hand.
+// Not found. The address that failed is shown as a kernel log on a text console, the way the
+// author's posts usually begin their troubleshooting: the timestamp is 404 seconds after boot,
+// and the system panics, as a kernel does when it cannot go on. The log and the 404 above it are
+// set in the console's bitmap font (GNU Unifont, src/lib/fonts/sources.ts); Chinese in the
+// address falls through to the code fonts.
 import Base from '../layouts/Base.astro';
+// The address is written in by the script below, so every printable ASCII character is put in the
+// console font (src/lib/fonts/collect.ts).
+const ascii = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => i + 32));
+const ts = '[  404.000000] ';
 ---
 <Base title="找不到这一页" description="这个地址上没有内容。">
   <section class="not-found">
-    <p class="code" aria-hidden="true">404</p>
+    <p class="code f-console" aria-hidden="true">404</p>
     <h1>找不到这一页</h1>
-    <div class="code-block" aria-label="内核日志样式的错误信息">
-      <div class="code-head"><span class="code-lang f-heavy" lang="en">dmesg</span></div>
-      <pre class="oops"><code><span class="line"><span class="ts">[  404.000000]</span> <span class="lvl">BUG:</span> unable to handle page request at <span class="oops-path">这个地址</span></span>
-<span class="line"><span class="ts">[  404.000000]</span> Hint: the link may be mistyped, or the post has moved.</span></code></pre>
-    </div>
+    <pre class="console f-console" lang="en" data-script-text={ascii}><span class="line"><span class="ts">{ts}</span><span class="err">BUG:</span> unable to handle page request at <span class="oops-path">/</span></span><span class="line"><span class="ts">{ts}</span>Hint: the link may be mistyped, or the post has moved.</span><span class="line"><span class="ts">{ts}</span><span class="panic">Kernel panic - not syncing: page not found</span></span><span class="line"><span class="ts">{ts}</span><span class="panic">---[ end Kernel panic - not syncing: page not found ]---</span></span><span class="line"><span class="cursor" aria-hidden="true">_</span></span></pre>
     <p>链接可能写错了，也可能文章换了地址。可以从下面这几处找找看：</p>
     <nav aria-label="去别处看看"><a href="/">首页</a><a href="/posts/">全部文章</a><a href="/search/">搜索</a></nav>
   </section>

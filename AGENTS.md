@@ -14,7 +14,7 @@
 
 - `npm install`，`npm run dev` 本地预览，`npm run build` 构建到 `dist/`。编程助手启动预览用 `npx astro dev --background`，用 `npx astro dev stop` 停止。字体裁剪、旧网址跳转只在构建时做，要看最终效果用 `npm run build` 再 `npx astro preview`。
 - `PREVIEW=1 npm run build` 构建预览站版本：加 noindex，并生成草稿。
-- 第一次构建会下载字体（约 60 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
+- 第一次构建会下载字体（约 65 MB）到 `node_modules/.cache/site-fonts/`；换字体版本时改 `src/lib/fonts/sources.ts` 里的地址和 SHA-256。
 - 颜色只在 `src/lib/palette.ts` 里改：页面样式、分享卡片、评论区主题和浏览器顶栏颜色都从这里取，`base.css` 里只用变量。
 - Astro 会缓存渲染好的文章，只改 `src/lib/markdown/` 里的插件或 Shiki 配色不会让缓存失效：改完先停掉开发服务器（它退出时会把缓存写回去），再删 `.astro/data-store.json` 和 `node_modules/.astro/data-store.json`（构建用的是后一个），再构建或启动（CI 每次都是全新构建，不受影响）。
 
