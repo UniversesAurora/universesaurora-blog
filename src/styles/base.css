@@ -329,7 +329,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .stories { grid-template-columns: repeat(3, 1fr); }
 }
 .story-title { font-size: 1.3em; }
-.story .dek { font-size: .9em; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.story .dek { font-size: .9em; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; transition: color .3s; }
+/* Pointing at a column (or reaching its title with the keyboard) darkens its summary to the ink
+   of the lead's, as its title is underlined. */
+.story:has(.story-title a:focus-visible) .dek { color: var(--ink); }
+@media (hover: hover) { .story:hover .dek { color: var(--ink); } }
 
 .section-label { margin: 3.5rem 0 .75rem; font-size: .875rem; letter-spacing: .2em; color: var(--soft); }
 
@@ -1280,6 +1284,16 @@ math { font-family: var(--font-math); font-size: 1.05em; }
 }
 .search input:focus-visible { border-bottom-color: var(--accent); }
 .search input::placeholder { color: var(--soft); opacity: .7; }
+/* The browser's button to clear the box, redrawn as the site's close mark: two thin strokes with
+   round ends, like the viewer's, grey until pointed at. */
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 1.1rem; height: 1.1rem; margin-left: .6rem; cursor: pointer;
+  background: var(--soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: background-color .25s;
+}
+@media (hover: hover) { .search input::-webkit-search-cancel-button:hover { background: var(--accent); } }
 .search-status { margin-top: 1rem; color: var(--soft); font-size: .95rem; min-height: 1.6em; }
 .search-results { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); }
 /* A result's title link covers its whole row (like the article list's); the row has to hold that
