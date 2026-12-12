@@ -980,6 +980,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   color: inherit; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
 }
 .pswp.pswp--zoom-allowed .pswp__button--zoom { display: grid; }
+.pswp .pswp__button--fill-width[hidden] { display: none; }
+.pswp__button--fill-width[aria-pressed='true'] .icn-out, .pswp__button--fill-width:not([aria-pressed='true']) .icn-in { display: none; }
 .pswp .pswp__button:focus-visible { opacity: 1; outline: 1px solid var(--viewer-accent); outline-offset: 2px; }
 .pswp .pswp__button--arrow {
   width: 3.25rem; height: 3.25rem; margin-top: -1.625rem;
