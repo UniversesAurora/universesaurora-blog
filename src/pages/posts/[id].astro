@@ -8,6 +8,7 @@ import { SITE } from '../../lib/site.ts';
 // the package's exports, so it is imported by path; both come out as files of their own.
 import pswpModule from '../../../node_modules/photoswipe/dist/photoswipe.esm.min.js?url';
 import pswpStyle from 'photoswipe/photoswipe.css?url';
+import { coverOf, coverData } from '../../lib/cover.ts';
 import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
@@ -33,6 +34,9 @@ const hasPhotos = /<img\b[^>]*\bdata-camera=/.test(html);
 const hasVideos = /<video\b[^>]*\bsrc="\/originals\//.test(html);
 const shotKinds = [hasPhotos && '照片', hasVideos && '视频'].filter(Boolean).join('和');
 const hasCode = /^\s*(?:```|~~~)/m.test(post.body ?? '');
+const cover = await coverOf(post);
+// A caption ending in an address is a credit: its address becomes 来源, as under a figure.
+const coverLink = cover?.credit ? /\s*(https?:\/\/\S+)$/.exec(cover.credit) : null;
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
@@ -49,6 +53,20 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       <h1 style={titleTransition(post.id)}>{title}</h1>
       <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
     </header>
+    {cover && (
+      <figure class="cover" data-pagefind-ignore style={`--r: ${(cover.width / cover.height).toFixed(4)}`}>
+        <img src={cover.src} srcset={cover.srcset} sizes="(min-width: 72rem) 68rem, 100vw" width={cover.width} height={cover.height} alt={cover.alt}
+          fetchpriority="high" {...coverData(cover)} data-caption={cover.credit ? undefined : cover.caption} />
+        {(cover.caption || cover.shot.camera || cover.shot.exposure) && (
+          <figcaption>
+            {cover.caption && <span class="cover-caption">{coverLink ? <>{cover.caption.slice(0, coverLink.index)} <a href={coverLink[1]}>来源</a></> : cover.caption}</span>}
+            {(cover.shot.camera || cover.shot.exposure) && (
+              <span class="shot">{cover.shot.camera && <span class="shot-camera">{cover.shot.camera}</span>}{cover.shot.exposure && <span class="shot-exposure f-mono">{cover.shot.exposure.split(/\s{2,}/).map((v) => <span>{v}</span>)}</span>}</span>
+            )}
+          </figcaption>
+        )}
+      </figure>
+    )}
     <div class="article-body">
       {showToc && <Toc headings={toc} side />}
       {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
@@ -185,7 +203,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       });
       return best;
     };
-    var set = [].slice.call(document.querySelectorAll('.prose figure img:not(.no-view)'));
+    var set = [].slice.call(document.querySelectorAll('.cover img, .prose figure img:not(.no-view)'));
     var icon = function (d) { return '<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' };
     var full = function (img) { return img.dataset.original || largest(img) };
     // Under the picture: its alt text (the caption on the page) and what its EXIF says.
@@ -255,7 +273,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var m = all[0];
         var pswp = new m.default({
           dataSource: set.map(function (img) {
-            return { src: full(img), msrc: img.currentSrc || img.src, alt: img.alt, element: img,
+            return { src: full(img), msrc: img.currentSrc || img.src, alt: img.dataset.caption || img.alt, element: img,
               credit: img.dataset.credit, camera: img.dataset.camera, lens: img.dataset.lens, exposure: img.dataset.exposure, taken: img.dataset.taken,
               width: +img.getAttribute('width') || img.naturalWidth, height: +img.getAttribute('height') || img.naturalHeight };
           }),

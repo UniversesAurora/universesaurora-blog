@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { SITE } from '../lib/site.ts';
 import { getPosts, excerpt, postUrl } from '../lib/posts.ts';
+import { coverOf } from '../lib/cover.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -14,7 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
   const entries = await Promise.all(
     posts.map(async (post) => {
       const { Content } = await render(post);
-      const html = (await container.renderToString(Content))
+      // The cover, if any, opens the post in feed readers too.
+      const cover = await coverOf(post);
+      const top = cover ? `<figure><img src="${esc(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${esc(cover.alt)}">${cover.caption ? `<figcaption>${esc(cover.caption)}</figcaption>` : ''}</figure>` : '';
+      const html = (top + await container.renderToString(Content))
         // Feed readers show the notes at the end; the margin copies would repeat them.
         .replace(/<span class="sidenote"[\s\S]*?<\/span><\/span>|<span class="sidenote"[^>]*>[\s\S]*?<\/span>/g, '')
         .replace(/(src|href)="(\/[^"]*)"/g, (_, attr, path) => `${attr}="${abs(path)}"`)

@@ -305,6 +305,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .lead-body { grid-column: 2; grid-row: 1 / 3; align-self: end; }
 }
 
+/*
+ * The latest post's cover, when it has one: a band across the top of the panel, to its edges,
+ * cropped to a wide frame (the post's page shows the whole picture). The rest of the panel is as
+ * without it.
+ */
+.lead-cover {
+  margin: -2.25rem calc(-1 * min(var(--gutter), 2.5rem)) .25rem;
+  aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-deep);
+}
+.lead-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .8s var(--ease); }
+@media (hover: hover) { .lead:hover .lead-cover img { scale: 1.02; } }
+@media (min-width: 40rem) { .lead-cover { aspect-ratio: 2 / 1; } }
+@media (min-width: 60rem) {
+  .lead-cover { grid-column: 1 / -1; margin: -2.75rem -3rem .5rem; aspect-ratio: 5 / 2; }
+  .lead:has(.lead-cover) { grid-template-rows: auto auto 1fr; }
+  .lead:has(.lead-cover) .lead-body { grid-row: 2 / 4; }
+}
+
 /* The next posts, in columns, each under its number and a short rule. */
 .stories { display: grid; gap: 0 3rem; margin-top: 1rem; }
 .story { position: relative; display: grid; gap: .6rem; align-content: start; padding-block: 2rem; }
@@ -432,6 +450,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .article-no { font-size: clamp(2rem, 4.5vw, 2.6rem); }
 .article-head h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.3; margin: .6rem 0 1.2rem; }
 .byline { color: var(--soft); font-size: 1rem; letter-spacing: .03em; }
+
+/*
+ * A post's cover (src/lib/cover.ts), between the title and the text, as wide as the page: the whole
+ * picture, never cropped, no taller than most of the screen (an upright one is narrower, centred).
+ * On a phone it runs to the screen's edges, like code blocks. Its caption and shooting details
+ * sit on one line under it, the caption on the left.
+ */
+.cover { width: min(100%, calc(78svh * var(--r))); margin: -.5rem auto 3rem; }
+.cover img { display: block; width: 100%; height: auto; background: var(--paper-deep); box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in; }
+.cover figcaption {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem 1.5rem;
+  margin-top: .65rem; font-size: .8rem; line-height: 1.6; color: var(--soft);
+}
+.cover-caption a { color: inherit; text-underline-offset: .2em; }
+.cover .shot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .9em; margin-left: auto; opacity: .85; }
+.cover .shot-exposure { display: inline-flex; flex-wrap: wrap; gap: 0 .75em; font-family: var(--font-mono); font-size: .9em; }
+.cover .shot-camera + .shot-exposure { padding-left: .9em; border-left: 1px solid var(--rule); }
+@media (max-width: 47.99rem) {
+  .cover { width: auto; margin-inline: calc(-1 * var(--gutter)); }
+  .cover figcaption { padding-inline: var(--gutter); }
+}
 
 /*
  * Where the text sits. A single column of text is centred on the page. The contents come first:
