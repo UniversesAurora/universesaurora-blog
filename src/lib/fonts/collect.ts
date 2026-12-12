@@ -45,6 +45,10 @@ export const CONSOLE_CLASS = 'f-console';
 export const SCRIPT_TEXT_ATTR = 'data-script-text';
 /** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
 export const INITIAL_CLASS = 'has-initial';
+/** …when that letter is Chinese, so it is set with the Chinese font first (base.css). */
+export const INITIAL_CJK_CLASS = 'initial-cjk';
+/** Whether the drop cap (the first letter, after any leading punctuation) is a Chinese character. */
+export const startsCjk = (text: string) => /^[\p{P}\s]*\p{Script=Han}/u.test(text);
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
 
 /**

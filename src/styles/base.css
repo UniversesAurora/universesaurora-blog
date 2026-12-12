@@ -666,6 +666,19 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   margin-right: .4em;
   font-family: var(--font-heavy); font-weight: 600; color: var(--accent);
 }
+/* A Chinese first letter floats instead, sized and placed to look the same. With initial-letter,
+   Chromium sizes the letter's box by the Latin font and puts it above the character, so its lower
+   half could not be clicked or dragged from and the selection's tint missed it; a floated letter's
+   box is the character's own. The padding on its left (pulled back by the margin) lets a drag begun
+   in the margin beside it take it in. Latin first letters keep initial-letter, which sets them by
+   their capital height. */
+.has-initial.initial-cjk::first-letter {
+  initial-letter: normal; -webkit-initial-letter: normal;
+  float: left; font-size: 3.4em; line-height: 1;
+  margin: -.06em .118em 0 -.5em; padding-left: .4em;
+  font-family: 'Source Han Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+}
+.lead .dek.has-initial.initial-cjk::first-letter { margin-right: .103em; }
 
 .prose h2 { font-size: 1.45em; margin-top: 2.6em; }
 /*
