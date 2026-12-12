@@ -166,7 +166,7 @@ function author(u: any, small = false): string {
     ? svg(ICONS.badge, `tweet-badge${u.verified_type === 'Business' ? ' business' : u.verified_type === 'Government' ? ' government' : ''}`) : '';
   return `<a class="tweet-author" href="https://x.com/${esc(u.screen_name)}">` +
     `<span class="tweet-avatar${u.profile_image_shape === 'Square' ? ' square' : ''}">${avatar ? `<img class="no-view" src="${esc(avatar)}" alt="" width="48" height="48" ${REMOTE}>` : ''}</span>` +
-    `<span class="tweet-who"><span class="tweet-name f-heavy">${esc(u.name)}${badge}</span><span class="tweet-handle" lang="en">@${esc(u.screen_name)}</span></span></a>`;
+    `<span class="tweet-who"><span class="tweet-name f-heavy"><span>${esc(u.name)}</span>${badge}</span><span class="tweet-handle" lang="en">@${esc(u.screen_name)}</span></span></a>`;
 }
 
 function tweetBody(t: any, quoted = false): string {

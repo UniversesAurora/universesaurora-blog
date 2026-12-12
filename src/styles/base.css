@@ -106,19 +106,21 @@ a { color: inherit; }
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a, .tweet-text a, .tweet-name > span, .tweet-foot > a, .tweet-date) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .tweet-text a, .tweet-foot > a, .tweet-date):focus-visible,
 a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
+.tweet-author:focus-visible .tweet-name > span,
 a.entry-title:focus-visible > span {
   color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
 }
 @media (hover: hover) {
-  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
+  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .tweet-text a, .tweet-foot > a, .tweet-date):hover,
   a:hover > :is(.entry-title > span, .pager a > span, .links .name),
+  :is(.tweet-author:hover, .tweet-quote[data-href]:hover) .tweet-name > span,
   a.entry-title:hover > span {
     color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
   }
@@ -986,7 +988,8 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .tweet-avatar.square { border-radius: .45rem; }
 .tweet-avatar img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
 .tweet-who { display: grid; min-width: 0; line-height: 1.4; }
-.tweet-name { display: flex; align-items: center; gap: .3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: color .2s; }
+.tweet-name { display: flex; align-items: center; gap: .3em; min-width: 0; }
+.tweet-name > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tweet-badge { flex: none; width: 1em; height: 1em; color: var(--tw-blue); }
 .tweet-badge.business { color: #e2b719; }
 .tweet-badge.government { color: #829aab; }
@@ -1021,7 +1024,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   width: 8.8rem; height: auto; overflow: visible;
   color: color-mix(in oklab, var(--accent) 85%, transparent); rotate: -3deg;
 }
-@media (hover: hover) { .tweet-author:hover .tweet-name { color: var(--accent); } }
+
 /* A tweet that is gone comes back stamped like a letter returned to its sender. */
 .tweet-card.tweet-gone { padding-right: calc(var(--pad) + 7rem); min-height: 4.6rem; }
 /* A YouTube video that is gone uses the card, but it is no letter. */
@@ -1032,9 +1035,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   color: color-mix(in oklab, var(--accent) 85%, transparent);
 }
 .tweet-text { margin: .8rem 0 0; overflow-wrap: anywhere; }
-.tweet-text a { color: var(--accent); text-decoration: none; }
-@media (hover: hover) { .tweet-text a:hover { text-decoration: underline; text-underline-offset: .25em; } }
-.tweet-text a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tweet-text a { color: var(--accent); }
 .tweet-photos { display: grid; gap: 2px; margin-top: .8rem; }
 .tweet-photos.n2 { grid-template: 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
 .tweet-photos:is(.n3, .n4) { grid-template: 1fr 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
@@ -1068,7 +1069,7 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .tweet-foot { display: flex; align-items: center; gap: .9rem; margin-top: .85rem; font-size: .8em; color: var(--soft); }
 .tweet-foot > a { flex: none; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
 .tweet-leader { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted var(--rule); translate: 0 .05em; margin-inline: -.2rem; }
-@media (hover: hover) { .tweet-foot a:hover, .tweet-date:hover { color: var(--accent); } .tweet-quote[data-href]:hover .tweet-name { color: var(--accent); } }
+
 .tweet-stat { flex: none; display: inline-flex; align-items: center; gap: .35em; font-variant-numeric: tabular-nums; }
 .tweet-stat svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .tweet-gone { color: var(--soft); overflow-wrap: anywhere; }
