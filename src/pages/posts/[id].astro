@@ -399,7 +399,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : 0, max = file.scrollWidth - file.clientWidth;
           if (d && max > 1 && (d < 0 ? file.scrollLeft > 0 : file.scrollLeft < max - 1)) { file.scrollLeft += d; e.preventDefault() }
         }, { passive: false });
-        file.tabIndex = 0; file.setAttribute('role', 'button'); file.title = '点击复制路径';
+        file.tabIndex = 0; file.setAttribute('role', 'button'); file.title = file.textContent.trim();
         var down = null, said;
         var copyPath = function () {
           navigator.clipboard.writeText(file.textContent).then(function () {
