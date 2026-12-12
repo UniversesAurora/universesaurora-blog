@@ -5,16 +5,15 @@
 // set in the console's bitmap font (GNU Unifont, src/lib/fonts/sources.ts); Chinese in the
 // address falls through to the code fonts.
 import Base from '../layouts/Base.astro';
-// The address is written in by the script below, so every printable ASCII character is put in the
-// console font (src/lib/fonts/collect.ts).
-const ascii = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => i + 32));
+// The address is written in by the script below; the console font holds every printable ASCII
+// character for it (src/lib/fonts/collect.ts).
 const ts = '[  404.000000] ';
 ---
 <Base title="找不到这一页" description="这个地址上没有内容。">
   <section class="not-found">
     <p class="code f-console" aria-hidden="true">404</p>
     <h1>找不到这一页</h1>
-    <pre class="console f-console" lang="en" data-script-text={ascii}><span class="line"><span class="ts">{ts}</span><span class="err">BUG:</span> unable to handle page request at <span class="oops-path">/</span></span><span class="line"><span class="ts">{ts}</span>Hint: the link may be mistyped, or the post has moved.</span><span class="line"><span class="ts">{ts}</span><span class="panic">Kernel panic - not syncing: page not found</span></span><span class="line"><span class="ts">{ts}</span><span class="panic">---[ end Kernel panic - not syncing: page not found ]---</span></span><span class="line"><span class="cursor" aria-hidden="true">_</span></span></pre>
+    <pre class="console f-console" lang="en"><span class="line"><span class="ts">{ts}</span><span class="err">BUG:</span> unable to handle page request at <span class="oops-path">/</span></span><span class="line"><span class="ts">{ts}</span>Hint: the link may be mistyped, or the post has moved.</span><span class="line"><span class="ts">{ts}</span><span class="panic">Kernel panic - not syncing: page not found</span></span><span class="line"><span class="ts">{ts}</span><span class="panic">---[ end Kernel panic - not syncing: page not found ]---</span></span><span class="line"><span class="cursor" aria-hidden="true">_</span></span></pre>
     <p>链接可能写错了，也可能文章换了地址。可以从下面这几处找找看：</p>
     <nav aria-label="去别处看看"><a href="/">首页</a><a href="/posts/">全部文章</a><a href="/search/">搜索</a></nav>
   </section>

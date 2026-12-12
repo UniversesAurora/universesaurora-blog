@@ -39,10 +39,10 @@ export const HEAVY_CLASS = 'f-heavy';
 export const ITALIC_CLASS = 'f-italic';
 /** Elements set in the code font by CSS rather than by <code> carry this class. */
 export const MONO_CLASS = 'f-mono';
-/** Elements set in the console's bitmap font (the 404 page). */
+/** Elements set in the console's bitmap font (the 404 page). The font always holds every printable
+ *  ASCII character: the 404 page's script writes the mistyped address into it. */
 export const CONSOLE_CLASS = 'f-console';
-/** Text a page script may write into an element, listed on it, so the element's font has it. */
-export const SCRIPT_TEXT_ATTR = 'data-script-text';
+const PRINTABLE_ASCII = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => i + 32));
 /** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
 export const INITIAL_CLASS = 'has-initial';
 /** …when that letter is Chinese, so it is set with the Chinese font first (base.css). */
@@ -120,13 +120,8 @@ export function collectPageText(html: string): PageText {
     }
     if (node.type === ELEMENT_NODE) {
       if (SKIP.has(node.name)) return;
-      if (/(^|\s)f-console(\s|$)/.test(String(node.attributes?.class ?? ''))) mode = 'console';
+      if (mode !== 'console' && /(^|\s)f-console(\s|$)/.test(String(node.attributes?.class ?? ''))) { mode = 'console'; addConsole(PRINTABLE_ASCII); }
       if (mode === 'text' && (MONO_TAGS.has(node.name) || /(^|\s)f-mono(\s|$)/.test(String(node.attributes?.class ?? '')))) { mode = 'mono'; italic = false; }
-      const scripted = node.attributes?.[SCRIPT_TEXT_ATTR];
-      if (typeof scripted === 'string') {
-        const t = decode(scripted);
-        if (mode === 'console') addConsole(t); else if (mode === 'mono') addMono(t, italic); else add(t, heavy, italic);
-      }
       if (mode === 'mono' && /font-style:\s*italic/.test(node.attributes?.style ?? '')) italic = true;
       if (node.name === 'math') mode = 'math';
       // The radical sign is drawn by the browser from the font, not written in the page.
