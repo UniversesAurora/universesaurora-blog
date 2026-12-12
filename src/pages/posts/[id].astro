@@ -418,7 +418,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         });
         file.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyPath() } });
       }
-      // Blocks longer than 24 lines scroll inside the frame until opened.
+      // Blocks longer than 24 lines scroll inside the frame until opened; opened, the button under
+      // them folds them again, keeping itself where it was on the screen (the page moves up with it).
       var lines = pre.querySelectorAll('.line').length;
       if (lines > 24) {
         block.classList.add('folded');
@@ -428,7 +429,14 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         }, { passive: true });
         var u = document.createElement('button');
         u.type = 'button'; u.className = 'unfold'; u.textContent = '展开全部 ' + lines + ' 行';
-        u.addEventListener('click', function () { block.classList.remove('folded'); u.remove() });
+        u.setAttribute('aria-expanded', 'false');
+        u.addEventListener('click', function () {
+          var open = block.classList.contains('folded'), before = u.getBoundingClientRect().top;
+          block.classList.toggle('folded', !open);
+          u.textContent = open ? '收起' : '展开全部 ' + lines + ' 行';
+          u.setAttribute('aria-expanded', String(open));
+          if (!open) { pre.scrollTop = 0; block.classList.remove('at-end'); scrollBy({ top: u.getBoundingClientRect().top - before, behavior: 'instant' }) }
+        });
         block.append(u);
       }
     });
