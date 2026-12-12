@@ -391,14 +391,14 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         var wake = function () {
           resting(false);
           clearTimeout(rest);
-          rest = setTimeout(function () { if (zoomed()) resting(true) }, 1800);
+          rest = setTimeout(function () { if (zoomed()) resting(true) }, 1000);
         };
         // The arrows fade on their own a moment after the mouse stops, whatever the zoom.
         var stillTimer;
         var stir = function () {
           el.classList.remove('pswp--still');
           clearTimeout(stillTimer);
-          stillTimer = setTimeout(function () { el.classList.add('pswp--still') }, 1500);
+          stillTimer = setTimeout(function () { el.classList.add('pswp--still') }, 1000);
         };
         el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { wake(); stir() } });
         stir();
