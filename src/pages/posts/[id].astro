@@ -304,6 +304,20 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           // Back on the page, the picture gets the focus without the page scrolling to it.
           returnFocus: false,
         });
+        // Zoomed in, the photo is no longer kept clear of the controls and caption (they fade): it
+        // pans right to the screen's edges, where PhotoSwipe would stop it at the room kept for
+        // them. One not yet as big as the screen moves smoothly from its place to the middle.
+        pswp.on('calcBounds', function (e) {
+          var s = e.slide, b = s.bounds, z = b.currZoomLevel;
+          if (!s.zoomLevels || z <= s.zoomLevels.initial * 1.01) return;
+          ['x', 'y'].forEach(function (a) {
+            var size = (a === 'x' ? s.width : s.height) * z, area = s.panAreaSize[a], view = pswp.viewportSize[a];
+            if (size <= area || view <= area) return;
+            if (size >= view) { b.min[a] = 0; b.max[a] = Math.round(view - size); b.center[a] = Math.round((view - size) / 2); return }
+            var t = (size - area) / (view - area), kept = b.min[a] + (area - size) / 2;
+            b.min[a] = b.max[a] = b.center[a] = Math.round(kept + ((view - size) / 2 - kept) * t);
+          });
+        });
         pswp.on('destroy', function () { var el = pswp.currSlide && pswp.currSlide.data.element; if (el) el.focus({ preventScroll: true }) });
         // Zoom out of and back into the picture on the page.
         pswp.addFilter('thumbEl', function (el, data) { return data.element || el });
