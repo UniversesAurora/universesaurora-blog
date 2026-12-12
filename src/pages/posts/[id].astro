@@ -182,13 +182,14 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           if (c < best[j]) { best[j] = c; from[j] = i }
         }
       }
-      // A line held to --hmax falls short of the width: its gaps widen to take up the room, so the
-      // gallery's sides stay straight, but only to three times the usual gap; past that the rest of
-      // the room is left at the sides, the line centred, rather than the photos drifting apart.
+      // A line held to --hmax falls short of the width. If its gaps need widen only a little (to
+      // 1.6 times the usual gap, hardly seen) to take up the room, they do, and the gallery's sides
+      // stay straight; otherwise they stay as in every other line and the room is left at the
+      // sides, the line centred, rather than the photos drifting apart.
       for (var end = n; end > 0; end = from[end]) {
         var start = from[end], h = height(start, end), used = 0;
         for (var k = start; k < end; k++) { var w = Math.floor(r[k] * h * 100) / 100; imgs[k].style.width = w + 'px'; used += w }
-        var room = W - used - gap * (end - start - 1), extra = end - start > 1 && room > 1 ? Math.min(room / (end - start - 1), gap * 2) : 0;
+        var room = W - used - gap * (end - start - 1), extra = end - start > 1 && room > 1 && room / (end - start - 1) <= gap * .6 ? room / (end - start - 1) : 0;
         for (var k = start; k < end; k++) imgs[k].style.marginLeft = k > start && extra ? Math.floor(extra * 100) / 100 + 'px' : '';
       }
       row.classList.add('sized');
