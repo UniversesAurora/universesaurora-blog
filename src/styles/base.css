@@ -674,11 +674,11 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
    their capital height. */
 .has-initial.initial-cjk::first-letter {
   initial-letter: normal; -webkit-initial-letter: normal;
-  float: left; font-size: 3.4em; line-height: 1;
-  margin: -.06em .118em 0 -.5em; padding-left: .4em;
+  float: left; font-size: 3.76em; line-height: 1;
+  margin: -.074em .08em 0 -.49em; padding-left: .4em;
   font-family: 'Source Han Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
 }
-.lead .dek.has-initial.initial-cjk::first-letter { margin-right: .103em; }
+.lead .dek.has-initial.initial-cjk::first-letter { margin-right: .067em; }
 
 .prose h2 { font-size: 1.45em; margin-top: 2.6em; }
 /*
