@@ -65,6 +65,42 @@ const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e: string) =>
     e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10)) : (NAMED[e] ?? m));
 
+// ultrahtml ends a tag at the first ">", even inside a quoted attribute value (alt="A -> B"): the
+// rest of the tag, with its class, would be read as text, and the letters set by that class missed.
+// So "<" and ">" in quoted values are written as entities before the page is parsed (decode turns
+// them back). Comments, scripts and styles are passed over as they are.
+const escapeAttributes = (html: string) => {
+  let out = '', i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt < 0) { out += html.slice(i); break; }
+    out += html.slice(i, lt);
+    if (html.startsWith('<!--', lt)) {
+      const end = html.indexOf('-->', lt + 4), stop = end < 0 ? html.length : end + 3;
+      out += html.slice(lt, stop); i = stop; continue;
+    }
+    const name = /^<([a-zA-Z][\w:-]*)/.exec(html.slice(lt, lt + 64));
+    if (!name) { out += '<'; i = lt + 1; continue; }
+    let j = lt + name[0].length;
+    out += name[0];
+    while (j < html.length && html[j] !== '>') {
+      const c = html[j];
+      if (c === '"' || c === "'") {
+        const close = html.indexOf(c, j + 1), stop = close < 0 ? html.length : close;
+        out += c + html.slice(j + 1, stop).replaceAll('<', '&lt;').replaceAll('>', '&gt;') + (close < 0 ? '' : c);
+        j = stop + 1;
+      } else { out += c; j++; }
+    }
+    i = j;
+    const tag = name[1].toLowerCase();
+    if ((tag === 'script' || tag === 'style') && j < html.length) {
+      const end = html.toLowerCase().indexOf('</' + tag, j), stop = end < 0 ? html.length : end;
+      out += html.slice(j, stop); i = stop;
+    }
+  }
+  return out;
+};
+
 export type PageText = Record<Role, Set<string>>;
 
 /** Text that page scripts write (button labels), so it is in the fonts too. */
@@ -157,7 +193,7 @@ export function collectPageText(html: string): PageText {
     }
     for (const c of node.children ?? []) walk(c, heavy, italic, mode);
   };
-  walk(parse(html), false, false);
+  walk(parse(escapeAttributes(html)), false, false);
   add(SCRIPT_TEXT, false, false);
   // The word space, in every face that draws Latin text. Without it the browser takes the space
   // from whichever system font comes next, which on some systems is a Chinese font with a space
