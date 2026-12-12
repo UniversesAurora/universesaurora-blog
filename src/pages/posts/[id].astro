@@ -43,7 +43,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
 <Base title={title} description={excerpt(post)} type="article" section="posts" image={cardUrl(post)} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
-  <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
+  {/* Search covers the posts; on the preview site the drafts too, so it can be tried there with the test pages. */}
+  <article {...(post.data.draft && !SITE.preview ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
       {/* The post's number beside its tags, as in the front page's columns. */}
       <div class="article-top" data-pagefind-ignore>
