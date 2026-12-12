@@ -15,6 +15,7 @@
     "@astrojs/markdown-satteri": "^0.4.10",
     "astro": "^7.4.14",
     "github-slugger": "^2.0.0",
+    "sharp": "^0.35.5",
     "temml": "^0.14.1",
     "ultrahtml": "^1.7.0"
   },

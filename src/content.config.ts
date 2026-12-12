@@ -18,6 +18,8 @@ const posts = defineCollection({
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
     coverCaption: z.string().optional(),
+    /** Which part of the cover to keep where it is cropped: top, bottom, left, right, or "x% y%". */
+    coverPosition: z.string().optional(),
   }),
 });
 
