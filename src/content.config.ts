@@ -14,6 +14,10 @@ const posts = defineCollection({
     /** Summary for the front page, the feed and search engines; defaults to the opening text. */
     description: z.string().optional(),
     draft: z.boolean().default(false),
+    /** An optional cover (src/lib/cover.ts): a picture in the post's folder or an address. */
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    coverCaption: z.string().optional(),
   }),
 });
 

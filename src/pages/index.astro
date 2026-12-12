@@ -4,6 +4,7 @@
 // the rest are listed like a book's contents, with dotted leaders running to the date.
 import Base from '../layouts/Base.astro';
 import Mixed from '../components/Mixed.astro';
+import { coverOf } from '../lib/cover.ts';
 import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber } from '../lib/posts.ts';
 
 const posts = await getPosts();
@@ -15,10 +16,16 @@ const no = (i: number) => postNumber(posts, i);
 // The lead has room for a full line of tags: four take about 190px, and the panel is at least
 // 280px wide on the narrowest phones. A post with more shows only its first four.
 const LEAD_TAGS = 4;
+const cover = lead && (await coverOf(lead));
 ---
 <Base front>
   {lead && (
     <article class="lead">
+      {cover && (
+        <div class="lead-cover">
+          <img src={cover.src} srcset={cover.srcset} sizes="(min-width: 72rem) 68rem, 100vw" width={cover.width} height={cover.height} alt={cover.alt} fetchpriority="high" />
+        </div>
+      )}
       <p class="post-no lead-no" aria-hidden="true" style={numberTransition(lead.id)}>{no(0)}</p>
       <div class="lead-head">
         <p class="kicker f-heavy">{lead.data.tags.slice(0, LEAD_TAGS).map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>

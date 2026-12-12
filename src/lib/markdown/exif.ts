@@ -99,7 +99,7 @@ async function sizeOf(bytes: Uint8Array, src: string) {
   }
 }
 
-function readShot(src: string, base: URL | undefined): Promise<Read> {
+export function readShot(src: string, base: URL | undefined): Promise<Read> {
   const key = /^https?:/.test(src) ? src : `${base}|${src}`;
   let p = cache.get(key);
   if (!p) {
