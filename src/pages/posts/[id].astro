@@ -168,19 +168,28 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       // Half a pixel to spare: the browser rounds sizes up to 1/64 px, and a line a hair too wide would wrap.
       var W = row.clientWidth - .5, gap = parseFloat(getComputedStyle(row).columnGap) || 0, n = r.length;
       if (W <= 0 || !n) return;
-      var height = function (i, j) { var sum = 0; for (var k = i; k < j; k++) sum += r[k]; return Math.min((W - gap * (j - i - 1)) / sum, most) };
+      // The height that fills the width; a line is never set taller than --hmax, but is judged at
+      // that height, so one too tall to fill the width (it would stand short, its sides empty) is
+      // taken only when every other split is worse.
+      var natural = function (i, j) { var sum = 0; for (var k = i; k < j; k++) sum += r[k]; return (W - gap * (j - i - 1)) / sum };
+      var height = function (i, j) { return Math.min(natural(i, j), most) };
       // best[j]: the least cost of lines for the first j photos; from[j]: where its last line starts.
       var best = [0], from = [0];
       for (var j = 1; j <= n; j++) {
         best[j] = Infinity;
         for (var i = 0; i < j; i++) {
-          var h = height(i, j), c = best[i] + Math.pow(Math.log(h / want), 2) + (n > 1 && j - i === 1 ? 1 : 0);
+          var h = natural(i, j), c = best[i] + Math.pow(Math.log(h / want), 2) + (n > 1 && j - i === 1 ? 1 : 0);
           if (c < best[j]) { best[j] = c; from[j] = i }
         }
       }
+      // A line held to --hmax falls short of the width: its gaps widen to take up the room, so the
+      // gallery's sides stay straight, but only to three times the usual gap; past that the rest of
+      // the room is left at the sides, the line centred, rather than the photos drifting apart.
       for (var end = n; end > 0; end = from[end]) {
-        var h = height(from[end], end);
-        for (var k = from[end]; k < end; k++) imgs[k].style.width = Math.floor(r[k] * h * 100) / 100 + 'px';
+        var start = from[end], h = height(start, end), used = 0;
+        for (var k = start; k < end; k++) { var w = Math.floor(r[k] * h * 100) / 100; imgs[k].style.width = w + 'px'; used += w }
+        var room = W - used - gap * (end - start - 1), extra = end - start > 1 && room > 1 ? Math.min(room / (end - start - 1), gap * 2) : 0;
+        for (var k = start; k < end; k++) imgs[k].style.marginLeft = k > start && extra ? Math.floor(extra * 100) / 100 + 'px' : '';
       }
       row.classList.add('sized');
     };
