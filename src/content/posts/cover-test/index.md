@@ -2,10 +2,10 @@
 title: 测试：带封面的文章
 date: 2026-12-12T21:00:00+08:00
 tags: [测试, 摄影]
-description: 一张横幅照片做封面，带拍摄参数和图注。它是最新的一篇，所以在首页做头条，看封面在头条和文章页上的样子。只在本地和预览站生成。
-cover: https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/DJI%20Phantom%204%20%281%29.jpg
-coverAlt: 无人机从正上方拍的林间小路
-coverCaption: 从正上方看林间的小路
+description: 封面是一张横幅照片，带拍摄参数和图注。它是最新的一篇，所以在首页做头条，看封面在头条和文章页上的样子。只在本地和预览站生成。
+cover: https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/Canon%20PowerShot%20S95.jpg
+coverAlt: 秋天的池塘，岸边两座小石屋，水面倒映着树
+coverCaption: 秋天的池塘
 draft: true
 ---
 
