@@ -840,15 +840,6 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   background-position: calc(var(--ln-rule) - 1px) 0 !important;
 }
 .code-block.wrapped pre.line-numbers .line::before { border-right-color: transparent; }
-/* The rule runs on to the frame's foot, as it runs up through the header: the space under the last
-   line is a blank row of the gutter, not the frame's padding. */
-.code-block pre.line-numbers { padding-bottom: 0; }
-.code-block pre.line-numbers code::after {
-  content: ''; display: block; height: 1.1rem;
-  width: calc(2.2em + var(--ln-extra)); margin-left: -.6em; padding-right: .7em;
-  border-right: 1px solid var(--rule);
-}
-.code-block.wrapped pre.line-numbers code::after { border-right-color: transparent; }
 .code-block pre.line-numbers .line.line-jump::before {
   background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px) 0 0 / 100% 1.5px no-repeat;
 }
