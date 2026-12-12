@@ -617,9 +617,17 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
      the browser's toolbar, through which the page showed. */
   box-shadow: 0 3rem 0 var(--paper);
 }
+/* It rises with the page dimming behind it, and closing (the post's script) drops back down,
+   quicker and gathering speed, as the dimness lifts. */
 .toc-sheet[open] { animation: sheet-up .3s var(--ease); }
 @keyframes sheet-up { from { translate: 0 100%; } }
 .toc-sheet::backdrop { background: rgb(0 0 0 / .35); }
+.toc-sheet[open]::backdrop { animation: dim-in .3s; }
+.toc-sheet.closing { animation: sheet-down .22s cubic-bezier(.5, 0, .75, 0) forwards; }
+.toc-sheet.closing::backdrop { animation: dim-out .22s forwards; }
+@keyframes sheet-down { to { translate: 0 100%; } }
+@keyframes dim-in { from { opacity: 0; } }
+@keyframes dim-out { to { opacity: 0; } }
 .toc-sheet-head {
   position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;
   padding-block: .9rem .4rem; background: var(--paper);

@@ -686,8 +686,24 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       addEventListener('toc-fold', function () { update(); setTimeout(update, 400) });
       if (fab) {
         fab.addEventListener('click', function () { sheet.showModal(); update() });
+        // Closing, the sheet drops away first (base.css), then is closed; at once if the reader
+        // asks for less motion. Esc does the same.
+        var shut = function () {
+          if (!sheet.open || sheet.classList.contains('closing')) return;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return sheet.close();
+          var over = false, done = function () {
+            if (over) return;
+            over = true; sheet.removeEventListener('animationend', end); clearTimeout(late);
+            sheet.classList.remove('closing'); sheet.close();
+          };
+          var end = function (e) { if (e.target === sheet) done() };
+          var late = setTimeout(done, 400);
+          sheet.addEventListener('animationend', end);
+          sheet.classList.add('closing');
+        };
+        sheet.addEventListener('cancel', function (e) { e.preventDefault(); shut() });
         sheet.addEventListener('click', function (e) {
-          if (e.target === sheet || e.target.closest('a, .toc-close')) sheet.close();
+          if (e.target === sheet || e.target.closest('a, .toc-close')) shut();
         });
       }
       // First measured once the page has been drawn: measuring now would make the browser lay
