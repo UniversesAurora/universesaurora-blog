@@ -11,10 +11,23 @@ import Base from '../layouts/Base.astro';
   </form>
   <p class="search-status" aria-live="polite"></p>
   <ol class="search-results"></ol>
+  <p class="more search-more" hidden><button type="button" class="f-heavy"></button></p>
   <script type="module" is:inline slot="end">
     const input = document.getElementById('q');
     const status = document.querySelector('.search-status');
     const list = document.querySelector('.search-results');
+    // Ten results at first; the button under them shows ten more at a time.
+    const PAGE = 10;
+    const more = document.querySelector('.search-more'), moreButton = more.querySelector('button');
+    let shown = [], showing = 0, render = () => '';
+    const showMore = () => {
+      list.insertAdjacentHTML('beforeend', shown.slice(showing, showing + PAGE).map(render).join(''));
+      showing = Math.min(shown.length, showing + PAGE);
+      const left = shown.length - showing;
+      more.hidden = !left;
+      moreButton.innerHTML = `再显示 ${Math.min(PAGE, left)} 篇<span aria-hidden="true">↓</span>`;
+    };
+    moreButton.addEventListener('click', showMore);
     let pagefind;
     const load = async () => {
       if (!pagefind) {
@@ -101,7 +114,7 @@ import Base from '../layouts/Base.astro';
     const excerpt = (url, html, q) => `<p><a class="hit" href="${hit(url, html, q)}">${html}</a></p>`;
     async function run(q) {
       history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
-      if (!q.trim()) { status.textContent = ''; list.replaceChildren(); return; }
+      if (!q.trim()) { status.textContent = ''; list.replaceChildren(); more.hidden = true; return; }
       let pf;
       try { pf = await load(); } catch { status.textContent = '搜索索引没有加载成功，请稍后再试。'; return; }
       const search = await pf.debouncedSearch(q, {}, 200);
@@ -111,14 +124,17 @@ import Base from '../layouts/Base.astro';
       if (input.value !== q) return;
       const results = data.map((r) => check(r, terms)).filter(Boolean).sort((a, b) => b.rank - a.rank);
       status.textContent = results.length ? `找到 ${results.length} 篇` : '没有找到相关文章。';
-      list.innerHTML = results.map(({ r, subs, intro }) => {
+      render = ({ r, subs, intro }) => {
         const url = r.url.split('#')[0];
         return `<li><a class="entry-title" href="${esc(url)}"><span class="f-heavy">${esc(r.meta.title ?? url)}</span></a>` +
           (subs.length
             ? `<ul class="search-sections">${subs.map((s) => `<li><a href="${esc(s.url)}"><span class="f-heavy">${esc(s.title)}</span></a>${excerpt(s.url, cut(s.text, terms), q)}</li>`).join('')}</ul>`
             : intro ? excerpt(url, cut(intro.text, terms), q) : '') +
           '</li>';
-      }).join('');
+      };
+      shown = results; showing = 0;
+      list.replaceChildren();
+      showMore();
     }
     input.addEventListener('input', () => run(input.value));
     input.addEventListener('focus', () => load().catch(() => {}), { once: true });

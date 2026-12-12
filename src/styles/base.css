@@ -91,36 +91,34 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, .tweet-text a, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .site-foot p, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a, .tweet-text a, .tweet-name > span, .tweet-foot > a, .tweet-date) {
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .tweet-text a, .tweet-foot > a, .tweet-date):focus-visible,
+:is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
 a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
-.tweet-author:focus-visible .tweet-name > span,
 a.entry-title:focus-visible > span {
   color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
 }
 @media (hover: hover) {
-  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .tweet-text a, .tweet-foot > a, .tweet-date):hover,
+  :is(.site-nav a, .site-foot nav a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
   a:hover > :is(.entry-title > span, .pager a > span, .links .name),
-  :is(.tweet-author:hover, .tweet-quote[data-href]:hover) .tweet-name > span,
   a.entry-title:hover > span {
     color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
   }
@@ -314,8 +312,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   margin: -2.25rem calc(-1 * min(var(--gutter), 2.5rem)) .25rem;
   aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-deep);
 }
-.lead-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .8s var(--ease); }
-@media (hover: hover) { .lead:hover .lead-cover img { scale: 1.02; } }
+.lead-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 40rem) { .lead-cover { aspect-ratio: 2 / 1; } }
 @media (min-width: 60rem) {
   .lead-cover { grid-column: 1 / -1; margin: -2.75rem -3rem .5rem; aspect-ratio: 5 / 2; }
@@ -368,6 +365,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .entry .leader { pointer-events: none; }
 
 .more { margin-top: 1.75rem; }
+.search-more button { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: .12em; cursor: pointer; transition: color .25s; }
+.search-more button span { display: inline-block; margin-left: .4em; color: var(--accent); letter-spacing: 0; transition: translate .3s var(--ease); }
+.search-more button:focus-visible { color: var(--accent); }
+@media (hover: hover) { .search-more button:hover { color: var(--accent); } .search-more button:hover span { translate: 0 .2em; } }
 .more span { display: inline-block; color: var(--accent); transition: translate .3s var(--ease); }
 @media (hover: hover) { .more a:hover span { translate: .3em 0; } }
 
@@ -398,7 +399,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
   margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .95rem;
 }
-.page-step { text-decoration: none; justify-self: start; }
+.page-step { text-decoration: none; justify-self: start; white-space: nowrap; }
 .page-step.next { justify-self: end; }
 .page-step span { color: var(--accent); display: inline-block; transition: translate .3s var(--ease); }
 @media (hover: hover) {
@@ -416,6 +417,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 @media (hover: hover) { .page-numbers a:hover { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); } }
 .page-numbers [aria-current='page'] { background: var(--ink); color: var(--paper); }
+.page-numbers .page-gap { display: grid; place-items: end center; min-width: 1.2em; height: 2em; color: var(--soft); letter-spacing: 0; }
+.page-numbers .narrow-only { display: none; }
+/* On a narrow screen the numbers take a line of their own above the newer and older links, and
+   show one page each side of this one. */
+@media (max-width: 40rem) {
+  .page-nav { grid-template-columns: 1fr 1fr; row-gap: 1.1rem; }
+  .page-numbers { grid-column: 1 / -1; grid-row: 1; }
+  .page-numbers .wide-only { display: none; }
+  .page-numbers .narrow-only { display: grid; }
+}
 
 .year { display: grid; gap: 0 2rem; border-top: 1px solid var(--ink); padding-top: .75rem; margin-bottom: 2.5rem; }
 @media (min-width: 48rem) { .year { grid-template-columns: 7rem 1fr; } }
@@ -924,11 +935,16 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .prose .gallery-row + .gallery-row { margin-top: .35rem; }
 .prose .gallery-row img {
   flex: 1 1 auto; width: auto; min-width: 0; height: 12rem;
-  object-fit: cover; border-radius: 2px; cursor: zoom-in; transition: filter .25s;
+  object-fit: cover; border-radius: 2px; cursor: zoom-in;
+  transition: scale .55s cubic-bezier(.34, 1.45, .55, 1), box-shadow .4s var(--ease);
 }
 .prose .gallery-row.sized { flex-wrap: wrap; }
 .prose .gallery-row.sized img { flex: none; max-width: none; height: auto; aspect-ratio: var(--r); }
-@media (hover: hover) { .prose .gallery-row img:hover { filter: brightness(1.06); } }
+/* With a mouse, the photo pointed at comes forward a little over its neighbours, overshooting
+   and settling like a print lifted off the table. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .prose .gallery-row img:hover { position: relative; z-index: 1; scale: 1.06; box-shadow: 0 .6rem 1.6rem -.4rem rgb(0 0 0 / .35); }
+}
 /* PhotoSwipe, the full-screen viewer: a dark light box in either theme (colours: VIEWER in
    palette.ts). Its controls are redrawn in the site's line: thin round-capped strokes like the
    code block's buttons, the arrows long and light like the pager's, in round buttons with a
@@ -1074,7 +1090,18 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
   color: color-mix(in oklab, var(--accent) 85%, transparent);
 }
 .tweet-text { margin: .8rem 0 0; overflow-wrap: anywhere; }
-.tweet-text a { color: var(--accent); }
+/* The tweet's name and date underline as links in running text do when pointed at: the line
+   comes in and thickens. (Links in the tweet's text are running text, styled as such above.) */
+:is(.tweet-name > span, .tweet-foot > a, .tweet-date) {
+  text-decoration: underline 1px transparent; text-underline-offset: .28em;
+  transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
+}
+:is(.tweet-foot > a, .tweet-date):focus-visible, .tweet-author:focus-visible .tweet-name > span { color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+@media (hover: hover) {
+  :is(.tweet-foot > a:hover, .tweet-date:hover, .tweet-author:hover .tweet-name > span, .tweet-quote[data-href]:hover .tweet-name > span) {
+    color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
+  }
+}
 .tweet-photos { display: grid; gap: 2px; margin-top: .8rem; }
 .tweet-photos.n2 { grid-template: 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
 .tweet-photos:is(.n3, .n4) { grid-template: 1fr 1fr / 1fr 1fr; aspect-ratio: 16 / 9; }
@@ -1104,9 +1131,9 @@ abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offs
 .tweet-quote .tweet-author { gap: .5rem; }
 .tweet-quote .tweet-who { display: flex; gap: .4em; align-items: baseline; }
 .tweet-quote .tweet-text { margin-top: .35rem; }
-.tweet-date { margin-left: auto; flex: none; font-size: .8em; color: var(--soft); text-decoration: none; font-variant-numeric: tabular-nums; }
+.tweet-date { margin-left: auto; flex: none; font-size: .8em; color: var(--soft); font-variant-numeric: tabular-nums; }
 .tweet-foot { display: flex; align-items: center; gap: .9rem; margin-top: .85rem; font-size: .8em; color: var(--soft); }
-.tweet-foot > a { flex: none; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+.tweet-foot > a { flex: none; color: inherit; font-variant-numeric: tabular-nums; }
 .tweet-leader { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted var(--rule); translate: 0 .05em; margin-inline: -.2rem; }
 
 .tweet-stat { flex: none; display: inline-flex; align-items: center; gap: .35em; font-variant-numeric: tabular-nums; }

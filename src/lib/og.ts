@@ -1,5 +1,6 @@
 // Share cards (Open Graph images): a typeset title on paper, drawn at build time with Satori
-// (layout to SVG) and resvg (SVG to PNG). No cover pictures are needed.
+// (layout to SVG) and resvg (SVG to PNG). A post with a cover (cover.ts) has it down the right
+// side of its card, cropped as on the front page, the type beside it; that card is a JPEG.
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import subsetFont from 'subset-font';
@@ -9,6 +10,8 @@ import { getPosts, formatDate, readingMinutes, postNumber, type Post } from './p
 import { latinRuns } from './latin.ts';
 import { SITE } from './site.ts';
 import { LIGHT as C } from './palette.ts';
+import sharp from 'sharp';
+import { coverOf, coverFile } from './cover.ts';
 const W = 1200, H = 630;
 
 type El = { type: string; props: Record<string, unknown> };
@@ -33,12 +36,13 @@ async function loadFonts() {
   ];
 }
 
-function frame(content: El[], footer: (El | string)[]): El {
+function frame(content: El[], footer: (El | string)[], picture?: El): El {
   return el('div', { width: W, height: H, background: C.paper, fontFamily: 'Latin, Heavy', color: C.ink, position: 'relative' },
-    el('div', { position: 'absolute', top: 56, left: 80, right: 80, bottom: 48, flexDirection: 'column' },
+    ...(picture ? [picture] : []),
+    el('div', { position: 'absolute', top: 56, left: picture ? 64 : 80, right: picture ? W - PHOTO_LEFT + 56 : 80, bottom: 48, flexDirection: 'column' },
       el('div', { justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 16, borderBottom: `2px solid ${C.ink}` },
         el('div', { fontSize: 34, fontWeight: 600, letterSpacing: 8 }, SITE.title),
-        el('div', { fontSize: 24, color: C.soft, fontWeight: 400 }, 'fusionphoenix.org')),
+        ...(picture ? [] : [el('div', { fontSize: 24, color: C.soft, fontWeight: 400 }, 'fusionphoenix.org')])),
       el('div', { height: 5, borderBottom: `1px solid ${C.ink}` }),
       el('div', { flex: 1, flexDirection: 'column', justifyContent: 'center' }, ...content),
       el('div', { justifyContent: 'space-between', alignItems: 'center', paddingTop: 18, borderTop: `1px solid ${C.rule}`, fontSize: 24, color: C.soft, fontFamily: 'Latin, Body', fontWeight: 400 }, ...footer)),
@@ -63,10 +67,12 @@ async function render(node: El): Promise<Uint8Array> {
  * ems from the characters.
  */
 const TITLE_WIDTH = 960;
+/** Where a cover's strip starts on a card: the right 41%, the full height. */
+const PHOTO_LEFT = 708;
 const ems = (s: string) => [...s].reduce((w, c) =>
   w + (c === ' ' ? .25 : /[⺀-￯]/.test(c) ? 1 : /[A-Z]/.test(c) ? .68 : /[a-z0-9]/.test(c) ? .52 : .4), 0);
-function titleLines(title: string): { size: number; lines: string[] } {
-  for (const size of [84, 72]) if (ems(title) * size <= TITLE_WIDTH) return { size, lines: [title] };
+function titleLines(title: string, room = TITLE_WIDTH, sizes = [84, 72, 66]): { size: number; lines: string[] } {
+  for (const size of sizes.slice(0, 2)) if (ems(title) * size <= room) return { size, lines: [title] };
   const parts = [...new Intl.Segmenter('zh-Hans', { granularity: 'word' }).segment(title)].map((s) => s.segment);
   let best = { at: 0, width: Infinity, score: Infinity };
   for (let k = 1; k < parts.length; k++) {
@@ -78,25 +84,41 @@ function titleLines(title: string): { size: number; lines: string[] } {
     if (width + (soft ? 0 : 2) < best.score) best = { at: k, width, score: width + (soft ? 0 : 2) };
   }
   const lines = [parts.slice(0, best.at).join('').trim(), parts.slice(best.at).join('').trim()];
-  return { size: Math.min(66, Math.floor(TITLE_WIDTH / best.width)), lines };
+  return { size: Math.min(sizes[2], Math.floor(room / best.width)), lines };
 }
 
 // A post's card follows the top of its page: the number in the accent colour beside the tags,
 // set large so it anchors the card, then the title. Drafts have no number.
-export async function postCard(post: Post) {
+export async function postCard(post: Post): Promise<{ data: Uint8Array; type: string }> {
   const posts = await getPosts();
   const i = posts.findIndex((p) => p.id === post.id);
   const number = i < 0 ? '' : postNumber(posts, i);
-  const title = titleLines(post.data.title);
-  return render(frame([
-    el('div', { alignItems: 'baseline', gap: 28, marginBottom: 18 },
-      ...(number ? [el('div', { fontSize: 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
-      el('div', { alignItems: 'baseline', gap: 26, fontSize: 30, color: C.accent, fontWeight: 600 }, ...post.data.tags.slice(0, 4).map(tag))),
+  const cover = await coverOf(post);
+  const room = W - (cover ? 64 + W - PHOTO_LEFT + 56 : 160);
+  const title = cover ? titleLines(post.data.title, room, [64, 58, 56]) : titleLines(post.data.title);
+  const picture = cover ? el('img', { position: 'absolute', top: 0, left: PHOTO_LEFT, width: W - PHOTO_LEFT, height: H }) : undefined;
+  if (picture) {
+    // The strip cut from the picture as the front page crops it, at the card's own size.
+    const src = sharp(await coverFile(post), { failOn: 'none' }).rotate();
+    const { width = 1, height = 1 } = await src.clone().metadata().then((m) => (m.orientation && m.orientation >= 5 ? { width: m.height, height: m.width } : m));
+    const w = W - PHOTO_LEFT, scale = Math.max(w / width, H / height);
+    const rw = Math.ceil(width * scale), rh = Math.ceil(height * scale);
+    const jpeg = await src.resize(rw, rh).extract({ left: Math.round((rw - w) * cover!.x), top: Math.round((rh - H) * cover!.y), width: w, height: H }).jpeg({ quality: 90 }).toBuffer();
+    picture.props.src = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+    picture.props.width = w; picture.props.height = H;
+  }
+  const png = await render(frame([
+    el('div', { alignItems: 'baseline', gap: cover ? 22 : 28, marginBottom: 18 },
+      ...(number ? [el('div', { fontSize: cover ? 96 : 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
+      el('div', { alignItems: 'baseline', gap: 26, fontSize: cover ? 26 : 30, color: C.accent, fontWeight: 600 }, ...post.data.tags.slice(0, cover ? 3 : 4).map(tag))),
     el('div', { flexDirection: 'column', fontSize: title.size, fontWeight: 600, lineHeight: 1.3 }, ...title.lines.map((line) => el('div', {}, line))),
   ], [
-    el('div', {}, `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
+    el('div', {}, cover ? formatDate(post.data.date) : `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
     el('div', { fontFamily: 'Latin, Heavy', fontWeight: 600, color: C.ink }, SITE.author),
-  ]));
+  ], picture));
+  return cover
+    ? { data: await sharp(png).jpeg({ quality: 88, mozjpeg: true }).toBuffer(), type: 'image/jpeg' }
+    : { data: png, type: 'image/png' };
 }
 
 export const siteCard = () =>

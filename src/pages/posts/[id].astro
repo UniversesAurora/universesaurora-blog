@@ -8,7 +8,7 @@ import { SITE } from '../../lib/site.ts';
 // the package's exports, so it is imported by path; both come out as files of their own.
 import pswpModule from '../../../node_modules/photoswipe/dist/photoswipe.esm.min.js?url';
 import pswpStyle from 'photoswipe/photoswipe.css?url';
-import { coverOf, coverData } from '../../lib/cover.ts';
+import { coverOf, coverData, cardUrl } from '../../lib/cover.ts';
 import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
@@ -41,7 +41,7 @@ const changed = updated && formatDate(updated) !== formatDate(date) ? updated : 
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
 ---
-<Base title={title} description={excerpt(post)} type="article" section="posts" image={`/og/${post.id}.png`} published={date} modified={updated}>
+<Base title={title} description={excerpt(post)} type="article" section="posts" image={cardUrl(post)} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
   <article {...(post.data.draft ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
