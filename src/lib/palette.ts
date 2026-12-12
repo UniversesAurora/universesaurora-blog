@@ -57,8 +57,15 @@ const SYSTEM_DARK_ROOT = ":root:not([data-theme='light'])";
  */
 export const VIEWER = { bg: '#121012', ink: DARK.ink, soft: DARK.soft, accent: DARK.accent, stamp: '#ff9a4d', stampGlow: '#ff7a28' };
 const viewerVars = Object.entries(VIEWER).map(([k, v]) => `${cssName('viewer-' + k)}:${v}`).join(';');
+/**
+ * The 404 page's kernel log is a text console's screen in either theme: black, with the VGA
+ * palette Linux draws it in (grey text, timestamps in green, an error in bright red, bright white
+ * for the panic, yellow for the address).
+ */
+export const CONSOLE = { bg: '#000000', ink: '#aaaaaa', bright: '#ffffff', green: '#00aa00', red: '#ff5555', yellow: '#ffff55' };
+const consoleVars = Object.entries(CONSOLE).map(([k, v]) => `${cssName('console-' + k)}:${v}`).join(';');
 
 export const COLOUR_CSS =
-  `:root{${vars(LIGHT, DARK)};${viewerVars}}` +
+  `:root{${vars(LIGHT, DARK)};${viewerVars};${consoleVars}}` +
   `${DARK_ROOT}{${vars(DARK, LIGHT)}}` +
   `@media (prefers-color-scheme:dark){${SYSTEM_DARK_ROOT}{${vars(DARK, LIGHT)}}}`;

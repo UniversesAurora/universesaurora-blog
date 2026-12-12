@@ -98,8 +98,9 @@ export const FALLBACK_FACES = [
 ).join('');
 /** Chinese fonts: split into slices, each page lists the slices it needs. */
 const SLICED = new Set<Role>(['body', 'heavy', 'mono-cjk', 'math-cjk']);
-/** Fonts for the first screen, preloaded; code and formulas load when they are drawn. */
-const PRELOAD = new Set<Role>(['latin', 'body', 'heavy']);
+/** Fonts for the first screen, preloaded; code and formulas load when they are drawn. The console
+ * font is only on the 404 page, where it is the first thing on screen. */
+const PRELOAD = new Set<Role>(['latin', 'body', 'heavy', 'console']);
 
 const face = (font: FontSource, url: string, unicodeRange = LATIN_ROLES.has(font.role) && font.role !== 'math' ? LATIN_RANGE : undefined) =>
   `@font-face{font-family:"${font.family}";src:url(${url}) format("woff2");font-weight:${font.weight};` +

@@ -39,6 +39,10 @@ export const HEAVY_CLASS = 'f-heavy';
 export const ITALIC_CLASS = 'f-italic';
 /** Elements set in the code font by CSS rather than by <code> carry this class. */
 export const MONO_CLASS = 'f-mono';
+/** Elements set in the console's bitmap font (the 404 page). */
+export const CONSOLE_CLASS = 'f-console';
+/** Text a page script may write into an element, listed on it, so the element's font has it. */
+export const SCRIPT_TEXT_ATTR = 'data-script-text';
 /** Paragraphs whose first letter is a drop cap in the semibold font (::first-letter in CSS). */
 export const INITIAL_CLASS = 'has-initial';
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
@@ -94,16 +98,31 @@ export function collectPageText(html: string): PageText {
       if (it) out.math.add(it);
     }
   };
-  const walk = (node: Node, heavy: boolean, italic: boolean, mode: 'text' | 'mono' | 'math' = 'text') => {
+  // The console font draws Latin text; anything else falls through to the code fonts.
+  const addConsole = (text: string) => {
+    for (const ch of text) {
+      if (CONTROL_SPACE.test(ch)) continue;
+      if (isLatin(ch.codePointAt(0)!)) out.console.add(ch);
+      else if (isCjk(ch)) out['mono-cjk'].add(ch);
+    }
+  };
+  const walk = (node: Node, heavy: boolean, italic: boolean, mode: 'text' | 'mono' | 'math' | 'console' = 'text') => {
     if (node.type === TEXT_NODE) {
       const text = decode(node.value);
+      if (mode === 'console') return addConsole(text);
       if (mode === 'mono') return addMono(text, italic);
       if (mode === 'math') return addMath(text, false);
       return add(text, heavy, italic);
     }
     if (node.type === ELEMENT_NODE) {
       if (SKIP.has(node.name)) return;
+      if (/(^|\s)f-console(\s|$)/.test(String(node.attributes?.class ?? ''))) mode = 'console';
       if (mode === 'text' && (MONO_TAGS.has(node.name) || /(^|\s)f-mono(\s|$)/.test(String(node.attributes?.class ?? '')))) { mode = 'mono'; italic = false; }
+      const scripted = node.attributes?.[SCRIPT_TEXT_ATTR];
+      if (typeof scripted === 'string') {
+        const t = decode(scripted);
+        if (mode === 'console') addConsole(t); else if (mode === 'mono') addMono(t, italic); else add(t, heavy, italic);
+      }
       if (mode === 'mono' && /font-style:\s*italic/.test(node.attributes?.style ?? '')) italic = true;
       if (node.name === 'math') mode = 'math';
       // The radical sign is drawn by the browser from the font, not written in the page.
