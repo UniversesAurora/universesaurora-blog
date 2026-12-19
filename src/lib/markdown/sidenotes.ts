@@ -1,13 +1,10 @@
 // Footnotes also appear as sidenotes: a copy of each note is placed right after its reference,
 // and on wide screens CSS moves it into the margin beside the line (and hides the list of notes
 // at the end). On narrow screens the copies stay hidden and the list at the end is used.
-//
-// The list has a heading for screen readers only, so it is just a rule and the notes. A post may
-// end with a heading of its own for them (`# 参考` followed by nothing but the notes): that heading
-// would be left empty, at the end of the text and in the contents, on wide screens where the list
-// is hidden. So it becomes the list's heading, shown above the notes, and leaves the text.
+// That list is the text's back matter, under a heading the site gives it (注释, astro.config):
+// shown, not numbered as a section, and the last entry of the contents (Toc.astro) wherever the
+// list is shown. Posts write no heading of their own for their notes.
 import { defineHastPlugin } from 'satteri';
-import { latinRuns } from '../latin.ts';
 
 const kids = (n: any): any[] => n.children ?? [];
 const isEl = (n: any, tag?: string) => n?.type === 'element' && (!tag || n.tagName === tag);
@@ -22,21 +19,11 @@ function* walk(n: any): Generator<any> {
 export const sidenotes = defineHastPlugin({
   name: 'sidenotes',
   after(root, ctx) {
-    const top = kids(root);
-    const list = top.findIndex((n) => isEl(n, 'section') && prop(n, 'dataFootnotes', 'data-footnotes') !== undefined);
-    if (list > 0) {
-      let i = list - 1;
-      while (i >= 0 && top[i].type === 'text' && !top[i].value.trim()) i--;
-      const own = top[i];
-      const label = kids(top[list]).find((c) => isEl(c, 'h2'));
-      if (own && /^h[2-6]$/.test(own.tagName ?? '') && label) {
-        const title = ctx.textContent(own).trim();
-        ctx.removeNode(own);
-        ctx.replaceNode(label, {
-          ...label,
-          properties: Object.fromEntries(Object.entries(label.properties ?? {}).filter(([k]) => k !== 'className' && k !== 'class')),
-          children: latinRuns(title).map((r) => (r.latin ? { type: 'element', tagName: 'span', properties: { lang: 'en' }, children: [{ type: 'text', value: r.text }] } : { type: 'text', value: r.text })),
-        });
+    // The list's heading comes marked for screen readers only; here it is shown.
+    for (const n of walk(root)) {
+      if (isEl(n, 'h2') && prop(n, 'id') === 'footnote-label') {
+        const { className, class: _, ...properties } = n.properties ?? {};
+        ctx.replaceNode(n, { ...n, properties });
       }
     }
     // The back links say ↩, which none of the site's fonts has and iOS draws as an emoji.
