@@ -22,7 +22,7 @@ let fontsPromise: ReturnType<typeof loadFonts> | undefined;
 async function loadFonts() {
   const posts = await getPosts();
   const text = [SITE.title, SITE.description, SITE.motto, 'fusionphoenix.org', '0123456789 年月日约分钟读完·#',
-    ...posts.flatMap((p) => [p.data.title, p.data.category ?? '', ...p.data.tags])].join('');
+    ...posts.flatMap((p) => [p.data.title, p.data.subtitle ?? '', p.data.category ?? '', ...p.data.tags])].join('');
   // Satori reads static TrueType fonts: pin the variable axes and keep only the card text.
   const cut = async (id: string, axes: Record<string, number>) => {
     const font = FONTS.find((f) => f.id === id)!;
@@ -96,7 +96,10 @@ export async function postCard(post: Post): Promise<{ data: Uint8Array; type: st
   const number = i < 0 ? '' : postNumber(posts, i);
   const cover = await coverOf(post);
   const room = W - (cover ? 64 + W - PHOTO_LEFT + 56 : 160);
-  const title = cover ? titleLines(post.data.title, room, [64, 58, 56]) : titleLines(post.data.title);
+  // A subtitle is broken the same way, one line if it fits; the title gives up a little size for it.
+  const { subtitle } = post.data;
+  const title = titleLines(post.data.title, room, cover ? (subtitle ? [58, 52, 50] : [64, 58, 56]) : subtitle ? [76, 66, 60] : [84, 72, 66]);
+  const deck = subtitle ? titleLines(subtitle, room, cover ? [30, 28, 28] : [34, 30, 30]) : undefined;
   const picture = cover ? el('img', { position: 'absolute', top: 0, left: PHOTO_LEFT, width: W - PHOTO_LEFT, height: H }) : undefined;
   if (picture) {
     // The strip cut from the picture as the front page crops it, at the card's own size.
@@ -113,6 +116,8 @@ export async function postCard(post: Post): Promise<{ data: Uint8Array; type: st
       ...(number ? [el('div', { fontSize: cover ? 96 : 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
       el('div', { alignItems: 'baseline', gap: 26, fontSize: cover ? 26 : 30, color: C.accent, fontWeight: 600 }, ...[...(post.data.category ? [tag(post.data.category)] : []), ...post.data.tags.map((t) => tag(post.data.category ? `#${t}` : t, C.soft))].slice(0, cover ? 3 : 4))),
     el('div', { flexDirection: 'column', fontSize: title.size, fontWeight: 600, lineHeight: 1.3 }, ...title.lines.map((line) => el('div', {}, line))),
+    // The subtitle under it in the body's face, as on the page.
+    ...(deck ? [el('div', { flexDirection: 'column', marginTop: 16, fontSize: deck.size, lineHeight: 1.45, color: C.soft, fontFamily: 'Latin, Body', fontWeight: 400 }, ...deck.lines.map((line) => el('div', {}, line)))] : []),
   ], [
     el('div', {}, cover ? formatDate(post.data.date) : `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
     el('div', { fontFamily: 'Latin, Heavy', fontWeight: 600, color: C.ink }, SITE.author),

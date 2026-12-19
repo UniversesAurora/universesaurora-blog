@@ -40,11 +40,12 @@ const coverLink = cover?.credit ? /\s*(https?:\/\/\S+)$/.exec(cover.credit) : nu
 const changed = updated && formatDate(updated) !== formatDate(date) ? updated : undefined;
 // Comments are the repository's Discussions, one per post, titled as the old site's pages were.
 const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
+const minutes = readingMinutes(post);
 ---
 <Base title={title} description={excerpt(post)} type="article" section="posts" image={cardUrl(post)} published={date} modified={updated}>
   <div class="progress" aria-hidden="true"></div>
   {/* Search covers the posts; on the preview site the drafts too, so it can be tried there with the test pages. */}
-  <article {...(post.data.draft && !SITE.preview ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
+  <article data-minutes={minutes} {...(post.data.draft && !SITE.preview ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
       {/* The post's number beside its category and tags, as in the front page's columns. */}
       <div class="article-top" data-pagefind-ignore>
@@ -52,7 +53,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
         <p class="kicker f-heavy"><PostLabels post={post} /></p>
       </div>
       <h1 style={titleTransition(post.id)}>{title}</h1>
-      <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
+      {post.data.subtitle && <p class="subtitle">{post.data.subtitle}</p>}
+      <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{minutes}</span> 分钟读完</span></p>
     </header>
     {cover && (
       <figure class="cover" data-pagefind-ignore style={`--r: ${(cover.width / cover.height).toFixed(4)}`}>
@@ -69,7 +71,15 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
       </figure>
     )}
     <div class="article-body">
-      {showToc && <Toc headings={toc} side />}
+      {/* Under the contents beside the text, how far the reader is and how long is left (script below). */}
+      {showToc && (
+        <Toc headings={toc} side>
+          <div class="reading" aria-hidden="true">
+            <p class="toc-title f-heavy">进度</p>
+            <p class="reading-now"><span>0%</span><span>约 <span class="oldstyle">{minutes}</span> 分钟读完</span></p>
+          </div>
+        </Toc>
+      )}
       {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
       <div class="prose">
         <Content />
@@ -94,7 +104,7 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
     <>
       <button type="button" class="toc-fab" aria-haspopup="dialog" aria-label="目录"><span aria-hidden="true">§</span><span class="toc-fab-n" aria-hidden="true"></span></button>
       <dialog class="toc-sheet" aria-label="目录">
-        <div class="toc-sheet-head"><p class="f-heavy">目录</p><button type="button" class="toc-close" aria-label="关闭目录"></button></div>
+        <div class="toc-sheet-head"><p class="f-heavy">目录</p><p class="reading-now" aria-hidden="true"></p><button type="button" class="toc-close" aria-label="关闭目录"></button></div>
         <Toc headings={toc} />
       </dialog>
     </>
@@ -636,6 +646,8 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           box: nav.classList.contains('toc-side') ? nav : nav.closest('.toc-sheet') };
       });
       var top = document.querySelector('.toc-inline'), end = document.querySelector('.colophon');
+      var prose = document.querySelector('.prose'), readouts = document.querySelectorAll('.reading-now');
+      var total = +document.querySelector('article').dataset.minutes || 1, said = '';
       var update = function () {
         var current = null;
         for (var i = 0; i < heads.length && heads[i].getBoundingClientRect().top < innerHeight * 0.3; i++) current = heads[i];
@@ -664,10 +676,24 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
           // Keep the current entry in view when the contents scroll on their own.
           if (b.box && b.box.scrollHeight > b.box.clientHeight) {
             var br = b.box.getBoundingClientRect(), r = on.getBoundingClientRect();
-            if (r.top < br.top + br.height * .15 || r.bottom > br.bottom)
+            var foot = b.nav.querySelector('.reading');
+            if (r.top < br.top + br.height * .15 || r.bottom > br.bottom - (foot ? foot.offsetHeight : 0))
               b.box.scrollBy({ top: r.top - br.top - br.height / 3, behavior: 'smooth' });
           }
         });
+        // How far into the text the middle of the screen is, and the minutes left at that pace.
+        if (prose) {
+          var pr = prose.getBoundingClientRect();
+          var done = Math.min(1, Math.max(0, (innerHeight / 2 - pr.top) / pr.height));
+          var left = Math.ceil(total * (1 - done));
+          var says = done >= 1 ? '读完了' : done <= 0 ? '约 ' + total + ' 分钟读完' : '还剩约 ' + left + ' 分钟';
+          if (says !== said) {
+            said = says;
+            readouts.forEach(function (o) {
+              o.innerHTML = '<span class="oldstyle">' + Math.floor(done * 100) + '%</span><span>' + says.replace(/\d+/, '<span class="oldstyle">$&</span>') + '</span>';
+            });
+          } else readouts.forEach(function (o) { o.firstChild.textContent = Math.floor(done * 100) + '%' });
+        }
         if (fab) {
           // The tab shows the number of the section being read, and only between the contents at
           // the top and the end of the text.
