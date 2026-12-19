@@ -1,7 +1,8 @@
 ---
 // One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
-// page, grouped by year and set like the front page's contents: number (in the colour of the
-// season it was written in, its name under the first number of each season), title, a dotted
+// page, grouped by year, and within a year each season's posts under a line with a small drawing
+// of the season and its name (on a wide screen the drawings sit on a winding line down the
+// margin, a timeline). Each post set like the front page's contents: number, title, a dotted
 // leader, the date; the category and tags under the title. On top, a switch between the
 // categories and the tags, and under it a bar of them, each linking to its own list; links to the newer and older
 // pages close the list. Plain links; the one script switches the bars and folds a bar longer than
@@ -9,6 +10,7 @@
 import Base from '../layouts/Base.astro';
 import Mixed from './Mixed.astro';
 import PostLabels from './PostLabels.astro';
+import SeasonIcon from './SeasonIcon.astro';
 import { seasonOf, SEASON_NAME } from '../lib/season.ts';
 import { getPosts, formatMonthDay, yearOf, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, categoryCounts, type Filter, type Post } from '../lib/posts.ts';
 
@@ -123,18 +125,18 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
       });
     })();
   </script>
+  <div class="timeline">
   {[...years].map(([year, list]) => (
     <section class="year" aria-label={`${year} 年`}>
       <h2 class="year-label oldstyle">{year}</h2>
       <ol>
         {list.map((p, i) => {
-          // Each number in its season's colour; the season named under the first of a run.
           const season = seasonOf(p.data.date);
           const first = i === 0 || seasonOf(list[i - 1].data.date) !== season;
-          return (
+          return (<>
+          {first && <li class="season-head" aria-hidden="true"><SeasonIcon season={season} /><span class="season-name f-heavy">{SEASON_NAME[season]}</span></li>}
           <li class="entry">
-            <span class={`post-no entry-no season-${season}`} aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
-            {first && <span class={`entry-season f-heavy season-${season}`} aria-hidden="true">{SEASON_NAME[season]}</span>}
+            <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
             <div class="entry-line">
               <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
               <span class="leader" aria-hidden="true"></span>
@@ -142,11 +144,12 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
             </div>
             <p class="kicker f-heavy"><PostLabels post={p} /></p>
           </li>
-          );
+          </>);
         })}
       </ol>
     </section>
   ))}
+  </div>
   {pages > 1 && (
     <nav class="page-nav f-heavy" aria-label="分页">
       {page > 1 ? <a class="page-step" href={listUrl(filter, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
