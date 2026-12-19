@@ -92,33 +92,33 @@ a { color: inherit; }
  * - in navigation and titles, no line until pointed at, then one grows in from the left
  *   (the page's own entry in the menu keeps its line).
  */
-:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]) {
+:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref], .sidenote-number) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
   transition: color .25s, text-decoration-color .25s, text-decoration-thickness .25s;
 }
-:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):focus-visible {
+:is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref], .sidenote-number):focus-visible {
   color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
 }
 @media (hover: hover) {
-  :is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref]):hover {
+  :is(.prose, .colophon, .footnotes, .sidenote, .search-results p) a:not(.anchor, .links a, .hit, .tweet-head a, .tweet-foot a, a.tweet-link, [data-footnote-ref], [data-footnote-backref], .sidenote-number):hover {
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
-:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a) {
+:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a, .sidenote-number) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
 }
-:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):focus-visible,
+:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .sidenote-number):focus-visible,
 a:focus-visible > :is(.entry-title > span, .pager a > span, .links .name),
 a.entry-title:focus-visible > span {
   color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
 }
 @media (hover: hover) {
-  :is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a):hover,
+  :is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .more a, .not-found nav a, .sidenote-number):hover,
   a:hover > :is(.entry-title > span, .pager a > span, .links .name),
   a.entry-title:hover > span {
     color: var(--accent); background-size: calc(100% - var(--trail, 0em)) 1px;
@@ -1254,7 +1254,9 @@ math { font-family: var(--font-math); font-size: 1.05em; }
   font-family: var(--font-text); font-size: .8em;
   color: var(--accent);
   padding-inline: .1em;
+  transition: background-color .2s;
 }
+[data-footnote-ref]:target { background: var(--glow); }
 [data-footnote-ref]::before { content: '['; }
 [data-footnote-ref]::after { content: ']'; }
 .sidenote { display: var(--sidenotes, none); }
@@ -1280,10 +1282,15 @@ math { font-family: var(--font-math); font-size: 1.05em; }
   }
   .sidenote-number { color: var(--accent); font-variant-numeric: oldstyle-nums; margin-right: .2em; }
   .sidenote-number::after { content: '.'; }
-  /* Pointing at a note's mark lights up the note beside it. */
-  sup:has([data-footnote-ref]:focus-visible) + .sidenote { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+  /* Pointing at a note's mark lights up the note beside it, and pointing at the note's number
+     (a link back to the mark) lights up both. */
+  sup:has([data-footnote-ref]:focus-visible) + .sidenote,
+  .sidenote:has(.sidenote-number:focus-visible) { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+  sup:has(+ .sidenote .sidenote-number:focus-visible) [data-footnote-ref] { background: var(--glow); }
   @media (hover: hover) {
-    sup:has([data-footnote-ref]:hover) + .sidenote { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+    sup:has([data-footnote-ref]:hover) + .sidenote,
+    .sidenote:has(.sidenote-number:hover) { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+    sup:has(+ .sidenote .sidenote-number:hover) [data-footnote-ref] { background: var(--glow); }
   }
 }
 
@@ -1454,7 +1461,7 @@ mark.search-hit { background: var(--glow); color: var(--ink); }
   :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
   :is(a, button, summary):active { transition-duration: 0s; }
   a:active, a:active > span, a:active .contents-title { color: var(--accent); }
-  a:not(.anchor, .entry-title, .pager a, .links a, [data-footnote-ref], [data-footnote-backref]):active { text-decoration-color: var(--accent); }
+  a:not(.anchor, .entry-title, .pager a, .links a, [data-footnote-ref], [data-footnote-backref], .sidenote-number):active { text-decoration-color: var(--accent); }
   :is(.copy, .code-wrap, .unfold, .toc-twisty, .tag-filter a):active { color: var(--accent); background: color-mix(in oklab, var(--glow) 45%, transparent); }
   .toc-close:active { background: var(--accent); }
   .dog-ear:active { --size: 2.6rem; }
