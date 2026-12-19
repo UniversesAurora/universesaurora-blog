@@ -49,6 +49,9 @@ html {
   /* Faint paper grain, drawn by the browser from a few bytes of SVG. */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   scroll-padding-top: 2rem;
+  /* Room for the scrollbar is kept on short pages too, so going between a long page and a short
+     one (all posts and a tag's few) does not shift everything sideways. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -427,9 +430,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .filters { margin-bottom: 2.5rem; }
 .tag-filter { display: flex; flex-wrap: wrap; gap: .5rem .6rem; font-size: .95rem; }
 /* With the page's script the two bars lie in one place, as tall as the taller, and the chosen one
-   fades in while the other fades out. */
-.filters.stacked { display: grid; }
-.filters.stacked > .tag-filter { grid-area: 1 / 1; align-content: start; transition: opacity .4s ease, visibility .4s; }
+   fades in while the other fades out. They are added together rather than one laid over the
+   other (as a browser's own page transitions do), so where both have the same thing (「全部」,
+   the same place in both) it stays exactly as it was instead of going pale halfway. */
+.filters.stacked { display: grid; isolation: isolate; }
+.filters.stacked > .tag-filter { grid-area: 1 / 1; align-content: start; mix-blend-mode: plus-lighter; transition: opacity .4s ease, visibility .4s; }
 .filters.stacked > .tag-filter:not(.shown) { opacity: 0; visibility: hidden; }
 .tag-filter a {
   text-decoration: none; padding: .1em .75em; border: 1px solid var(--rule); border-radius: 2em;
@@ -487,9 +492,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .year { display: grid; gap: 0 2rem; margin-bottom: 3rem; }
 @media (min-width: 48rem) {
   .year { grid-template-columns: 7rem 1fr; }
-  .year-label { position: sticky; top: 1.5rem; align-self: start; }
+  /* The year stands on the same baseline as its first post's title. */
+  .year-label, .year ol { align-self: baseline; }
+  .year-label { position: sticky; top: 1.5rem; }
 }
-.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); margin-top: .35rem; }
+.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
 .year ol { list-style: none; margin: 0; padding: 0; }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
