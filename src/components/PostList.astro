@@ -1,7 +1,7 @@
 ---
 // One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
-// page, grouped by year (each season's start noted in the margin) and set like the front page's
-// contents: number, title, a dotted leader, the date; the category and tags under the title. On top, a switch between the categories and the
+// page, grouped by year and set like the front page's contents: number, title, a dotted leader,
+// the date and its season; the category and tags under the title. On top, a switch between the categories and the
 // tags, and under it a bar of them, each linking to its own list; links to the newer and older
 // pages close the list. Plain links; the one script switches the bars and folds a bar longer than
 // two lines.
@@ -127,18 +127,15 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
     <section class="year" aria-label={`${year} 年`}>
       <h2 class="year-label oldstyle">{year}</h2>
       <ol>
-        {list.map((p, i) => {
-          // The season, in the margin, where it changes within the year: a note, not a heading.
+        {list.map((p) => {
           const season = seasonOf(p.data.date);
-          const mark = i === 0 || seasonOf(list[i - 1].data.date) !== season;
           return (
           <li class="entry">
-            {mark && <span class={`entry-season f-heavy season-${season}`} aria-hidden="true">{SEASON_NAME[season]}</span>}
             <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
             <div class="entry-line">
               <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
               <span class="leader" aria-hidden="true"></span>
-              <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
+              <span class="entry-date"><time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time><span class={`date-season season-${season}`}>{SEASON_NAME[season]}</span></span>
             </div>
             <p class="kicker f-heavy"><PostLabels post={p} /></p>
           </li>
