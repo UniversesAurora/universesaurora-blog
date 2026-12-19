@@ -485,38 +485,35 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .page-nav.arrows-only .page-step span { font-size: .95rem; }
 
 /*
- * Years divide the list, with no rule of their own (the page's head already has one): the year
- * in large grey figures, which on a wide screen stays at the top of the screen beside its posts
- * while they scroll by, until the next year's takes its place.
+ * The list is a timeline. One fine line runs down the page; each year is a ring on it, with the
+ * year in large grey figures just left of it, level with its first title; within the year each
+ * run of posts from one season (src/lib/season.ts) starts at a small dot in the season's colour,
+ * with the season's name, small, beside it (after the year for the year's first run). The year is
+ * the axis, the season a lighter mark along it. On a phone the line runs down the left edge, the
+ * marks heading their posts.
  */
-.year { display: grid; gap: 0 2rem; margin-bottom: 3rem; }
-@media (min-width: 48rem) {
-  .year { grid-template-columns: 7rem 1fr; }
-  /* The year stands on the same baseline as its first post's title. */
-  .year-label, .seasons { align-self: baseline; }
-  .year-label { position: sticky; top: 1.5rem; }
-}
+.timeline { --label: 7.5rem; --gutter: 1.6rem; position: relative; }
+.timeline::before { content: ''; position: absolute; width: 1px; bottom: .8rem; background: var(--rule); }
+.year { margin-bottom: 2.5rem; }
+.year:last-child { margin-bottom: 0; }
+.run-label { display: flex; align-items: baseline; gap: .55rem; }
 .year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
+.season-name { font-size: .9rem; letter-spacing: .1em; }
+/* The year's ring and the season's dot take the same width, so both sit centred on the line. */
+.node { flex: none; box-sizing: border-box; width: 7px; height: 7px; margin: 0 2px .32rem; border-radius: 50%; background: currentColor; }
+.node.node-year { width: 11px; height: 11px; margin: 0 0 .26rem; border: 1.5px solid var(--soft); background: var(--paper); }
+.season-run:not(:last-child) .entry:last-child { border-bottom: 1px solid var(--rule); }
 .year ol { list-style: none; margin: 0; padding: 0; }
-/*
- * Within a year the posts of one season (src/lib/season.ts) hang together: the season's name,
- * once, in its colour, level with the first title, and under it a fine thread of the same colour
- * running down beside the rest and fading out at the last, like a ribbon marking a stretch of a diary.
- * Between seasons a little air instead of a rule. On a phone, with no room beside the posts, the
- * name heads its posts, the thread running off to the right.
- */
-.season-run + .season-run { margin-top: 1.2rem; }
-.season-mark { display: flex; align-items: center; letter-spacing: 0; }
-.season-mark::after { content: ''; opacity: .55; }
-@media (min-width: 40rem) {
-  .season-run { display: grid; grid-template-columns: auto 1fr; column-gap: 2rem; }
-  /* As tall as its posts; the name in a line like their titles', so the two share a baseline. */
-  .season-mark { flex-direction: column; padding-block: .8rem .3rem; font-size: 1.05em; }
-  .season-mark::after { flex: 1; width: 1px; margin-top: .4rem; background: linear-gradient(currentColor 60%, transparent); }
+@media (min-width: 48rem) {
+  .season-run { display: grid; grid-template-columns: var(--label) 1fr; column-gap: var(--gutter); align-items: baseline; }
+  .run-label { justify-content: flex-end; }
+  .timeline::before { left: calc(var(--label) - 6px); top: 2.2rem; }
 }
-@media (max-width: 40rem) {
-  .season-mark { gap: .8rem; padding-top: .9rem; font-size: 1.05rem; }
-  .season-mark::after { flex: 1; height: 1px; background: linear-gradient(to right, currentColor, transparent); }
+@media (max-width: 48rem) {
+  .season-run { padding-left: 1.6rem; }
+  .run-label { margin-left: -1.6rem; padding-top: .6rem; }
+  .node { order: -1; margin-right: .55rem; }
+  .timeline::before { left: 5px; top: 2.3rem; }
 }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
