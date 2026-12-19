@@ -486,30 +486,46 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 /*
  * Years divide the list, with no rule of their own (the page's head already has one): the year
- * in large grey figures, level with its first title, which on a wide screen stays at the top of
- * the screen beside its posts while they scroll by, until the next year's takes its place.
+ * in large grey figures, which on a wide screen stays at the top of the screen beside its posts
+ * while they scroll by, until the next year's takes its place.
  */
 .year { display: grid; gap: 0 2rem; margin-bottom: 3rem; }
-@media (min-width: 48rem) {
-  .year { grid-template-columns: 7rem 1fr; }
-  .year-label, .year ol { align-self: baseline; }
-  .year-label { position: sticky; top: 1.5rem; }
-}
 .year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
 .year ol { list-style: none; margin: 0; padding: 0; }
 /*
- * The season a post was written in (src/lib/season.ts) colours its number, so the posts of one
- * season read as a stretch of one colour down the list, without breaking it; the season's name,
- * small, under the first number of each stretch says which.
+ * Within a year each season's posts (src/lib/season.ts) start under a short line of their own: a
+ * small drawing of the season in its colour (SeasonIcon.astro) and its name in grey, close to
+ * the posts it heads, with no rule above it.
  */
-.post-no.season-spring { color: var(--spring); }
-.post-no.season-summer { color: var(--summer); }
-.post-no.season-autumn { color: var(--autumn); }
-.post-no.season-winter { color: var(--winter); }
-.entry-season { grid-area: season; font-size: .9rem; letter-spacing: .14em; line-height: 1.6; }
+.season-head { display: flex; align-items: center; gap: .45rem; padding-top: 1rem; font-size: .9rem; line-height: 1.6; color: var(--soft); }
+.year ol > .season-head:first-child { padding-top: .5rem; }
+.season-name { letter-spacing: .14em; }
+.entry:has(+ .season-head) { border-bottom: 0; }
+.season-icon { flex: none; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--paper); }
+.season-icon svg { width: .95rem; height: .95rem; }
+/*
+ * On a wide screen a timeline runs down the margin between the years and the posts: one hairline,
+ * gently winding, in the colour of the rules, with each season's drawing sitting on it (on a
+ * disc of paper, so the line passes behind) level with the season's name. Decoration, so it stays
+ * faint; on a phone there is no room for it and the drawings stay beside the names.
+ */
+@media (min-width: 48rem) {
+  .timeline { --gutter: 2.8rem; position: relative; }
+  .year { grid-template-columns: 7rem 1fr; column-gap: var(--gutter); }
+  .year-label, .year ol { align-self: baseline; }
+  .year-label { position: sticky; top: 1.5rem; }
+  .year ol > .season-head:first-child { padding-top: 0; }
+  .timeline::before {
+    content: ''; position: absolute; top: .7rem; bottom: 1rem; width: 12px;
+    left: calc(7rem + var(--gutter) / 2 - 6px); background: var(--rule);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='56'%3E%3Cpath d='M6 0C10 9 10 19 6 28S2 47 6 56' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") repeat-y center top / 12px 56px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='56'%3E%3Cpath d='M6 0C10 9 10 19 6 28S2 47 6 56' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") repeat-y center top / 12px 56px;
+  }
+  /* The drawing moves out into the margin, centred on the line; the name keeps the posts' edge. */
+  .season-head .season-icon { position: relative; left: calc(var(--gutter) / -2 - .65rem); margin-right: -1.75rem; }
+}
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
-  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' 'season tags';
+  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
   align-items: baseline; gap: .15rem 1rem;
   padding-block: .8rem; border-bottom: 1px solid var(--rule);
 }
@@ -521,7 +537,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .entry .kicker { grid-area: tags; }
 /* On a phone the title takes the whole line, and the date moves to the end of the tags. */
 @media (max-width: 40rem) {
-  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' 'season tags date'; column-gap: .8rem; }
+  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' '. tags date'; column-gap: .8rem; }
   .entry-line { display: contents; }
   .entry-title { grid-area: title; }
   .entry-date { grid-area: date; }
