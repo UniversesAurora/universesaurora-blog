@@ -1,7 +1,8 @@
 ---
 // One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
-// page, grouped by year and, within a year, by season: the season's name once, a thread in its
-// colour running down beside its posts. Each post set like the front page's contents: number,
+// page, on a timeline: one line down the page, each year a ring on it with the year beside it,
+// each run of a season's posts within the year a dot in its colour with its name. Each post set
+// like the front page's contents: number,
 // title, a dotted leader, the date; the category and tags under the title. On top, a switch between the categories and the
 // tags, and under it a bar of them, each linking to its own list; links to the newer and older
 // pages close the list. Plain links; the one script switches the bars and folds a bar longer than
@@ -130,15 +131,19 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
       });
     })();
   </script>
+  <div class="timeline">
   {[...years].map(([year, list]) => (
     <section class="year" aria-label={`${year} 年`}>
-      <h2 class="year-label oldstyle">{year}</h2>
-      <div class="seasons">
-        {runs(list).map(({ season, posts: run }) => (
+      {runs(list).map(({ season, posts: run }, k) => (
       <div class="season-run">
-        <span class={`season-mark f-heavy season-${season}`} aria-hidden="true">{SEASON_NAME[season]}</span>
-      <ol>
-        {run.map((p) => (
+        {/* Left of the line: the year (over its first run) and the season; on the line, a node. */}
+        <div class="run-label">
+          {k === 0 && <h2 class="year-label oldstyle">{year}</h2>}
+          <span class={`season-name season-${season}`} aria-hidden="true">{SEASON_NAME[season]}</span>
+          <span class={`node season-${season}${k === 0 ? ' node-year' : ''}`} aria-hidden="true"></span>
+        </div>
+        <ol>
+          {run.map((p) => (
           <li class="entry">
             <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
             <div class="entry-line">
@@ -148,13 +153,13 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
             </div>
             <p class="kicker f-heavy"><PostLabels post={p} /></p>
           </li>
-        ))}
-      </ol>
+          ))}
+        </ol>
       </div>
-        ))}
-      </div>
+      ))}
     </section>
   ))}
+  </div>
   {pages > 1 && (
     <nav class="page-nav f-heavy" aria-label="分页">
       {page > 1 ? <a class="page-step" href={listUrl(filter, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
