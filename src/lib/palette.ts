@@ -20,16 +20,23 @@ export interface Palette {
   tip: string;
   warn: string;
   danger: string;
+  /** The seasons a post was written in (src/lib/season.ts): new leaves, a warm dusk, ripe grain, a cold sky. */
+  spring: string;
+  summer: string;
+  autumn: string;
+  winter: string;
 }
 
 export const LIGHT: Palette = {
   paper: '#f4eee2', paperDeep: '#ebe3d3', ink: '#2a2330', soft: '#5d5363', accent: '#7a3b6c',
   rule: '#dbd0c4', codeBg: '#ece4d7', glow: '#eadcec', tip: '#3d6b45', warn: '#875811', danger: '#a3302f',
+  spring: '#4b6f3f', summer: '#a8472f', autumn: '#855b14', winter: '#4a6987',
 };
 
 export const DARK: Palette = {
   paper: '#1c1a1d', paperDeep: '#232026', ink: '#e6dfe6', soft: '#aa9fab', accent: '#d39bc5',
   rule: '#3c3640', codeBg: '#262328', glow: '#47324a', tip: '#93c49d', warn: '#e2b76a', danger: '#f08f86',
+  spring: '#9cc48b', summer: '#ef9b80', autumn: '#dcb06a', winter: '#9cb8d6',
 };
 
 /** paperDeep → --paper-deep */
