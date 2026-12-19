@@ -1409,7 +1409,8 @@ math { font-family: var(--font-math); font-size: 1.05em; }
   padding-inline: .1em;
   transition: background-color .2s;
 }
-[data-footnote-ref]:target { background: var(--glow); }
+/* .lit: the mark or note a footnote link went to (the script in posts/[id].astro). */
+[data-footnote-ref].lit { background: var(--glow); }
 [data-footnote-ref]::before { content: '['; }
 [data-footnote-ref]::after { content: ']'; }
 .sidenote { display: var(--sidenotes, none); }
@@ -1431,7 +1432,7 @@ math { font-family: var(--font-math); font-size: 1.05em; }
 }
 .footnotes li::before { content: counter(note) '.'; color: var(--accent); font-variant-numeric: oldstyle-nums; }
 .footnotes li > * { grid-column: 2; }
-.footnotes li:target { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
+.footnotes li.lit { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
 .footnotes p::after { content: none !important; }
 [data-footnote-backref] { text-decoration: none !important; margin-left: .3em; }
 
@@ -1449,6 +1450,7 @@ math { font-family: var(--font-math); font-size: 1.05em; }
   .sidenote-number::after { content: '.'; }
   /* Pointing at a note's mark lights up the note beside it, and pointing at the note's number
      (a link back to the mark) lights up both. */
+  .sidenote.lit,
   sup:has([data-footnote-ref]:focus-visible) + .sidenote,
   .sidenote:has(.sidenote-number:focus-visible) { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
   sup:has(+ .sidenote .sidenote-number:focus-visible) [data-footnote-ref] { background: var(--glow); }
