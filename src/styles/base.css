@@ -901,14 +901,21 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 
 .prose mark { background: var(--glow); color: inherit; padding-inline: .1em; }
 
-/* Inline code and code blocks. */
+/* Code blocks and keys a size down; inline code, which sits in the text, has its own size below. */
 code, kbd, samp, pre { font-family: var(--font-mono); font-size: .8em; }
 kbd {
   padding: .05em .4em; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px;
   background: var(--paper); font-size: .75em; white-space: nowrap;
 }
 abbr[title] { text-decoration: underline dotted var(--soft); text-underline-offset: .25em; cursor: help; }
+/*
+ * Inline code is part of the sentence, so it is sized to the text rather than to code blocks: at
+ * .9em its lower-case letters come close to the serif's, and its tinted box is centred on the
+ * Chinese characters and brackets around it (at .8em it sat about a pixel low, as if sinking
+ * inside （…）). No vertical nudge: it keeps the baseline of the Latin text beside it.
+ */
 :not(pre) > code {
+  font-size: .9em;
   padding: .12em .35em; border-radius: 3px;
   background: var(--code-bg);
   overflow-wrap: anywhere;
