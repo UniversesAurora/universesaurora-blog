@@ -1415,9 +1415,10 @@ math { font-family: var(--font-math); font-size: 1.05em; }
 .sidenote { display: var(--sidenotes, none); }
 @media (min-width: 66rem) { .no-toc { --sidenotes: block; --footnotes: none; } }
 @media (min-width: 99rem) { article { --sidenotes: block; --footnotes: none; } }
-/* No rule above the notes: the end mark closes the text, and the tracked 注释 and the space set
-   them apart; the one rule at the end is the colophon's. */
+/* Above the notes, a book's footnote rule: a short line at the left, not the full-width rule
+   of the colophon just below. */
 .footnotes { display: var(--footnotes, block); margin-top: 4.5rem; font-size: .85em; color: var(--soft); }
+.footnotes::before { content: ''; display: block; width: 5em; margin-bottom: 1.1rem; border-top: 1px solid var(--rule); }
 .footnotes h2 { font-size: .875rem; letter-spacing: .2em; margin: 0 0 .8rem; color: var(--soft); }
 .footnotes ol { padding-left: 1.5em; }
 .footnotes li::marker { font-variant-numeric: oldstyle-nums; }
