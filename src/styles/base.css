@@ -57,6 +57,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Jumps within the page (the contents, footnotes, back to the top) scroll there rather than cut,
+   unless the reader asks for less motion. Scripts that must not animate say behavior: 'instant'. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 body {
   margin: 0;
   min-height: 100vh;
