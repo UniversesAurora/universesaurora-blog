@@ -8,6 +8,25 @@ import { coverOf } from '../lib/cover.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+// Feed readers show the notes at the end; the margin copies would repeat them. A note can hold
+// spans of its own, so each is cut out up to the </span> that closes it.
+const dropSidenotes = (html: string) => {
+  let out = '';
+  let at = 0;
+  for (let start; (start = html.indexOf('<span class="sidenote"', at)) !== -1; ) {
+    out += html.slice(at, start);
+    const tags = /<span[\s>]|<\/span>/g;
+    tags.lastIndex = start;
+    let depth = 0;
+    for (let m; (m = tags.exec(html)); ) {
+      depth += m[0] === '</span>' ? -1 : 1;
+      if (depth === 0) { at = tags.lastIndex; break; }
+    }
+    if (depth !== 0) return out + html.slice(start);
+  }
+  return out + html.slice(at);
+};
+
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
   const container = await AstroContainer.create();
@@ -18,9 +37,7 @@ export const GET: APIRoute = async ({ site }) => {
       // The cover, if any, opens the post in feed readers too.
       const cover = await coverOf(post);
       const top = cover ? `<figure><img src="${esc(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${esc(cover.alt)}">${cover.caption ? `<figcaption>${esc(cover.caption)}</figcaption>` : ''}</figure>` : '';
-      const html = (top + await container.renderToString(Content))
-        // Feed readers show the notes at the end; the margin copies would repeat them.
-        .replace(/<span class="sidenote"[\s\S]*?<\/span><\/span>|<span class="sidenote"[^>]*>[\s\S]*?<\/span>/g, '')
+      const html = dropSidenotes(top + await container.renderToString(Content))
         .replace(/(src|href)="(\/[^"]*)"/g, (_, attr, path) => `${attr}="${abs(path)}"`)
         .replace(/srcset="[^"]*"/g, '');
       const url = abs(postUrl(post.id));
