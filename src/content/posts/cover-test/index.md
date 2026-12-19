@@ -1,7 +1,8 @@
 ---
 title: 测试：带封面的文章
 date: 2026-12-12T21:00:00+08:00
-tags: [测试, 摄影]
+category: 测试
+tags: [摄影]
 description: 封面是一张横幅照片，带拍摄参数和图注。它是最新的一篇，所以在首页做头条，看封面在头条和文章页上的样子。只在本地和预览站生成。
 cover: https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/Canon%20PowerShot%20S95.jpg
 coverAlt: 秋天的池塘，岸边两座小石屋，水面倒映着树

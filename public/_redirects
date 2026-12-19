@@ -19,11 +19,30 @@
 /2022/05/28/preface/index.html /posts/preface/ 301
 /2022/05/28/preface /posts/preface/ 301
 
-# Tag and category pages open that tag's article list (a tag no post has any more is a 404).
+# Words that were both a tag and a category on the old site, and the categories that were tags on
+# this site from 2026-12-10 to 2026-12-19, are categories now (these lines come before the
+# general rules below, which would send them to a tag's list).
+/tags/逆向/ /posts/category/逆向/ 301
+/tags/逆向/* /posts/category/逆向/ 301
+/tags/内核/ /posts/category/内核/ 301
+/tags/内核/* /posts/category/内核/ 301
+/tags/随笔/ /posts/category/随笔/ 301
+/tags/随笔/* /posts/category/随笔/ 301
+/posts/tag/逆向/ /posts/category/逆向/ 301
+/posts/tag/逆向/* /posts/category/逆向/ 301
+/posts/tag/内核/ /posts/category/内核/ 301
+/posts/tag/内核/* /posts/category/内核/ 301
+/posts/tag/随笔/ /posts/category/随笔/ 301
+/posts/tag/随笔/* /posts/category/随笔/ 301
+/posts/tag/杂谈/ /posts/category/杂谈/ 301
+/posts/tag/杂谈/* /posts/category/杂谈/ 301
+
+# Tag and category pages open that tag's or category's article list (one no post has any more is
+# a 404).
 /tags/:tag/ /posts/tag/:tag/ 301
 /tags/:tag/* /posts/tag/:tag/ 301
-/categories/:tag/ /posts/tag/:tag/ 301
-/categories/:tag/* /posts/tag/:tag/ 301
+/categories/:c/ /posts/category/:c/ 301
+/categories/:c/* /posts/category/:c/ 301
 
 # Everything else.
 /about.html /about/ 301

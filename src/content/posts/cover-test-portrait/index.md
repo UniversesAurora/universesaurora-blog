@@ -1,7 +1,8 @@
 ---
 title: 测试：竖幅封面，借用别人的照片
 date: 2026-12-12T20:30:00+08:00
-tags: [测试, 摄影]
+category: 测试
+tags: [摄影]
 description: 竖的照片做封面，图注里注明出处。它不是最新的一篇，在首页只是一栏文字，不显示封面。只在本地和预览站生成。
 cover: https://cdn.pixabay.com/photo/2026/09/24/00/53/yaomuyu-nepal-10489603_1280.jpg
 coverAlt: 喜马拉雅山的雪峰

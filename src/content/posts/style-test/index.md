@@ -1,7 +1,8 @@
 ---
 title: 样式测试：正文里能出现的所有元素
 date: 2026-12-10T12:00:00+08:00
-tags: [测试, Markdown]
+category: 测试
+tags: [Markdown]
 description: 把文章里可能出现的元素都排一遍，用来检查样式。只在本地和预览站生成，正式站不会有这一页。
 draft: true
 ---

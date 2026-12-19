@@ -1,0 +1,12 @@
+---
+// The links above a post's title (inside a .kicker): its category, like a newspaper section, in
+// the accent colour, then its tags in grey. `tags` limits how many tags are shown.
+import Mixed from './Mixed.astro';
+import { categoryUrl, tagUrl, type Post } from '../lib/posts.ts';
+
+interface Props { post: Post; tags?: number }
+const { post, tags = Infinity } = Astro.props;
+const { category } = post.data;
+---
+{category && <a class="kicker-category" href={categoryUrl(category)}><Mixed text={category} /></a>}
+{post.data.tags.slice(0, tags).map((t) => <a class="kicker-tag" href={tagUrl(t)}><Mixed text={t} /></a>)}

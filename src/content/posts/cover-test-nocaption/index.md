@@ -1,7 +1,8 @@
 ---
 title: 测试：不写图注的封面
 date: 2026-12-12T20:00:00+08:00
-tags: [测试, 摄影]
+category: 测试
+tags: [摄影]
 description: 封面是一张航拍照片，不写图注，封面下面只有拍摄参数。只在本地和预览站生成。
 cover: https://raw.githubusercontent.com/drewnoakes/metadata-extractor-images/main/jpg/DJI%20Phantom%204%20%281%29.jpg
 coverAlt: 无人机从正上方拍的林间小路

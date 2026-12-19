@@ -3,9 +3,9 @@
 // 01; see postNumber), set large. The latest post leads on a tinted panel, the next three follow in columns, and
 // the rest are listed like a book's contents, with dotted leaders running to the date.
 import Base from '../layouts/Base.astro';
-import Mixed from '../components/Mixed.astro';
+import PostLabels from '../components/PostLabels.astro';
 import { coverOf, coverPosition } from '../lib/cover.ts';
-import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber } from '../lib/posts.ts';
+import { getPosts, excerpt, formatDate, readingMinutes, postUrl, titleTransition, numberTransition, postNumber } from '../lib/posts.ts';
 import { INITIAL_CLASS, INITIAL_CJK_CLASS, startsCjk } from '../lib/fonts/collect.ts';
 
 const posts = await getPosts();
@@ -14,9 +14,9 @@ const stories = rest.slice(0, 3);
 // The contents below the stories stop after a dozen; the article list has the rest.
 const older = rest.slice(3, 3 + 12);
 const no = (i: number) => postNumber(posts, i);
-// The lead has room for a full line of tags: four take about 190px, and the panel is at least
-// 280px wide on the narrowest phones. A post with more shows only its first four.
-const LEAD_TAGS = 4;
+// The lead has room for a full line of labels: four take about 190px, and the panel is at least
+// 280px wide on the narrowest phones. So the category and up to three tags.
+const LEAD_TAGS = 3;
 const cover = lead && (await coverOf(lead));
 ---
 <Base front>
@@ -29,7 +29,7 @@ const cover = lead && (await coverOf(lead));
       )}
       <p class="post-no lead-no" aria-hidden="true" style={numberTransition(lead.id)}>{no(0)}</p>
       <div class="lead-head">
-        <p class="kicker f-heavy">{lead.data.tags.slice(0, LEAD_TAGS).map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
+        <p class="kicker f-heavy"><PostLabels post={lead} tags={LEAD_TAGS} /></p>
         <h2 class="lead-title"><a href={postUrl(lead.id)} style={titleTransition(lead.id)}>{lead.data.title}</a></h2>
         <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
       </div>
@@ -43,7 +43,7 @@ const cover = lead && (await coverOf(lead));
   <div class="stories">
     {stories.map((p, i) => (
       <article class="story">
-        <p class="story-top"><span class="post-no story-no" aria-hidden="true" style={numberTransition(p.id)}>{no(i + 1)}</span><span class="kicker f-heavy">{p.data.tags.slice(0, 1).map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</span></p>
+        <p class="story-top"><span class="post-no story-no" aria-hidden="true" style={numberTransition(p.id)}>{no(i + 1)}</span><span class="kicker f-heavy"><PostLabels post={p} tags={p.data.category ? 0 : 1} /></span></p>
         <h2 class="story-title"><a href={postUrl(p.id)} style={titleTransition(p.id)}>{p.data.title}</a></h2>
         <p class="dek">{excerpt(p, 90)}</p>
         <p class="meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time></p>

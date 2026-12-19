@@ -82,31 +82,51 @@ export function readingMinutes(post: Post): number {
   return Math.max(1, Math.round(cjk / 400 + words / 200 + codeLines / 60));
 }
 
-/** How a tag is written in its page's address: as it is, with spaces and slashes made hyphens. */
+/** How a tag or category is written in its page's address: as it is, with spaces and slashes made hyphens. */
 export const tagSlug = (tag: string) => tag.trim().replace(/[\s/?#%]+/g, '-');
 
-/** The article list: page 1 is /posts/, later pages /posts/page/2/; a tag's list is /posts/tag/<tag>/. */
-export const listUrl = (tag?: string, page = 1) =>
-  (tag ? `/posts/tag/${encodeURIComponent(tagSlug(tag))}/` : '/posts/') + (page > 1 ? `page/${page}/` : '');
+/** One category's or one tag's posts. Each post has at most one category, and any number of tags. */
+export type Filter = { kind: 'category' | 'tag'; name: string };
+const KIND_PATH = { category: 'category', tag: 'tag' } as const;
+/** The posts a list shows: all of them, or one category's or tag's. */
+const inFilter = (p: Post, f?: Filter) => !f || (f.kind === 'category' ? p.data.category === f.name : p.data.tags.includes(f.name));
 
-/** Link to the article list of one tag. */
-export const tagUrl = (tag: string) => listUrl(tag);
+/**
+ * The article list: page 1 is /posts/, later pages /posts/page/2/; a category's list is
+ * /posts/category/<category>/ and a tag's /posts/tag/<tag>/.
+ */
+export const listUrl = (filter?: Filter, page = 1) =>
+  (filter ? `/posts/${KIND_PATH[filter.kind]}/${encodeURIComponent(tagSlug(filter.name))}/` : '/posts/') + (page > 1 ? `page/${page}/` : '');
+
+/** Link to the article list of one tag, or of one category. */
+export const tagUrl = (tag: string) => listUrl({ kind: 'tag', name: tag });
+export const categoryUrl = (category: string) => listUrl({ kind: 'category', name: category });
 
 /** Posts on one page of the article list; on the preview site only two, so its few posts make pages. */
 export const PER_PAGE = SITE.preview ? 2 : 20;
 
+const counts = (names: string[]) =>
+  [...Map.groupBy(names, (t) => t)]
+    .map(([name, list]) => ({ name, count: list.length }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
 /** Every tag of the published posts with how many posts have it, most used first. */
-export const tagCounts = (posts: Post[]) =>
-  [...Map.groupBy(posts.flatMap((p) => p.data.tags), (t) => t)]
-    .map(([tag, list]) => ({ tag, count: list.length }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+export const tagCounts = (posts: Post[]) => counts(posts.flatMap((p) => p.data.tags));
+/** The same for categories. */
+export const categoryCounts = (posts: Post[]) => counts(posts.flatMap((p) => (p.data.category ? [p.data.category] : [])));
 
-/** The pages of one article list (all posts, or one tag's): getStaticPaths entries, page 1 included. */
-export function listPages(posts: Post[], tag?: string) {
-  const list = tag ? posts.filter((p) => p.data.tags.includes(tag)) : posts;
+/** The pages of one article list (all posts, or one category's or tag's): getStaticPaths entries, page 1 included. */
+export function listPages(posts: Post[], filter?: Filter) {
+  const list = posts.filter((p) => inFilter(p, filter));
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   return Array.from({ length: pages }, (_, i) => ({
     page: i + 1,
-    props: { tag, page: i + 1, pages, entries: list.slice(i * PER_PAGE, (i + 1) * PER_PAGE), total: list.length },
+    props: { filter, page: i + 1, pages, entries: list.slice(i * PER_PAGE, (i + 1) * PER_PAGE), total: list.length },
   }));
+}
+
+/** getStaticPaths entries for every category's or tag's list: its first page, or its later ones. */
+export function filterPaths(posts: Post[], kind: Filter['kind'], later: boolean) {
+  return (kind === 'category' ? categoryCounts(posts) : tagCounts(posts)).flatMap(({ name }) =>
+    listPages(posts, { kind, name }).slice(later ? 1 : 0, later ? undefined : 1)
+      .map(({ page, props }) => ({ params: { name: tagSlug(name), ...(later ? { page: String(page) } : {}) }, props })));
 }
