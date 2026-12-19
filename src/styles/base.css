@@ -485,28 +485,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .page-nav.arrows-only .page-step span { font-size: .95rem; }
 
 /*
- * Years divide the list, the year in large grey figures in the margin, level with its first
- * title. Within a year the posts of one season (src/lib/season.ts) keep together: the season's
- * name, small and in its colour, once in the margin beside the first of them (after the year
- * for the year's first season), and a little air instead of a rule where the next season begins.
- * On a phone the year and season head their posts.
+ * Years divide the list, with no rule of their own (the page's head already has one): the year
+ * in large grey figures, level with its first title, which on a wide screen stays at the top of
+ * the screen beside its posts while they scroll by, until the next year's takes its place.
  */
-.year { margin-bottom: 2.8rem; }
-.run-label { display: flex; align-items: baseline; gap: .6rem; }
-.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
-.season-name { font-size: .9rem; letter-spacing: .1em; }
-.season-run + .season-run { margin-top: 1.1rem; }
-.year ol { list-style: none; margin: 0; padding: 0; }
+.year { display: grid; gap: 0 2rem; margin-bottom: 3rem; }
 @media (min-width: 48rem) {
-  .season-run { display: grid; grid-template-columns: 7rem 1fr; column-gap: 2rem; align-items: baseline; }
-  .run-label { justify-content: flex-end; }
+  .year { grid-template-columns: 7rem 1fr; }
+  .year-label, .year ol { align-self: baseline; }
+  .year-label { position: sticky; top: 1.5rem; }
 }
-@media (max-width: 48rem) {
-  .season-run + .season-run .run-label { padding-top: .2rem; }
-}
+.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
+.year ol { list-style: none; margin: 0; padding: 0; }
+/*
+ * The season a post was written in (src/lib/season.ts) colours its number, so the posts of one
+ * season read as a stretch of one colour down the list, without breaking it; the season's name,
+ * small, under the first number of each stretch says which.
+ */
+.post-no.season-spring { color: var(--spring); }
+.post-no.season-summer { color: var(--summer); }
+.post-no.season-autumn { color: var(--autumn); }
+.post-no.season-winter { color: var(--winter); }
+.entry-season { grid-area: season; font-size: .9rem; letter-spacing: .14em; line-height: 1.6; }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
-  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
+  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' 'season tags';
   align-items: baseline; gap: .15rem 1rem;
   padding-block: .8rem; border-bottom: 1px solid var(--rule);
 }
@@ -518,7 +521,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .entry .kicker { grid-area: tags; }
 /* On a phone the title takes the whole line, and the date moves to the end of the tags. */
 @media (max-width: 40rem) {
-  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' '. tags date'; column-gap: .8rem; }
+  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' 'season tags date'; column-gap: .8rem; }
   .entry-line { display: contents; }
   .entry-title { grid-area: title; }
   .entry-date { grid-area: date; }
