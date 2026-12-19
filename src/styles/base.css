@@ -493,11 +493,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media (min-width: 48rem) {
   .year { grid-template-columns: 7rem 1fr; }
   /* The year stands on the same baseline as its first post's title. */
-  .year-label, .year ol { align-self: baseline; }
+  .year-label, .seasons { align-self: baseline; }
   .year-label { position: sticky; top: 1.5rem; }
 }
 .year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
 .year ol { list-style: none; margin: 0; padding: 0; }
+/*
+ * Within a year the posts of one season (src/lib/season.ts) hang together: the season's name,
+ * once, in its colour, level with the first title, and under it a fine thread of the same colour
+ * running down beside the rest and fading out at the last, like a ribbon marking a stretch of a diary.
+ * Between seasons a little air instead of a rule. On a phone, with no room beside the posts, the
+ * name heads its posts, the thread running off to the right.
+ */
+.season-run + .season-run { margin-top: 1.2rem; }
+.season-mark { display: flex; align-items: center; letter-spacing: 0; }
+.season-mark::after { content: ''; opacity: .55; }
+@media (min-width: 40rem) {
+  .season-run { display: grid; grid-template-columns: auto 1fr; column-gap: 2rem; }
+  /* As tall as its posts; the name in a line like their titles', so the two share a baseline. */
+  .season-mark { flex-direction: column; padding-block: .8rem .3rem; font-size: 1.05em; }
+  .season-mark::after { flex: 1; width: 1px; margin-top: .4rem; background: linear-gradient(currentColor 60%, transparent); }
+}
+@media (max-width: 40rem) {
+  .season-mark { gap: .8rem; padding-top: .9rem; font-size: 1.05rem; }
+  .season-mark::after { flex: 1; height: 1px; background: linear-gradient(to right, currentColor, transparent); }
+}
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
   position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
