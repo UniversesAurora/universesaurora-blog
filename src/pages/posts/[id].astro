@@ -731,12 +731,15 @@ const minutes = readingMinutes(post);
     }
     // The running head: how far into the text the middle of the screen is, and the minutes left at
     // that pace. It comes down while the reader scrolls up, past the title, and goes again as reading
-    // carries on down; clicked, it takes the reader to the top and stays away on the way.
+    // carries on down; clicked, it takes the reader to the top and stays away on the way. With a
+    // mouse it also comes down when the pointer is brought to the top edge of the window (a strip
+    // narrower than the head itself), and stays while the pointer is over it.
     (function () {
       var prose = document.querySelector('.prose'), article = document.querySelector('article');
       var head = document.querySelector('.article-head'), bar = document.querySelector('.running-head');
       var now = bar.querySelector('.reading-now'), toTop = bar.querySelector('.to-top');
-      var total = +article.dataset.minutes || 1, said = '', lastY = scrollY, up = false, going = false;
+      var total = +article.dataset.minutes || 1, said = '', lastY = scrollY, up = false, going = false, edge = false;
+      var mouse = matchMedia('(hover: hover) and (pointer: fine)');
       var num = function (s) { return s.replace(/\d+%?/, '<span class="oldstyle">$&</span>') };
       var show = function () {
         var pr = prose.getBoundingClientRect();
@@ -748,18 +751,26 @@ const minutes = readingMinutes(post);
         if (Math.abs(scrollY - lastY) > 6) { up = scrollY < lastY; lastY = scrollY }
         var past = head.getBoundingClientRect().bottom < 0;
         if (!past || !up) going = false;
-        bar.classList.toggle('on', up && past && !going);
+        bar.classList.toggle('on', (up || edge) && past && !going);
       };
       var queued = false;
-      addEventListener('scroll', function () {
+      var soon = function () {
         if (queued) return;
         queued = true;
         requestAnimationFrame(function () { queued = false; show() });
+      };
+      addEventListener('scroll', soon, { passive: true });
+      document.addEventListener('mousemove', function (e) {
+        if (!mouse.matches) return;
+        var was = edge;
+        if (e.clientY <= 10) edge = true;
+        else if (e.clientY > bar.offsetHeight) edge = false;
+        if (edge !== was) { if (edge) going = false; soon() }
       }, { passive: true });
       addEventListener('resize', show);
       toTop.addEventListener('click', function (e) {
         e.preventDefault();
-        going = true;
+        going = true; edge = false;
         bar.classList.remove('on');
         scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       });
