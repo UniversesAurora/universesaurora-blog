@@ -1,7 +1,7 @@
 ---
 title: 测试：推文、YouTube 和视频
 date: 2026-12-12T04:00:00+08:00
-tags: [测试]
+category: 测试
 description: 嵌入推文、YouTube 视频和视频文件的各种情况，用来看卡片、封面、播放器和取不到时的样子。只在本地和预览站生成。
 draft: true
 ---

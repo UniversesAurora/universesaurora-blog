@@ -1,0 +1,10 @@
+---
+// Pages 2 and on of one tag's article list: /posts/tag/<tag>/page/2/.
+import PostList from '../../../../../components/PostList.astro';
+import { getPosts, filterPaths } from '../../../../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  return filterPaths(await getPosts(), 'tag', true);
+}
+---
+<PostList {...Astro.props} />

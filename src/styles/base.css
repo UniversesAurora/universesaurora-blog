@@ -171,6 +171,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--accent);
 }
 
+/* A post's category leads in the accent colour; its tags follow in grey. */
+.kicker .kicker-tag { color: var(--soft); }
 .meta { color: var(--soft); font-size: .85em; }
 /* A middle dot between the parts of a date line or a byline. */
 :is(.meta, .byline) > * + *::before { content: '·'; margin: 0 .6em; color: var(--rule); }
@@ -381,15 +383,49 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .page-title { font-size: clamp(2.2rem, 6vw, 3.2rem); margin: 3rem 0 1.5rem; letter-spacing: .08em; }
 
-.tag-filter { display: flex; flex-wrap: wrap; gap: .5rem .6rem; margin-bottom: 2.5rem; font-size: .95rem; }
+/*
+ * Above the list, a switch between two bars, the categories (one per post) and the tags. The two
+ * words are set like the site's menu: the one shown has a line under it, which draws back when
+ * the other is chosen and grows in under that one. Beside each, how many there are.
+ */
+.filters { margin-bottom: 2.5rem; }
+.filter-tabs { display: flex; gap: 1.6rem; margin-bottom: 1rem; }
+.filter-tabs button {
+  display: flex; align-items: baseline; padding: .2em 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 1rem; letter-spacing: .2em; color: var(--soft); transition: color .25s;
+}
+.filter-tabs .tab-label {
+  --trail: .2em; padding-bottom: .15em;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+  transition: background-size .45s var(--ease);
+}
+.filter-tabs [aria-selected='true'] { color: var(--ink); cursor: default; }
+.filter-tabs [aria-selected='true'] .tab-label { background-size: calc(100% - var(--trail)) 1px; }
+.filter-tabs button:focus-visible { color: var(--accent); }
+@media (hover: hover) { .filter-tabs [aria-selected='false']:hover { color: var(--accent); } }
+/*
+ * Counts (posts in a category or tag, categories or tags in a bar) are small figures in the line,
+ * a shade lighter than their word: not raised, so they are not taken for note marks, and lining
+ * figures, as old-style ones this small sink like subscripts.
+ */
+:is(.filter-tabs, .tag-filter) .count {
+  margin-left: .4em; font-size: .72em; letter-spacing: 0; opacity: .55;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.filter-tabs .count { margin-left: .2em; }
+.filter-tabs [aria-selected='true'] .count { color: var(--soft); opacity: 1; }
+.tag-filter { display: flex; flex-wrap: wrap; gap: .5rem .6rem; font-size: .95rem; }
+/* A bar chosen with the switch comes in with a short fade. */
+.tag-filter.entering { animation: bar-in .35s var(--ease); }
+@keyframes bar-in { from { opacity: 0; translate: 0 -.3rem; } }
 .tag-filter a {
   text-decoration: none; padding: .1em .75em; border: 1px solid var(--rule); border-radius: 2em;
   transition: border-color .2s, background-color .2s, color .2s;
 }
 @media (hover: hover) { .tag-filter a:hover { border-color: var(--accent); color: var(--accent); } }
 .tag-filter a[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.tag-filter sup { font-size: .7em; margin-left: .25em; color: inherit; opacity: .7; }
-/* The button that shows the rest of a long tag bar, and folds it again: a tag with a dashed edge. */
+.tag-filter a[aria-current='true'] .count { opacity: .65; }
+/* The button that shows the rest of a long bar, and folds it again: a tag with a dashed edge. */
 .tag-more {
   font: inherit; color: var(--soft); background: none; cursor: pointer;
   padding: .1em .75em; border: 1px dashed var(--rule); border-radius: 2em; transition: border-color .2s, color .2s;

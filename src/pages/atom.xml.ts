@@ -47,7 +47,7 @@ export const GET: APIRoute = async ({ site }) => {
 <id>${url}</id>
 <published>${post.data.date.toISOString()}</published>
 <updated>${(post.data.updated ?? post.data.date).toISOString()}</updated>
-${post.data.tags.map((t) => `<category term="${esc(t)}"/>`).join('')}
+${[post.data.category, ...post.data.tags].filter(Boolean).map((t) => `<category term="${esc(t!)}"/>`).join('')}
 <summary>${esc(excerpt(post))}</summary>
 <content type="html">${esc(html)}</content>
 </entry>`;

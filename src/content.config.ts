@@ -9,7 +9,8 @@ const posts = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    /** The first tag is shown above the title, like a newspaper section. */
+    /** One category per post, shown above the title like a newspaper section, before the tags. */
+    category: z.string().optional(),
     tags: z.array(z.string()).default([]),
     /** Summary for the front page, the feed and search engines; defaults to the opening text. */
     description: z.string().optional(),

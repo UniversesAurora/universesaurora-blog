@@ -2,7 +2,8 @@
 title: 小探 GI global-metadata
 date: 2022-06-10T20:07:34+08:00
 updated: 2022-07-18T16:42:29+08:00
-tags: [逆向, 游戏]
+category: 逆向
+tags: [游戏]
 ---
 
 算是博客的第一篇正式文章。

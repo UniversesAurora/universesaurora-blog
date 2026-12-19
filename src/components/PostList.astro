@@ -1,58 +1,121 @@
 ---
-// One page of the article list: all posts or one tag's, newest first, PER_PAGE to a page,
-// grouped by year and set like the front page's contents: number, title, a dotted leader, the
-// date; the tags under the title. The tag bar on top links to each tag's own list; links to the
-// newer and older pages close the list. Plain links; the one script folds a tag bar longer than
+// One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
+// page, grouped by year and set like the front page's contents: number, title, a dotted leader,
+// the date; the category and tags under the title. On top, a switch between the categories and the
+// tags, and under it a bar of them, each linking to its own list; links to the newer and older
+// pages close the list. Plain links; the one script switches the bars and folds a bar longer than
 // two lines.
 import Base from '../layouts/Base.astro';
 import Mixed from './Mixed.astro';
-import { getPosts, formatMonthDay, yearOf, tagUrl, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, type Post } from '../lib/posts.ts';
+import PostLabels from './PostLabels.astro';
+import { getPosts, formatMonthDay, yearOf, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, categoryCounts, type Filter, type Post } from '../lib/posts.ts';
 
-interface Props { tag?: string; page: number; pages: number; entries: Post[]; total: number }
-const { tag, page, pages, entries } = Astro.props;
+interface Props { filter?: Filter; page: number; pages: number; entries: Post[]; total: number }
+const { filter, page, pages, entries } = Astro.props;
 
 const posts = await getPosts();
 const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
-const tags = tagCounts(posts);
 const years = Map.groupBy(entries, (p) => yearOf(p.data.date));
 
-const name = tag ? `标签：${tag}` : '文章';
+const KIND = { category: '分类', tag: '标签' } as const;
+const bars = (['category', 'tag'] as const).map((kind) => ({
+  kind, label: KIND[kind],
+  items: (kind === 'category' ? categoryCounts(posts) : tagCounts(posts)).map(({ name, count }) => ({ name, count, url: listUrl({ kind, name }), current: filter?.kind === kind && filter.name === name })),
+}));
+// The bar shown first: the one the list is filtered by, or the categories (the page's script may
+// show the one last chosen instead).
+const shown = filter?.kind ?? 'category';
+
+const name = filter ? `${KIND[filter.kind]}：${filter.name}` : '文章';
 const title = page > 1 ? `${name}（第 ${page} 页）` : name;
-const description = tag ? `浮枕星海带「${tag}」标签的文章，按时间排列。` : '浮枕星海的全部文章，按年份排列，可按标签查看。';
+const description = !filter ? '浮枕星海的全部文章，按年份排列，可按分类或标签查看。'
+  : filter.kind === 'category' ? `浮枕星海「${filter.name}」分类的文章，按时间排列。` : `浮枕星海带「${filter.name}」标签的文章，按时间排列。`;
 ---
 <Base title={title} section="posts" description={description}>
   <h1 class="page-title">文章</h1>
-  <nav class="tag-filter f-heavy" aria-label="按标签查看">
-    <a href="/posts/" aria-current={String(!tag)}>全部<sup class="oldstyle">{posts.length}</sup></a>
-    {tags.map(({ tag: t, count }) => <a href={tagUrl(t)} aria-current={String(t === tag)}><Mixed text={t} /><sup class="oldstyle">{count}</sup></a>)}
-    <button class="tag-more" type="button" aria-expanded="false" hidden><span class="open-label">展开</span><span class="close-label">收起</span><sup class="oldstyle"></sup></button>
+  <nav class="filters" aria-label="按分类或标签查看" data-all={String(!filter)}>
+    <div class="filter-tabs f-heavy" role="tablist">
+      {bars.map(({ kind, label, items }) => (
+        <button type="button" role="tab" id={`tab-${kind}`} aria-controls={`bar-${kind}`} aria-selected={String(kind === shown)} tabindex={kind === shown ? 0 : -1} data-kind={kind}>
+          <span class="tab-label">{label}</span><span class="count">{items.length}</span>
+        </button>
+      ))}
+    </div>
+    {bars.map(({ kind, items }) => (
+      <div class="tag-filter f-heavy" role="tabpanel" id={`bar-${kind}`} aria-labelledby={`tab-${kind}`} hidden={kind !== shown}>
+        <a href="/posts/" aria-current={String(!filter)}>全部<span class="count">{posts.length}</span></a>
+        {items.map((t) => <a href={t.url} aria-current={String(t.current)}><Mixed text={t.name} /><span class="count">{t.count}</span></a>)}
+        <button class="tag-more" type="button" aria-expanded="false" hidden><span class="open-label">展开</span><span class="close-label">收起</span><span class="count"></span></button>
+      </div>
+    ))}
   </nav>
+  {/* Without the script the switch does nothing, so both bars are shown, one under the other. */}
+  <noscript><style is:inline>.filter-tabs { display: none } .filters [role='tabpanel'][hidden] { display: flex !important; margin-top: .5rem }</style></noscript>
   <script is:inline>
-    // A tag bar longer than two lines shows two, the second ending in a button to show the rest
-    // (with how many there are) and fold them away again. It starts open if the tag being viewed
-    // would be hidden.
+    // The switch shows one bar at a time; on the list of all posts it starts with the bar last
+    // chosen in this tab. A bar longer than two lines shows two, the second ending in a button to
+    // show the rest (with how many there are) and fold them away again; it starts open if the
+    // entry being viewed would be hidden.
     (function () {
-      var nav = document.querySelector('.tag-filter'), more = nav.querySelector('.tag-more');
-      var links = [].slice.call(nav.querySelectorAll('a')), open = false, width = 0;
+      var nav = document.querySelector('.filters'), KEY = 'posts-filter';
+      var tabs = [].slice.call(nav.querySelectorAll('[role="tab"]'));
       var lines = function (els) { var tops = []; els.forEach(function (e) { if (!e.hidden && tops.indexOf(e.offsetTop) < 0) tops.push(e.offsetTop) }); return tops.length };
-      var fold = function () {
-        links.forEach(function (a) { a.hidden = false });
-        more.hidden = true;
-        if (lines(links) <= 2) return;
-        more.hidden = false;
-        more.setAttribute('aria-expanded', String(open));
-        more.querySelector('sup').textContent = '';
-        if (open) return;
-        var hidden = 0;
-        for (var k = links.length - 1; k > 0 && lines(links.concat(more)) > 2; k--) { links[k].hidden = true; hidden++ }
-        more.querySelector('sup').textContent = hidden;
+      var bars = tabs.map(function (tab) {
+        var bar = document.getElementById(tab.getAttribute('aria-controls')), more = bar.querySelector('.tag-more');
+        var links = [].slice.call(bar.querySelectorAll('a')), open = false, width = 0, started = false;
+        var fold = function () {
+          links.forEach(function (a) { a.hidden = false });
+          more.hidden = true;
+          if (lines(links) <= 2) return;
+          more.hidden = false;
+          more.setAttribute('aria-expanded', String(open));
+          more.querySelector('.count').textContent = '';
+          if (open) return;
+          var hidden = 0;
+          for (var k = links.length - 1; k > 0 && lines(links.concat(more)) > 2; k--) { links[k].hidden = true; hidden++ }
+          more.querySelector('.count').textContent = hidden;
+        };
+        // Folded when first shown (a hidden bar has no lines to count), and again when its width changes.
+        var start = function () {
+          if (started) return;
+          started = true;
+          fold();
+          var current = bar.querySelector('a[aria-current="true"]');
+          if (current && current.hidden) { open = true; fold() }
+          width = bar.clientWidth;
+          new ResizeObserver(function () { if (bar.clientWidth && bar.clientWidth !== width) { width = bar.clientWidth; fold() } }).observe(bar);
+        };
+        more.addEventListener('click', function () { open = !open; fold() });
+        return { tab: tab, bar: bar, start: start };
+      });
+      var select = function (i, animate) {
+        bars.forEach(function (b, k) {
+          b.tab.setAttribute('aria-selected', String(k === i));
+          b.tab.tabIndex = k === i ? 0 : -1;
+          b.bar.hidden = k !== i;
+          b.bar.classList.toggle('entering', animate && k === i);
+        });
+        bars[i].start();
       };
-      open = false;
-      fold();
-      var current = nav.querySelector('a[aria-current="true"]');
-      if (current && current.hidden) { open = true; fold() }
-      more.addEventListener('click', function () { open = !open; fold() });
-      new ResizeObserver(function () { if (nav.clientWidth !== width) { width = nav.clientWidth; fold() } }).observe(nav);
+      var index = function (kind) { for (var k = 0; k < tabs.length; k++) if (tabs[k].dataset.kind === kind) return k; return 0 };
+      var chosen = null;
+      try { chosen = sessionStorage.getItem(KEY) } catch (e) {}
+      select(nav.dataset.all === 'true' && chosen ? index(chosen) : index(nav.querySelector('[aria-selected="true"]').dataset.kind), false);
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () {
+          if (tab.getAttribute('aria-selected') === 'true') return;
+          select(i, true);
+          try { sessionStorage.setItem(KEY, tab.dataset.kind) } catch (e) {}
+        });
+        // Left and right arrows move between the two, as in any set of tabs.
+        tab.addEventListener('keydown', function (e) {
+          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          var next = tabs[(i + d + tabs.length) % tabs.length];
+          next.focus(); next.click();
+        });
+      });
     })();
   </script>
   {[...years].map(([year, list]) => (
@@ -67,7 +130,7 @@ const description = tag ? `浮枕星海带「${tag}」标签的文章，按时�
               <span class="leader" aria-hidden="true"></span>
               <time datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
             </div>
-            <p class="kicker f-heavy">{p.data.tags.map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
+            <p class="kicker f-heavy"><PostLabels post={p} /></p>
           </li>
         ))}
       </ol>
@@ -75,16 +138,16 @@ const description = tag ? `浮枕星海带「${tag}」标签的文章，按时�
   ))}
   {pages > 1 && (
     <nav class="page-nav f-heavy" aria-label="分页">
-      {page > 1 ? <a class="page-step" href={listUrl(tag, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
+      {page > 1 ? <a class="page-step" href={listUrl(filter, page - 1)} rel="prev"><span aria-hidden="true">←</span> 较新</a> : <span class="page-step" />}
       <ol class="page-numbers">
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (<>
           <li data-n={n}>{n === page
             ? <span class="oldstyle" aria-current="page">{n}</span>
-            : <a class="oldstyle" href={listUrl(tag, n)} aria-label={`第 ${n} 页`}>{n}</a>}</li>
+            : <a class="oldstyle" href={listUrl(filter, n)} aria-label={`第 ${n} 页`}>{n}</a>}</li>
           {n < pages && <li class="page-gap" aria-hidden="true" hidden>…</li>}
         </>))}
       </ol>
-      {page < pages ? <a class="page-step next" href={listUrl(tag, page + 1)} rel="next">较早 <span aria-hidden="true">→</span></a> : <span class="page-step" />}
+      {page < pages ? <a class="page-step next" href={listUrl(filter, page + 1)} rel="next">较早 <span aria-hidden="true">→</span></a> : <span class="page-step" />}
     </nav>
   )}
   {pages > 1 && (

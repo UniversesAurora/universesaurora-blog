@@ -1,0 +1,10 @@
+---
+// One category's article list, first page: /posts/category/<category>/.
+import PostList from '../../../../components/PostList.astro';
+import { getPosts, filterPaths } from '../../../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  return filterPaths(await getPosts(), 'category', false);
+}
+---
+<PostList {...Astro.props} />

@@ -2,14 +2,14 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
-import Mixed from '../../components/Mixed.astro';
+import PostLabels from '../../components/PostLabels.astro';
 import { SITE } from '../../lib/site.ts';
 // The photo viewer, fetched the first time someone opens a photo. The minified module is not among
 // the package's exports, so it is imported by path; both come out as files of their own.
 import pswpModule from '../../../node_modules/photoswipe/dist/photoswipe.esm.min.js?url';
 import pswpStyle from 'photoswipe/photoswipe.css?url';
 import { coverOf, coverData, cardUrl } from '../../lib/cover.ts';
-import { getPosts, excerpt, formatDate, readingMinutes, tagUrl, postUrl, titleTransition, numberTransition, postNumber, type Post } from '../../lib/posts.ts';
+import { getPosts, excerpt, formatDate, readingMinutes, postUrl, titleTransition, numberTransition, postNumber, type Post } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 interface Props { post: Post; number?: string; newer?: Post; older?: Post }
 const { post, number, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, date, updated, tags } = post.data;
+const { title, date, updated } = post.data;
 const toc = headings.filter((h) => h.depth >= 2 && h.slug !== 'footnote-label');
 // Every article with headings has contents.
 const showToc = toc.length > 0;
@@ -46,10 +46,10 @@ const giscus = { ...SITE.giscus, term: `${title} - ${SITE.title}` };
   {/* Search covers the posts; on the preview site the drafts too, so it can be tried there with the test pages. */}
   <article {...(post.data.draft && !SITE.preview ? {} : { "data-pagefind-body": "" })} class:list={{ "with-toc": showToc, "no-toc": !showToc, "with-notes": hasNotes }}>
     <header class="article-head">
-      {/* The post's number beside its tags, as in the front page's columns. */}
+      {/* The post's number beside its category and tags, as in the front page's columns. */}
       <div class="article-top" data-pagefind-ignore>
         {number && <span class="post-no article-no" aria-hidden="true" style={numberTransition(post.id)}>{number}</span>}
-        <p class="kicker f-heavy">{tags.map((t) => <a href={tagUrl(t)}><Mixed text={t} /></a>)}</p>
+        <p class="kicker f-heavy"><PostLabels post={post} /></p>
       </div>
       <h1 style={titleTransition(post.id)}>{title}</h1>
       <p class="byline" data-pagefind-ignore><span>{SITE.author}</span><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 <span class="oldstyle">{readingMinutes(post)}</span> 分钟读完</span></p>
