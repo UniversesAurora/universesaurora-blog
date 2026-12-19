@@ -47,9 +47,12 @@ export const sidenotes = defineHastPlugin({
       const content = a && notes.get(String(prop(a, 'href')));
       if (!content) continue;
       const number = ctx.textContent(a);
+      // The note's number links back to its mark in the text (the note may sit lower than its
+      // line when notes crowd together); pointing at it lights the mark up.
+      const back = { type: 'element', tagName: 'a', properties: { className: ['sidenote-number'], href: `#${prop(a, 'id')}`, ariaLabel: `回到注释 ${number} 的引用处` }, children: [{ type: 'text', value: number }] };
       ctx.insertAfter(n, {
         type: 'element', tagName: 'span', properties: { className: ['sidenote'], role: 'note', dataPagefindIgnore: '' },
-        children: [{ type: 'element', tagName: 'span', properties: { className: ['sidenote-number'] }, children: [{ type: 'text', value: number }] }, { type: 'text', value: ' ' }, ...content],
+        children: [back, { type: 'text', value: ' ' }, ...content],
       } as any);
     }
   },
