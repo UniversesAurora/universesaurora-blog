@@ -171,8 +171,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--accent);
 }
 
-/* A post's category leads in the accent colour; its tags follow in grey. */
+/* A post's category leads in the accent colour; its tags follow in grey, each after a small, light
+   # (PostLabels.astro), untracked so it stays close to its word. */
 .kicker .kicker-tag { color: var(--soft); }
+.kicker .hash { font-size: .85em; letter-spacing: 0; margin-right: .12em; opacity: .55; }
+/* The season after a date (on a post and the front page's lead), in its colour. */
+.date-season { margin-left: .6em; letter-spacing: .1em; }
+/* The seasons' colours (palette.ts). */
+.season-spring { color: var(--spring); }
+.season-summer { color: var(--summer); }
+.season-autumn { color: var(--autumn); }
+.season-winter { color: var(--winter); }
 .meta { color: var(--soft); font-size: .85em; }
 /* A middle dot between the parts of a date line or a byline. */
 :is(.meta, .byline) > * + *::before { content: '·'; margin: 0 .6em; color: var(--rule); }
@@ -417,9 +426,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .filter-tabs [aria-selected='true'] .count { color: var(--accent); opacity: 1; }
 .filters { margin-bottom: 2.5rem; }
 .tag-filter { display: flex; flex-wrap: wrap; gap: .5rem .6rem; font-size: .95rem; }
-/* A bar chosen with the switch fades in. */
-.tag-filter.entering { animation: bar-in .3s ease-out; }
-@keyframes bar-in { from { opacity: 0; } }
+/* With the page's script the two bars lie in one place, as tall as the taller, and the chosen one
+   fades in while the other fades out. */
+.filters.stacked { display: grid; }
+.filters.stacked > .tag-filter { grid-area: 1 / 1; align-content: start; transition: opacity .4s ease, visibility .4s; }
+.filters.stacked > .tag-filter:not(.shown) { opacity: 0; visibility: hidden; }
 .tag-filter a {
   text-decoration: none; padding: .1em .75em; border: 1px solid var(--rule); border-radius: 2em;
   transition: border-color .2s, background-color .2s, color .2s;
@@ -468,13 +479,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .page-nav.arrows-only .page-step { font-size: 0; }
 .page-nav.arrows-only .page-step span { font-size: .95rem; }
 
-.year { display: grid; gap: 0 2rem; border-top: 1px solid var(--ink); padding-top: .75rem; margin-bottom: 2.5rem; }
-@media (min-width: 48rem) { .year { grid-template-columns: 7rem 1fr; } }
-.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); }
+/*
+ * Years divide the list, with no rule of their own (the page's head already has one): the year
+ * in large grey figures, which on a wide screen stays at the top of the screen beside its posts
+ * while they scroll by, until the next year's takes its place.
+ */
+.year { display: grid; gap: 0 2rem; margin-bottom: 3rem; }
+@media (min-width: 48rem) {
+  .year { grid-template-columns: 7rem 1fr; }
+  .year-label { position: sticky; top: 1.5rem; align-self: start; }
+}
+.year-label { font-size: 2.2rem; line-height: 1.2; color: var(--soft); margin-top: .35rem; }
 .year ol { list-style: none; margin: 0; padding: 0; }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
-  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
+  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' 'season tags';
   align-items: baseline; gap: .15rem 1rem;
   padding-block: .8rem; border-bottom: 1px solid var(--rule);
 }
@@ -484,9 +503,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .entry-title { font-size: 1.05em; }
 .entry time { flex: none; color: var(--soft); font-size: .85em; }
 .entry .kicker { grid-area: tags; }
+/*
+ * The season, under the post's number where it changes within a year (src/lib/season.ts): a
+ * note in the margin of a diary, in the season's colour, not a heading that splits the year.
+ */
+.entry-season { grid-area: season; font-size: .9rem; letter-spacing: .14em; line-height: 1.6; }
 /* On a phone the title takes the whole line, and the date moves to the end of the tags. */
 @media (max-width: 40rem) {
-  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' '. tags date'; column-gap: .8rem; }
+  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' 'season tags date'; column-gap: .8rem; }
   .entry-line { display: contents; }
   .entry-title { grid-area: title; }
   .entry time { grid-area: date; }
@@ -501,6 +525,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .article-no { font-size: clamp(2rem, 4.5vw, 2.6rem); }
 .article-head h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.3; margin: .6rem 0 1.2rem; }
 .byline { color: var(--soft); font-size: 1rem; letter-spacing: .03em; }
+/* On a narrow screen the line wraps between its parts, never inside one; on a phone it is set a
+   little tighter, so author, date, season and reading time still fit on one line. */
+.byline > * { white-space: nowrap; }
+@media (max-width: 30rem) {
+  .byline { letter-spacing: 0; }
+  .byline > * + *::before { margin: 0 .45em; }
+  .byline .date-season { margin-left: .4em; }
+}
 
 /*
  * A post's cover (src/lib/cover.ts), between the title and the text, as wide as the page: the whole

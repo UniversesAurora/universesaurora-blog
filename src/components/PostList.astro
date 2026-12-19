@@ -1,13 +1,14 @@
 ---
 // One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
-// page, grouped by year and set like the front page's contents: number, title, a dotted leader,
-// the date; the category and tags under the title. On top, a switch between the categories and the
+// page, grouped by year (each season's start noted in the margin) and set like the front page's
+// contents: number, title, a dotted leader, the date; the category and tags under the title. On top, a switch between the categories and the
 // tags, and under it a bar of them, each linking to its own list; links to the newer and older
 // pages close the list. Plain links; the one script switches the bars and folds a bar longer than
 // two lines.
 import Base from '../layouts/Base.astro';
 import Mixed from './Mixed.astro';
 import PostLabels from './PostLabels.astro';
+import { seasonOf, SEASON_NAME } from '../lib/season.ts';
 import { getPosts, formatMonthDay, yearOf, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, categoryCounts, type Filter, type Post } from '../lib/posts.ts';
 
 interface Props { filter?: Filter; page: number; pages: number; entries: Post[]; total: number }
@@ -56,8 +57,9 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
   {/* Without the script the switch does nothing, so both bars are shown, one under the other. */}
   <noscript><style is:inline>.filter-tabs { display: none } .filters [role='tabpanel'][hidden] { display: flex !important; margin-top: .5rem }</style></noscript>
   <script is:inline>
-    // The switch shows one bar at a time; on the list of all posts it starts with the bar last
-    // chosen in this tab. A bar longer than two lines shows two, the second ending in a button to
+    // The switch shows one bar at a time: the two lie on top of each other (so the list below does
+    // not move) and one fades out as the other fades in. On the list of all posts it starts with
+    // the bar last chosen in this tab. A bar longer than two lines shows two, the second ending in a button to
     // show the rest (with how many there are) and fold them away again; it starts open if the
     // entry being viewed would be hidden.
     (function () {
@@ -66,7 +68,7 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
       var lines = function (els) { var tops = []; els.forEach(function (e) { if (!e.hidden && tops.indexOf(e.offsetTop) < 0) tops.push(e.offsetTop) }); return tops.length };
       var bars = tabs.map(function (tab) {
         var bar = document.getElementById(tab.getAttribute('aria-controls')), more = bar.querySelector('.tag-more');
-        var links = [].slice.call(bar.querySelectorAll('a')), open = false, width = 0, started = false;
+        var links = [].slice.call(bar.querySelectorAll('a')), open = false, width = 0;
         var fold = function () {
           links.forEach(function (a) { a.hidden = false });
           more.hidden = true;
@@ -79,10 +81,8 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
           for (var k = links.length - 1; k > 0 && lines(links.concat(more)) > 2; k--) { links[k].hidden = true; hidden++ }
           more.querySelector('.count').textContent = hidden;
         };
-        // Folded when first shown (a hidden bar has no lines to count), and again when its width changes.
+        // Folded at once (both bars are laid out, the unseen one invisible), and again when its width changes.
         var start = function () {
-          if (started) return;
-          started = true;
           fold();
           var current = bar.querySelector('a[aria-current="true"]');
           if (current && current.hidden) { open = true; fold() }
@@ -92,23 +92,24 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
         more.addEventListener('click', function () { open = !open; fold() });
         return { tab: tab, bar: bar, start: start };
       });
-      var select = function (i, animate) {
+      var select = function (i) {
         bars.forEach(function (b, k) {
           b.tab.setAttribute('aria-selected', String(k === i));
           b.tab.tabIndex = k === i ? 0 : -1;
-          b.bar.hidden = k !== i;
-          b.bar.classList.toggle('entering', animate && k === i);
+          b.bar.classList.toggle('shown', k === i);
         });
-        bars[i].start();
       };
+      bars.forEach(function (b) { b.bar.hidden = false });
+      nav.classList.add('stacked');
+      bars.forEach(function (b) { b.start() });
       var index = function (kind) { for (var k = 0; k < tabs.length; k++) if (tabs[k].dataset.kind === kind) return k; return 0 };
       var chosen = null;
       try { chosen = sessionStorage.getItem(KEY) } catch (e) {}
-      select(nav.dataset.all === 'true' && chosen ? index(chosen) : index(document.querySelector('.filter-tabs [aria-selected="true"]').dataset.kind), false);
+      select(nav.dataset.all === 'true' && chosen ? index(chosen) : index(document.querySelector('.filter-tabs [aria-selected="true"]').dataset.kind));
       tabs.forEach(function (tab, i) {
         tab.addEventListener('click', function () {
           if (tab.getAttribute('aria-selected') === 'true') return;
-          select(i, true);
+          select(i);
           try { sessionStorage.setItem(KEY, tab.dataset.kind) } catch (e) {}
         });
         // Left and right arrows move between the two, as in any set of tabs.
@@ -126,8 +127,13 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
     <section class="year" aria-label={`${year} 年`}>
       <h2 class="year-label oldstyle">{year}</h2>
       <ol>
-        {list.map((p) => (
+        {list.map((p, i) => {
+          // The season, in the margin, where it changes within the year: a note, not a heading.
+          const season = seasonOf(p.data.date);
+          const mark = i === 0 || seasonOf(list[i - 1].data.date) !== season;
+          return (
           <li class="entry">
+            {mark && <span class={`entry-season f-heavy season-${season}`} aria-hidden="true">{SEASON_NAME[season]}</span>}
             <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
             <div class="entry-line">
               <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
@@ -136,7 +142,8 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
             </div>
             <p class="kicker f-heavy"><PostLabels post={p} /></p>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </section>
   ))}

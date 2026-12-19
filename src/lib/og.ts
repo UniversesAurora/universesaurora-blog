@@ -21,7 +21,7 @@ const el = (type: string, style: Record<string, unknown>, ...children: (El | str
 let fontsPromise: ReturnType<typeof loadFonts> | undefined;
 async function loadFonts() {
   const posts = await getPosts();
-  const text = [SITE.title, SITE.description, SITE.motto, 'fusionphoenix.org', '0123456789 年月日约分钟读完·',
+  const text = [SITE.title, SITE.description, SITE.motto, 'fusionphoenix.org', '0123456789 年月日约分钟读完·#',
     ...posts.flatMap((p) => [p.data.title, p.data.category ?? '', ...p.data.tags])].join('');
   // Satori reads static TrueType fonts: pin the variable axes and keep only the card text.
   const cut = async (id: string, axes: Record<string, number>) => {
@@ -111,7 +111,7 @@ export async function postCard(post: Post): Promise<{ data: Uint8Array; type: st
   const png = await render(frame([
     el('div', { alignItems: 'baseline', gap: cover ? 22 : 28, marginBottom: 18 },
       ...(number ? [el('div', { fontSize: cover ? 96 : 112, lineHeight: 1, fontWeight: 400, color: C.accent, letterSpacing: -2 }, number)] : []),
-      el('div', { alignItems: 'baseline', gap: 26, fontSize: cover ? 26 : 30, color: C.accent, fontWeight: 600 }, ...[...(post.data.category ? [tag(post.data.category)] : []), ...post.data.tags.map((t) => tag(t, C.soft))].slice(0, cover ? 3 : 4))),
+      el('div', { alignItems: 'baseline', gap: 26, fontSize: cover ? 26 : 30, color: C.accent, fontWeight: 600 }, ...[...(post.data.category ? [tag(post.data.category)] : []), ...post.data.tags.map((t) => tag(post.data.category ? `#${t}` : t, C.soft))].slice(0, cover ? 3 : 4))),
     el('div', { flexDirection: 'column', fontSize: title.size, fontWeight: 600, lineHeight: 1.3 }, ...title.lines.map((line) => el('div', {}, line))),
   ], [
     el('div', {}, cover ? formatDate(post.data.date) : `${formatDate(post.data.date)}　·　约 ${readingMinutes(post)} 分钟读完`),
