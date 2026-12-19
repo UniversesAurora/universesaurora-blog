@@ -740,7 +740,9 @@ const minutes = readingMinutes(post);
     // on wide screens (the list at the end, which the mark links to, is hidden there), the note in
     // the list on narrow ones, the mark when going back. A target already wholly on screen is only
     // lit up, the page left where it is; otherwise the page scrolls to it (smoothly, base.css)
-    // and it lights up, as when notes crowd together and one sits well below its line.
+    // and it lights up, as when notes crowd together and one sits well below its line. It stays lit
+    // while the reader reads on, and goes out at the next click or tap anywhere outside it (another
+    // link, the contents, back to the top, the text) or at Esc.
     (function () {
       var lit = null;
       var light = function (el) {
@@ -760,7 +762,8 @@ const minutes = readingMinutes(post);
       var head = document.querySelector('.running-head');
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[data-footnote-ref], a[data-footnote-backref], a.sidenote-number');
-        if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (!a) { if (lit && !lit.contains(e.target)) light(null); return; }
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         var el = target(a);
         if (!el) return;
         e.preventDefault();
@@ -776,6 +779,7 @@ const minutes = readingMinutes(post);
       };
       fromAddress();
       addEventListener('hashchange', fromAddress);
+      addEventListener('keydown', function (e) { if (e.key === 'Escape' && lit) light(null) });
     })();
     // The running head: how far into the text the middle of the screen is, and the minutes left at
     // that pace. It comes down while the reader scrolls up, past the title, and goes again as reading
