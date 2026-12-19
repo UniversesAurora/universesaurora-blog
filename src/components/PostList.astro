@@ -32,15 +32,19 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
   : filter.kind === 'category' ? `浮枕星海「${filter.name}」分类的文章，按时间排列。` : `浮枕星海带「${filter.name}」标签的文章，按时间排列。`;
 ---
 <Base title={title} section="posts" description={description}>
-  <h1 class="page-title">文章</h1>
-  <nav class="filters" aria-label="按分类或标签查看" data-all={String(!filter)}>
-    <div class="filter-tabs f-heavy" role="tablist">
-      {bars.map(({ kind, label, items }) => (
+  {/* The page's title on the left and, on its baseline at the right, the switch between the bars. */}
+  <div class="list-head">
+    <h1 class="page-title">文章</h1>
+    <div class="filter-tabs f-heavy" role="tablist" aria-label="按分类或标签查看">
+      {bars.map(({ kind, label, items }, i) => (<>
+        {i > 0 && <span class="filter-sep" aria-hidden="true"></span>}
         <button type="button" role="tab" id={`tab-${kind}`} aria-controls={`bar-${kind}`} aria-selected={String(kind === shown)} tabindex={kind === shown ? 0 : -1} data-kind={kind}>
           <span class="tab-label">{label}</span><span class="count">{items.length}</span>
         </button>
-      ))}
+      </>))}
     </div>
+  </div>
+  <nav class="filters" aria-label="按分类或标签查看" data-all={String(!filter)}>
     {bars.map(({ kind, items }) => (
       <div class="tag-filter f-heavy" role="tabpanel" id={`bar-${kind}`} aria-labelledby={`tab-${kind}`} hidden={kind !== shown}>
         <a href="/posts/" aria-current={String(!filter)}>全部<span class="count">{posts.length}</span></a>
@@ -58,7 +62,7 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
     // entry being viewed would be hidden.
     (function () {
       var nav = document.querySelector('.filters'), KEY = 'posts-filter';
-      var tabs = [].slice.call(nav.querySelectorAll('[role="tab"]'));
+      var tabs = [].slice.call(document.querySelectorAll('.filter-tabs [role="tab"]'));
       var lines = function (els) { var tops = []; els.forEach(function (e) { if (!e.hidden && tops.indexOf(e.offsetTop) < 0) tops.push(e.offsetTop) }); return tops.length };
       var bars = tabs.map(function (tab) {
         var bar = document.getElementById(tab.getAttribute('aria-controls')), more = bar.querySelector('.tag-more');
@@ -100,7 +104,7 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
       var index = function (kind) { for (var k = 0; k < tabs.length; k++) if (tabs[k].dataset.kind === kind) return k; return 0 };
       var chosen = null;
       try { chosen = sessionStorage.getItem(KEY) } catch (e) {}
-      select(nav.dataset.all === 'true' && chosen ? index(chosen) : index(nav.querySelector('[aria-selected="true"]').dataset.kind), false);
+      select(nav.dataset.all === 'true' && chosen ? index(chosen) : index(document.querySelector('.filter-tabs [aria-selected="true"]').dataset.kind), false);
       tabs.forEach(function (tab, i) {
         tab.addEventListener('click', function () {
           if (tab.getAttribute('aria-selected') === 'true') return;
