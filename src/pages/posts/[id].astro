@@ -731,7 +731,9 @@ const minutes = readingMinutes(post);
     }
     // The running head: how far into the text the middle of the screen is, and the minutes left at
     // that pace. It comes down while the reader scrolls up, past the title, and goes again as reading
-    // carries on down; clicked, it takes the reader to the top and stays away on the way. With a
+    // carries on down; clicked, it takes the reader to the top. Any jump within the page (the top,
+    // the contents, footnotes) scrolls smoothly (base.css) and the head stays away until the
+    // scrolling stops: going up to a heading is not the reader scrolling back. With a
     // mouse it also comes down when the pointer is brought to the top edge of the window (a strip
     // narrower than the head itself), and stays while the pointer is over it.
     (function () {
@@ -750,7 +752,6 @@ const minutes = readingMinutes(post);
         // A few pixels either way are not yet a change of direction.
         if (Math.abs(scrollY - lastY) > 6) { up = scrollY < lastY; lastY = scrollY }
         var past = head.getBoundingClientRect().bottom < 0;
-        if (!past || !up) going = false;
         bar.classList.toggle('on', (up || edge) && past && !going);
       };
       var queued = false;
@@ -759,20 +760,31 @@ const minutes = readingMinutes(post);
         queued = true;
         requestAnimationFrame(function () { queued = false; show() });
       };
-      addEventListener('scroll', soon, { passive: true });
+      // The end of a jump: the scrolling has stopped (or never started, the target being in view).
+      // The direction starts afresh from there.
+      var still;
+      var settle = function (wait) {
+        clearTimeout(still);
+        still = setTimeout(function () { going = false; up = false; lastY = scrollY; soon() }, wait);
+      };
+      addEventListener('scroll', function () { if (going) settle(150); soon() }, { passive: true });
+      var jump = function () { going = true; edge = false; bar.classList.remove('on'); settle(400) };
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]');
+        if (a && !e.defaultPrevented) jump();
+      });
       document.addEventListener('mousemove', function (e) {
         if (!mouse.matches) return;
         var was = edge;
         if (e.clientY <= 10) edge = true;
         else if (e.clientY > bar.offsetHeight) edge = false;
-        if (edge !== was) { if (edge) going = false; soon() }
+        if (edge !== was) soon();
       }, { passive: true });
       addEventListener('resize', show);
       toTop.addEventListener('click', function (e) {
         e.preventDefault();
-        going = true; edge = false;
-        bar.classList.remove('on');
-        scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        jump();
+        scrollTo({ top: 0 });
       });
     })();
     // Load comments when the reader gets near them.
