@@ -5,10 +5,11 @@
 import type { Season } from '../lib/season.ts';
 interface Props { season: Season }
 const { season } = Astro.props;
+// Each drawn centred in its 14 × 14 box, top to bottom, so all four line up alike with the name.
 const PATHS: Record<Season, string> = {
-  spring: 'M7 12.5V7.5M7 9.5C4.2 9.5 2.5 7.8 2.5 5.2 5.3 5.2 7 6.9 7 9.5ZM7 7.5C7 4.5 8.8 2.5 11.5 2.5 11.5 5.5 9.7 7.5 7 7.5Z',
+  spring: 'M7 12V7M7 9C4.2 9 2.5 7.3 2.5 4.7 5.3 4.7 7 6.4 7 9ZM7 7C7 4 8.8 2 11.5 2 11.5 5 9.7 7 7 7Z',
   // A slice of watermelon: rind, flesh, three seeds.
-  summer: 'M1 4.2H13A6 6 0 0 1 1 4.2ZM3 4.2A4 4 0 0 0 11 4.2M5.2 6.3H5.21M7 7.3H7.01M8.8 6.3H8.81',
+  summer: 'M1 4H13A6 6 0 0 1 1 4ZM3 4A4 4 0 0 0 11 4M5.2 6.1H5.21M7 7.1H7.01M8.8 6.1H8.81',
   // The maple leaf of the Canadian flag, its outline traced (the small curves in its notches left out).
   autumn: 'M6.72 13.2 6.86 10.54 6.52 10.24 3.88 10.71 4.23 9.72 4.17 9.5 1.28 7.15 1.93 6.85 2.03 6.61 1.46 4.85 3.13 5.2 3.35 5.08 3.68 4.32 4.98 5.72 5.32 5.54 4.69 2.31 5.7 2.89 5.98 2.81 7 0.8 8.02 2.81 8.3 2.89 9.31 2.31 8.68 5.54 9.02 5.72 10.32 4.32 10.65 5.08 10.87 5.2 12.54 4.85 11.97 6.61 12.07 6.85 12.72 7.15 9.83 9.5 9.77 9.72 10.12 10.71 7.48 10.24 7.14 10.54Z',
   // Six arms at 60°, each with a pair of branches: the same all round.

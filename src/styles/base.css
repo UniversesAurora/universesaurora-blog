@@ -179,7 +179,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .kicker .kicker-tag { color: var(--soft); }
 .kicker .hash { font-size: .85em; letter-spacing: 0; margin-right: .12em; opacity: .55; }
 /* The season after a date (on a post and the front page's lead), in its colour. */
-.date-season { margin-left: .6em; letter-spacing: .1em; }
 /* The seasons' colours (palette.ts). */
 .season-spring { color: var(--spring); }
 .season-summer { color: var(--summer); }
@@ -494,14 +493,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .year ol { list-style: none; margin: 0; padding: 0; }
 /*
  * Within a year each season's posts (src/lib/season.ts) start under a short line of their own: a
- * small drawing of the season (SeasonIcon.astro) and its name, both in its colour, close to the
- * posts it heads, with no rule above it.
+ * small drawing of the season (SeasonIcon.astro) and its name, both in its colour, with no rule
+ * above it. It belongs to the posts under it, so it sits close over the first of them (about as
+ * close as the year over it), with more room above it, after the last season's posts.
  */
-.season-run { --head: .55rem; position: relative; }
+.season-run { --head: .7rem; position: relative; }
 .season-run:first-child { --head: 0rem; }
-.season-head { display: flex; align-items: center; gap: .45rem; margin: 0; padding-top: var(--head); font-size: .9rem; line-height: 1.6; }
+.season-head { display: flex; align-items: center; gap: .45rem; margin: 0; padding-top: var(--head); font-size: .9rem; line-height: 1.2; }
+.season-run ol > .entry:first-child { padding-top: .3rem; }
 .season-name { letter-spacing: .14em; }
-.season-icon { flex: none; width: 1.1rem; height: 1.1rem; }
+/* Raised a little: a Chinese character stands above the middle of its line, and the drawing is
+   centred on the character, not on the line. */
+.season-icon { flex: none; width: 1.1rem; height: 1.1rem; translate: 0 -.04em; }
 /*
  * On a wide screen the year stands just left of a timeline in the margin: the seasons' drawings
  * on it, and between them a faint winding hairline, in the colour of the rules, that keeps its
@@ -509,6 +512,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
  * next. Decoration, so it stays light and is not drawn as one rail from top to bottom. On a
  * phone there is no room; the drawings stay beside the names.
  */
+@media (max-width: 48rem) {
+  .year { margin-bottom: 1.9rem; }
+  .season-run:first-child { --head: .4rem; }
+}
 @media (min-width: 48rem) {
   .year { --gutter: 3rem; grid-template-columns: 5.5rem 1fr; column-gap: var(--gutter); }
   .year-label, .season-runs { align-self: baseline; }
@@ -517,7 +524,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .season-head .season-icon { position: relative; left: calc(var(--gutter) / -2 - .55rem); margin-right: -1.55rem; }
   .season-run::before {
     content: ''; position: absolute; width: 12px; left: calc(var(--gutter) / -2 - 6px);
-    top: calc(var(--head) + 2.3rem); bottom: 1.1rem; background: var(--rule);
+    top: calc(var(--head) + 2.1rem); bottom: 1.1rem; background: var(--rule);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='64'%3E%3Cpath d='M6 0C10 10 10 22 6 32S2 54 6 64' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") repeat-y center top / 12px 64px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='64'%3E%3Cpath d='M6 0C10 10 10 22 6 32S2 54 6 64' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") repeat-y center top / 12px 64px;
   }
 }
@@ -550,14 +557,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .article-no { font-size: clamp(2rem, 4.5vw, 2.6rem); }
 .article-head h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.3; margin: .6rem 0 1.2rem; }
 .byline { color: var(--soft); font-size: 1rem; letter-spacing: .03em; }
-/* On a narrow screen the line wraps between its parts, never inside one; on a phone it is set a
-   little tighter, so author, date, season and reading time still fit on one line. */
+/* On a narrow screen the line wraps between its parts, never inside one. */
 .byline > * { white-space: nowrap; }
-@media (max-width: 30rem) {
-  .byline { letter-spacing: 0; }
-  .byline > * + *::before { margin: 0 .45em; }
-  .byline .date-season { margin-left: .4em; }
-}
 
 /*
  * A post's cover (src/lib/cover.ts), between the title and the text, as wide as the page: the whole
