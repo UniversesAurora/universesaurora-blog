@@ -1,8 +1,7 @@
 ---
 // Table of contents: a tree of the sections down to the fourth level, numbered as in the text.
 // Sections with subsections fold; the script in posts/[id].astro opens and closes them. The copy
-// beside the text (side) carries its own title, and under the list whatever is passed in (the
-// reading progress); the others sit under a heading of their own.
+// beside the text (side) carries its own title; the others sit under a heading of their own.
 import type { MarkdownHeading } from 'astro';
 import { sectionTree } from '../lib/sections.ts';
 import TocList from './TocList.astro';
@@ -16,5 +15,4 @@ const open = tree.length === 1;
   {side && <p class="toc-title f-heavy">目录</p>}
   <span class="toc-marker" aria-hidden="true"></span>
   <TocList entries={tree} open={open} />
-  <slot />
 </nav>
