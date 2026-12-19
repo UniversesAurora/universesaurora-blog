@@ -16,6 +16,5 @@ const open = tree.length === 1;
 <nav class:list={['toc', { 'toc-side': side }]} aria-label="目录" data-pagefind-ignore>
   {side && <p class="toc-title f-heavy">目录</p>}
   <span class="toc-marker" aria-hidden="true"></span>
-  <TocList entries={tree} open={open} />
-  {notes && <ol class="toc-back"><li><div class="toc-row"><a href="#footnote-label">注释</a></div></li></ol>}
+  <TocList entries={tree} open={open} notes={notes} />
 </nav>
