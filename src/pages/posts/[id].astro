@@ -735,6 +735,48 @@ const minutes = readingMinutes(post);
       // the page out before its first paint, and at the top there is nothing to mark yet.
       requestAnimationFrame(function () { setTimeout(update) });
     }
+    // Footnote links: a mark in the text, the number before a note in the margin, the arrow after a
+    // note at the end. Each goes to where its note or mark is shown now: the note beside the text
+    // on wide screens (the list at the end, which the mark links to, is hidden there), the note in
+    // the list on narrow ones, the mark when going back. A target already wholly on screen is only
+    // lit up, the page left where it is; otherwise the page scrolls to it (smoothly, base.css)
+    // and it lights up, as when notes crowd together and one sits well below its line.
+    (function () {
+      var lit = null;
+      var light = function (el) {
+        if (lit) lit.classList.remove('lit');
+        lit = el;
+        if (el) el.classList.add('lit');
+      };
+      var shown = function (el) { return !!el && el.getClientRects().length > 0 };
+      var target = function (a) {
+        if (a.hasAttribute('data-footnote-ref')) {
+          var side = a.parentElement.nextElementSibling;
+          if (side && side.classList.contains('sidenote') && shown(side)) return side;
+        }
+        var el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        return shown(el) ? el : null;
+      };
+      var head = document.querySelector('.running-head');
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-footnote-ref], a[data-footnote-backref], a.sidenote-number');
+        if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var el = target(a);
+        if (!el) return;
+        e.preventDefault();
+        var r = el.getBoundingClientRect();
+        var top = head && head.classList.contains('on') ? head.offsetHeight : 0;
+        if (r.top < top || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' });
+        light(el);
+      });
+      // Opened at a note or a mark (an address ending #user-content-fn-1), that lights up too.
+      var fromAddress = function () {
+        var at = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (at && (at.hasAttribute('data-footnote-ref') || at.closest('.footnotes'))) light(at.closest('li') || at);
+      };
+      fromAddress();
+      addEventListener('hashchange', fromAddress);
+    })();
     // The running head: how far into the text the middle of the screen is, and the minutes left at
     // that pace. It comes down while the reader scrolls up, past the title, and goes again as reading
     // carries on down; clicked, it takes the reader to the top. Any jump within the page (the top,
@@ -776,8 +818,7 @@ const minutes = readingMinutes(post);
       addEventListener('scroll', function () { if (going) settle(150); soon() }, { passive: true });
       var jump = function () { going = true; edge = false; bar.classList.remove('on'); settle(400) };
       document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a[href^="#"]');
-        if (a && !e.defaultPrevented) jump();
+        if (e.target.closest && e.target.closest('a[href^="#"]')) jump();
       });
       document.addEventListener('mousemove', function (e) {
         if (!mouse.matches) return;
