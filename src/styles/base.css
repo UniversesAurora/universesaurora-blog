@@ -607,7 +607,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   .no-toc.with-notes .article-head { max-width: 52rem; }
   .no-toc.with-notes .article-body { max-width: none; padding-right: 17rem; }
 }
-.side, .toc-side { display: none; }
+.toc-side { display: none; }
 @media (min-width: 72rem) {
   .with-toc :is(.article-head, .article-body, .colophon), .with-toc ~ :is(.pager, .comments) { margin-inline: 0; }
   .with-toc .article-head { max-width: 52rem; }
@@ -618,19 +618,11 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   .with-toc .article-body { max-width: none; display: grid; grid-template-columns: 17rem var(--measure) 1fr; column-gap: 3rem; }
   .with-toc .colophon, .with-toc ~ :is(.pager, .comments) { margin-left: calc(17rem + 3rem); }
   .article-body > .prose { grid-column: 2; }
-  /*
-   * Without contents the text stays in the middle, and the space on its left holds the column
-   * too, so how far the reader is sits in the same place on every post. A post with notes in the
-   * margin has its text on the left until 88rem, and the progress only in the bar at the edge.
-   * It sticks a little lower than the top, clear of the tab back to the top that hangs there.
-   */
-  .no-toc:not(.with-notes) .article-body { max-width: none; display: grid; grid-template-columns: 1fr var(--measure) 1fr; }
-  .with-toc .side, .no-toc:not(.with-notes) .side {
-    display: flex; flex-direction: column; grid-column: 1; grid-row: 1;
-    position: sticky; top: 3rem; align-self: start; max-height: calc(100vh - 5.5rem);
-  }
   .toc-side {
-    display: block; min-height: 0; overflow-y: auto; overflow-x: clip;
+    display: block; grid-column: 1; grid-row: 1;
+    /* A little lower than the top, clear of the running head when it comes down. */
+    position: sticky; top: 3.25rem; align-self: start;
+    max-height: calc(100vh - 5.75rem); overflow-y: auto; overflow-x: clip;
     /* A long list scrolls on its own and stops at its ends instead of carrying on into the page
        (which would then pull it back to the section being read). A short one that does not
        scroll still lets the page scroll under it. */
@@ -640,21 +632,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   }
   .toc-inline { display: none; }
 }
-@media (min-width: 88rem) {
-  .no-toc.with-notes .article-body { max-width: none; display: grid; grid-template-columns: 1fr var(--measure) 1fr; }
-  .no-toc.with-notes .side { display: flex; flex-direction: column; grid-column: 1; grid-row: 1; position: sticky; top: 3rem; align-self: start; }
-}
 .toc-title { font-size: .875rem; letter-spacing: .2em; color: var(--soft); margin-bottom: .6rem; }
-/*
- * How far the reader is (script in posts/[id].astro): the share of the text above the middle of
- * the screen, set as a large grey figure in oldstyle numerals, and under it the minutes left. Under
- * the contents it is set off by space and the change of type, not another rule beside their rail.
- */
-.reading { flex: none; margin-top: 2.6rem; color: var(--soft); }
-.reading:first-child { margin-top: 0; }
-.reading-pct { font-size: 1.75rem; line-height: 1; font-variant-numeric: oldstyle-nums proportional-nums; }
-.reading-left { margin-top: .5rem; font-size: .85rem; line-height: 1.5; letter-spacing: .03em; }
-.reading-now { color: var(--soft); font-size: .9rem; letter-spacing: .03em; white-space: nowrap; }
 /*
  * The contents are a tree: subsections sit indented on a fine guide line, a little smaller and
  * paler at each level, and fold away behind the arrow at the end of their section's line.
@@ -756,7 +734,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
 @keyframes dim-in { from { opacity: 0; } }
 @keyframes dim-out { to { opacity: 0; } }
 .toc-sheet-head {
-  position: sticky; top: 0; display: flex; align-items: center; gap: 1.2rem;
+  position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;
   padding-block: .9rem .4rem; background: var(--paper);
   letter-spacing: .2em; color: var(--soft);
 }
@@ -766,28 +744,40 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   background: var(--soft); -webkit-mask: var(--plus) center / 1rem no-repeat; mask: var(--plus) center / 1rem no-repeat;
 }
 @media (hover: hover) { .toc-close:hover { background: var(--accent); } }
-/* In the sheet, how far the reader is sits after its title, the cross pushed to the end. */
-.toc-sheet-head .reading-now { flex: 1; letter-spacing: .03em; }
 @media (min-width: 72rem) { .toc-fab, .toc-sheet { display: none; } }
 
 /*
- * Back to the top: a tab hanging from the top edge, over the left edge of the page, opposite the
- * dog-ear and in the same tint as the contents' tab. It comes down only while the reader scrolls
- * back up past the title, and goes again as reading carries on down (script in posts/[id].astro).
+ * The running head (script in posts/[id].astro): like the line at the top of a magazine's page,
+ * a rule as wide as the page with small type over it: back to the top and the post's title on the
+ * left, how far the reader is on the right where the page number would be. It comes down from the
+ * top edge only while the reader scrolls back up past the title, on the page's own paper.
  */
-.top-tab {
-  --tab: color-mix(in oklab, var(--paper), var(--accent) 13%);
-  position: fixed; top: 0; left: max(var(--gutter), calc((100% - 68rem) / 2)); z-index: 20;
-  display: flex; align-items: center; gap: .4em; height: 2rem; padding: 0 .8rem;
-  border-radius: 0 0 .4rem .4rem; background: var(--tab); color: var(--accent);
-  font-size: .8rem; line-height: 1; letter-spacing: .16em; text-decoration: none; white-space: nowrap;
-  translate: 0 -100%; opacity: 0; visibility: hidden;
-  transition: translate .35s var(--ease), opacity .3s, visibility 0s .35s, background-color .2s;
+.running-head {
+  position: fixed; inset: 0 0 auto; z-index: 4;
+  background: var(--paper) var(--grain);
+  translate: 0 -100%; visibility: hidden;
+  transition: translate .35s var(--ease), visibility 0s .35s;
 }
-.top-tab svg { width: .62em; height: .75em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.top-tab.on { translate: 0 0; opacity: 1; visibility: visible; transition-delay: 0s; }
-.top-tab:active { --tab: color-mix(in oklab, var(--paper), var(--accent) 22%); }
-@media (hover: hover) { .top-tab:hover { --tab: color-mix(in oklab, var(--paper), var(--accent) 22%); } }
+.running-head.on { translate: 0 0; visibility: visible; transition-delay: 0s; }
+.running-line {
+  width: min(100% - 2 * var(--gutter), 68rem); margin-inline: auto;
+  display: flex; align-items: baseline; gap: 1.1rem;
+  padding-block: .7rem .5rem; border-bottom: 1px solid var(--rule);
+  font-size: .85rem; line-height: 1.4; color: var(--soft); white-space: nowrap;
+}
+.to-top {
+  flex: none; display: inline-flex; align-items: baseline; gap: .35em;
+  color: var(--accent); text-decoration: none; letter-spacing: .16em; font-size: .9em;
+}
+.to-top svg { width: .62em; height: .75em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .to-top:hover { color: var(--ink); } }
+.running-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.running-head .reading-now { margin-left: auto; letter-spacing: .03em; }
+/* On a phone the title gives way, and the figures keep clear of the dog-ear in the corner. */
+@media (max-width: 47.99rem) {
+  .running-title { visibility: hidden; }
+  .running-line { padding-right: 1.6rem; }
+}
 
 /* Reading progress: a hairline down the left edge of the window. */
 .progress {
@@ -1617,7 +1607,7 @@ mark.search-hit { background: var(--glow); color: var(--ink); }
 }
 @media print {
   html { background: none; }
-  .site-head nav, .dog-ear, .progress, .top-tab, .side, .toc-inline, .toc-fab, .comments, .pager, .code-tools, .unfold { display: none !important; }
+  .site-head nav, .dog-ear, .progress, .running-head, .toc-side, .toc-inline, .toc-fab, .comments, .pager, .code-tools, .unfold { display: none !important; }
   .code-block.folded pre { max-height: none; mask-image: none; }
   .article-body { display: block; padding: 0; }
   .sidenote { display: none !important; }
