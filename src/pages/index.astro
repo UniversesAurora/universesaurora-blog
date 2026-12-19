@@ -4,7 +4,6 @@
 // the rest are listed like a book's contents, with dotted leaders running to the date.
 import Base from '../layouts/Base.astro';
 import PostLabels from '../components/PostLabels.astro';
-import { seasonOf, SEASON_NAME } from '../lib/season.ts';
 import { coverOf, coverPosition } from '../lib/cover.ts';
 import { getPosts, excerpt, formatDate, readingMinutes, postUrl, titleTransition, numberTransition, postNumber } from '../lib/posts.ts';
 import { INITIAL_CLASS, INITIAL_CJK_CLASS, startsCjk } from '../lib/fonts/collect.ts';
@@ -32,7 +31,7 @@ const cover = lead && (await coverOf(lead));
       <div class="lead-head">
         <p class="kicker f-heavy"><PostLabels post={lead} tags={LEAD_TAGS} /></p>
         <h2 class="lead-title"><a href={postUrl(lead.id)} style={titleTransition(lead.id)}>{lead.data.title}</a></h2>
-        <p class="meta"><span><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span class={`date-season season-${seasonOf(lead.data.date)}`}>{SEASON_NAME[seasonOf(lead.data.date)]}</span></span><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
+        <p class="meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><span>约 <span class="oldstyle">{readingMinutes(lead)}</span> 分钟</span></p>
       </div>
       <div class="lead-body">
         <p class:list={['dek', INITIAL_CLASS, { [INITIAL_CJK_CLASS]: startsCjk(excerpt(lead, 160)) }]}>{excerpt(lead, 160)}</p>
