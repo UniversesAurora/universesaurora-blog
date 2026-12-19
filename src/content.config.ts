@@ -7,6 +7,8 @@ const posts = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/posts', generateId: ({ entry }) => entry.split('/')[0] }),
   schema: z.object({
     title: z.string(),
+    /** An optional subtitle, set under the title on the post's page, the front page's lead and its share card. */
+    subtitle: z.string().optional(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     /** One category per post, shown above the title like a newspaper section, before the tags. */
