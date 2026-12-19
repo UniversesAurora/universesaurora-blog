@@ -1,8 +1,8 @@
 ---
 // One page of the article list: all posts or one category's or tag's, newest first, PER_PAGE to a
 // page, grouped by year, and within a year each season's posts under a line with a small drawing
-// of the season and its name (on a wide screen the drawings sit on a winding line down the
-// margin, a timeline). Each post set like the front page's contents: number, title, a dotted
+// of the season and its name (on a wide screen the drawings sit in the margin, joined by a faint
+// winding line, a timeline). Each post set like the front page's contents: number, title, a dotted
 // leader, the date; the category and tags under the title. On top, a switch between the
 // categories and the tags, and under it a bar of them, each linking to its own list; links to the newer and older
 // pages close the list. Plain links; the one script switches the bars and folds a bar longer than
@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import Mixed from './Mixed.astro';
 import PostLabels from './PostLabels.astro';
 import SeasonIcon from './SeasonIcon.astro';
-import { seasonOf, SEASON_NAME } from '../lib/season.ts';
+import { seasonOf, SEASON_NAME, type Season } from '../lib/season.ts';
 import { getPosts, formatMonthDay, yearOf, listUrl, postUrl, titleTransition, numberTransition, postNumber, tagCounts, categoryCounts, type Filter, type Post } from '../lib/posts.ts';
 
 interface Props { filter?: Filter; page: number; pages: number; entries: Post[]; total: number }
@@ -20,6 +20,12 @@ const { filter, page, pages, entries } = Astro.props;
 const posts = await getPosts();
 const numbers = new Map(posts.map((p, i) => [p.id, postNumber(posts, i)]));
 const years = Map.groupBy(entries, (p) => yearOf(p.data.date));
+// A year's posts in runs of the same season (newest first, so winter's come before autumn's).
+const runs = (list: Post[]) => list.reduce<{ season: Season; posts: Post[] }[]>((all, p) => {
+  const season = seasonOf(p.data.date), last = all.at(-1);
+  if (last?.season === season) last.posts.push(p); else all.push({ season, posts: [p] });
+  return all;
+}, []);
 const KIND = { category: '分类', tag: '标签' } as const;
 const bars = (['category', 'tag'] as const).map((kind) => ({
   kind, label: KIND[kind],
@@ -129,24 +135,26 @@ const description = !filter ? '浮枕星海的全部文章，按年份排列，�
   {[...years].map(([year, list]) => (
     <section class="year" aria-label={`${year} 年`}>
       <h2 class="year-label oldstyle">{year}</h2>
-      <ol>
-        {list.map((p, i) => {
-          const season = seasonOf(p.data.date);
-          const first = i === 0 || seasonOf(list[i - 1].data.date) !== season;
-          return (<>
-          {first && <li class="season-head" aria-hidden="true"><SeasonIcon season={season} /><span class="season-name f-heavy">{SEASON_NAME[season]}</span></li>}
-          <li class="entry">
-            <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
-            <div class="entry-line">
-              <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
-              <span class="leader" aria-hidden="true"></span>
-              <time class="entry-date" datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
-            </div>
-            <p class="kicker f-heavy"><PostLabels post={p} /></p>
-          </li>
-          </>);
-        })}
-      </ol>
+      <div class="season-runs">
+        {runs(list).map(({ season, posts: run }) => (
+        <div class="season-run">
+          <p class={`season-head season-${season}`} aria-hidden="true"><SeasonIcon season={season} /><span class="season-name f-heavy">{SEASON_NAME[season]}</span></p>
+          <ol>
+            {run.map((p) => (
+            <li class="entry">
+              <span class="post-no entry-no" aria-hidden="true" style={numberTransition(p.id)}>{numbers.get(p.id)}</span>
+              <div class="entry-line">
+                <a class="entry-title" href={postUrl(p.id)} style={titleTransition(p.id)}><span class="f-heavy">{p.data.title}</span></a>
+                <span class="leader" aria-hidden="true"></span>
+                <time class="entry-date" datetime={p.data.date.toISOString()}>{formatMonthDay(p.data.date)}</time>
+              </div>
+              <p class="kicker f-heavy"><PostLabels post={p} /></p>
+            </li>
+            ))}
+          </ol>
+        </div>
+        ))}
+      </div>
     </section>
   ))}
   </div>

@@ -1,16 +1,18 @@
 ---
-// A small line drawing for a season, in its colour (src/lib/season.ts): a sprout for spring, the
-// sun for summer, a leaf for autumn, a snowflake for winter. Decoration only, hidden from screen
-// readers; the season's name is written beside it.
+// A small line drawing for a season, in its colour (src/lib/season.ts): a sprout for spring, a
+// slice of watermelon for summer, a maple leaf for autumn, a six-armed snowflake for winter.
+// Decoration only, hidden from screen readers; the season's name is written beside it.
 import type { Season } from '../lib/season.ts';
 interface Props { season: Season }
 const { season } = Astro.props;
+const PATHS: Record<Season, string> = {
+  spring: 'M7 12.5V7.5M7 9.5C4.2 9.5 2.5 7.8 2.5 5.2 5.3 5.2 7 6.9 7 9.5ZM7 7.5C7 4.5 8.8 2.5 11.5 2.5 11.5 5.5 9.7 7.5 7 7.5Z',
+  // A slice of watermelon: rind, flesh, three seeds.
+  summer: 'M1 4.2H13A6 6 0 0 1 1 4.2ZM3 4.2A4 4 0 0 0 11 4.2M5.2 6.3H5.21M7 7.3H7.01M8.8 6.3H8.81',
+  // The maple leaf of the Canadian flag, its outline traced (the small curves in its notches left out).
+  autumn: 'M6.72 13.2 6.86 10.54 6.52 10.24 3.88 10.71 4.23 9.72 4.17 9.5 1.28 7.15 1.93 6.85 2.03 6.61 1.46 4.85 3.13 5.2 3.35 5.08 3.68 4.32 4.98 5.72 5.32 5.54 4.69 2.31 5.7 2.89 5.98 2.81 7 0.8 8.02 2.81 8.3 2.89 9.31 2.31 8.68 5.54 9.02 5.72 10.32 4.32 10.65 5.08 10.87 5.2 12.54 4.85 11.97 6.61 12.07 6.85 12.72 7.15 9.83 9.5 9.77 9.72 10.12 10.71 7.48 10.24 7.14 10.54Z',
+  // Six arms at 60°, each with a pair of branches: the same all round.
+  winter: 'M7 7L7 1.2M7 3.6L5.7 2.51M7 3.6L8.3 2.51M7 7L1.98 4.1M4.06 5.3L2.46 5.88M4.06 5.3L3.76 3.63M7 7L1.98 9.9M4.06 8.7L3.76 10.37M4.06 8.7L2.46 8.12M7 7L7 12.8M7 10.4L8.3 11.49M7 10.4L5.7 11.49M7 7L12.02 9.9M9.94 8.7L11.54 8.12M9.94 8.7L10.24 10.37M7 7L12.02 4.1M9.94 5.3L10.24 3.63M9.94 5.3L11.54 5.88',
+};
 ---
-<span class={`season-icon season-${season}`} aria-hidden="true">
-  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-    {season === 'spring' && <path d="M7 12.5V7.5M7 9.5C4.2 9.5 2.5 7.8 2.5 5.2 5.3 5.2 7 6.9 7 9.5ZM7 7.5C7 4.5 8.8 2.5 11.5 2.5 11.5 5.5 9.7 7.5 7 7.5Z" />}
-    {season === 'summer' && <><circle cx="7" cy="7" r="2.4" /><path d="M7 1.6V2.9M7 11.1V12.4M1.6 7H2.9M11.1 7H12.4M3.2 3.2 4.1 4.1M9.9 9.9 10.8 10.8M3.2 10.8 4.1 9.9M9.9 4.1 10.8 3.2" /></>}
-    {season === 'autumn' && <path d="M2.5 11.5C2.5 6.2 6.2 2.5 11.5 2.5 11.5 7.8 7.8 11.5 2.5 11.5ZM2.5 11.5 8.2 5.8" />}
-    {season === 'winter' && <path d="M7 1.8V12.2M2.5 4.4 11.5 9.6M2.5 9.6 11.5 4.4M5.6 2.6 7 3.9 8.4 2.6M5.6 11.4 7 10.1 8.4 11.4" />}
-  </svg>
-</span>
+<svg class={`season-icon season-${season}`} aria-hidden="true" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d={PATHS[season]} /></svg>
