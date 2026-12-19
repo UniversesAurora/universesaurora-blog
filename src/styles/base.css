@@ -384,25 +384,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .page-title { font-size: clamp(2.2rem, 6vw, 3.2rem); margin: 3rem 0 1.5rem; letter-spacing: .08em; }
 
 /*
- * Above the list, a switch between two bars, the categories (one per post) and the tags. The two
- * words are set like the site's menu: the one shown has a line under it, which draws back when
- * the other is chosen and grows in under that one. Beside each, how many there are.
+ * The switch between the two bars, the categories (one per post) and the tags, set like a
+ * section front's masthead: on the title's baseline, at the right, two small words and a slanted
+ * hairline between them. The one shown is in ink, the other in grey; how many there are follows
+ * each. Choosing the other only fades its bar in.
  */
-.filters { margin-bottom: 2.5rem; }
-.filter-tabs { display: flex; gap: 1.6rem; margin-bottom: 1rem; }
+.list-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem;
+  margin: 3rem 0 1.5rem;
+}
+.list-head .page-title { margin: 0; }
+.filter-tabs { display: flex; align-items: baseline; gap: .85rem; }
 .filter-tabs button {
-  display: flex; align-items: baseline; padding: .2em 0; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: 1rem; letter-spacing: .2em; color: var(--soft); transition: color .25s;
+  display: inline-flex; align-items: baseline; padding: .2em 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 1.05rem; letter-spacing: .15em; color: color-mix(in oklab, var(--soft) 65%, var(--paper)); transition: color .2s;
 }
-.filter-tabs .tab-label {
-  --trail: .2em; padding-bottom: .15em;
-  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
-  transition: background-size .45s var(--ease);
-}
+/* The tracking after the last character would stand between the word and its count. */
+.filter-tabs .tab-label { margin-right: -.15em; }
 .filter-tabs [aria-selected='true'] { color: var(--ink); cursor: default; }
-.filter-tabs [aria-selected='true'] .tab-label { background-size: calc(100% - var(--trail)) 1px; }
 .filter-tabs button:focus-visible { color: var(--accent); }
 @media (hover: hover) { .filter-tabs [aria-selected='false']:hover { color: var(--accent); } }
+.filter-sep { align-self: center; width: 1px; height: 1.15em; background: var(--rule); rotate: 20deg; }
 /*
  * Counts (posts in a category or tag, categories or tags in a bar) are small figures in the line,
  * a shade lighter than their word: not raised, so they are not taken for note marks, and lining
@@ -412,12 +414,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   margin-left: .4em; font-size: .72em; letter-spacing: 0; opacity: .55;
   font-variant-numeric: lining-nums proportional-nums;
 }
-.filter-tabs .count { margin-left: .2em; }
-.filter-tabs [aria-selected='true'] .count { color: var(--soft); opacity: 1; }
+.filter-tabs [aria-selected='true'] .count { color: var(--accent); opacity: 1; }
+.filters { margin-bottom: 2.5rem; }
 .tag-filter { display: flex; flex-wrap: wrap; gap: .5rem .6rem; font-size: .95rem; }
-/* A bar chosen with the switch comes in with a short fade. */
-.tag-filter.entering { animation: bar-in .35s var(--ease); }
-@keyframes bar-in { from { opacity: 0; translate: 0 -.3rem; } }
+/* A bar chosen with the switch fades in. */
+.tag-filter.entering { animation: bar-in .3s ease-out; }
+@keyframes bar-in { from { opacity: 0; } }
 .tag-filter a {
   text-decoration: none; padding: .1em .75em; border: 1px solid var(--rule); border-radius: 2em;
   transition: border-color .2s, background-color .2s, color .2s;
