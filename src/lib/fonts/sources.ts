@@ -15,6 +15,8 @@ export interface FontSource {
   axes?: Record<string, number | { min: number; max: number; default?: number }>;
   /** OpenType features to keep; all are kept when unset. */
   features?: string[];
+  /** The characters the face is limited to (CSS unicode-range), where not the usual for its role. */
+  unicodeRange?: string;
   /** Extra @font-face descriptors, e.g. size-adjust. */
   descriptors?: string;
   /** Which text the face draws (see collect.ts). */
@@ -26,8 +28,10 @@ export interface FontSource {
  * mono, mono-italic, mono-cjk: code (Roboto Mono and its italic for comments, LXGW WenKai Mono).
  * math, math-cjk: formulas (STIX Two Math, and Source Han Serif at 400 for Chinese in them).
  * console: the 404 page's kernel log and its 404, in a text console's bitmap font (GNU Unifont).
+ * brackets: the Chinese round brackets （） in the text, from Source Han Serif, round like those in
+ *   the headings, instead of Zhuque Fangsong's short, flat ones.
  */
-export const ROLES = ['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk', 'console'] as const;
+export const ROLES = ['latin', 'latin-italic', 'body', 'heavy', 'mono', 'mono-italic', 'mono-cjk', 'math', 'math-cjk', 'console', 'brackets'] as const;
 export type Role = (typeof ROLES)[number];
 /** Faces that draw Latin letters, so they also carry the word space; all but the maths font are
  * limited to Latin text (LATIN_RANGE in integration.ts). */
@@ -140,6 +144,20 @@ export const FONTS: FontSource[] = [
     weight: '400',
     axes: { wght: 400 },
     role: 'math-cjk',
+  },
+  {
+    // The round brackets of the text (base.css, --font-text), and nothing else: Zhuque Fangsong's
+    // are short and flattened; Source Han Serif's are full height and round, with a Song face's
+    // swelling stroke, as in the headings (set in its semibold). Cut at weight 300, whose stroke
+    // matches the Fangsong beside it (400 is darker), and declared as the text's 400.
+    id: 'source-han-serif-brackets',
+    family: 'Source Han Serif Brackets',
+    url: `${GOOGLE_FONTS}/notoserifsc/NotoSerifSC%5Bwght%5D.ttf`,
+    sha256: '050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9',
+    weight: '400',
+    axes: { wght: 300 },
+    unicodeRange: 'U+FF08-FF09',
+    role: 'brackets',
   },
   {
     // GNU Unifont, the bitmap font of GRUB and of Chinese on a Linux text console: 8 by 16 pixels
