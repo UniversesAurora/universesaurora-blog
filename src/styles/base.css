@@ -500,7 +500,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .year ol { list-style: none; margin: 0; padding: 0; }
 /* Each post like a line of the front page's contents: number, title, dotted leader, date; tags below. */
 .entry {
-  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' 'season tags';
+  position: relative; display: grid; grid-template-columns: 2.2em 1fr; grid-template-areas: 'no line' '. tags';
   align-items: baseline; gap: .15rem 1rem;
   padding-block: .8rem; border-bottom: 1px solid var(--rule);
 }
@@ -508,19 +508,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .entry-no { grid-area: no; font-size: 1.05em; }
 .entry-line { grid-area: line; display: flex; align-items: baseline; gap: 1rem; }
 .entry-title { font-size: 1.05em; }
-.entry time { flex: none; color: var(--soft); font-size: .85em; }
+.entry-date { flex: none; color: var(--soft); font-size: .85em; }
 .entry .kicker { grid-area: tags; }
-/*
- * The season, under the post's number where it changes within a year (src/lib/season.ts): a
- * note in the margin of a diary, in the season's colour, not a heading that splits the year.
- */
-.entry-season { grid-area: season; font-size: .9rem; letter-spacing: .14em; line-height: 1.6; }
 /* On a phone the title takes the whole line, and the date moves to the end of the tags. */
 @media (max-width: 40rem) {
-  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' 'season tags date'; column-gap: .8rem; }
+  .entry { grid-template-columns: auto 1fr auto; grid-template-areas: 'no title title' '. tags date'; column-gap: .8rem; }
   .entry-line { display: contents; }
   .entry-title { grid-area: title; }
-  .entry time { grid-area: date; }
+  .entry-date { grid-area: date; }
 }
 
 /* ---------- Article ---------- */
