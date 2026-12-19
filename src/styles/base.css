@@ -5,7 +5,8 @@
  * Colours: src/lib/palette.ts, written into each page as variables (--paper, --ink, --accent …).
  *
  * Fonts (src/lib/fonts/sources.ts): code uses Roboto Mono and LXGW WenKai Mono, formulas STIX Two
- * Math. Latin text uses Source Serif 4; Chinese body text uses Zhuque Fangsong; headings, bold
+ * Math. Latin text uses Source Serif 4; Chinese body text uses Zhuque Fangsong, but its round
+ * brackets （） come from Source Han Serif (rounder); headings, bold
  * and interface text use Source Han Serif at 600. Which elements count as "heavy" must match
  * HEAVY_TAGS and HEAVY_CLASS in src/lib/fonts/collect.ts, which cuts the fonts down.
  */
@@ -18,7 +19,7 @@
   /* Form controls and scrollbars follow the theme; the colours are variables from src/lib/palette.ts. */
   color-scheme: light dark;
 
-  --font-text: 'Source Serif 4', 'Source Serif 4 Fallback', 'Zhuque Fangsong', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+  --font-text: 'Source Serif 4', 'Source Serif 4 Fallback', 'Source Han Serif Brackets', 'Zhuque Fangsong', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
   --font-heavy: 'Source Serif 4', 'Source Serif 4 Fallback', 'Source Han Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
   /* Code: Roboto Mono and LXGW WenKai Mono, sized so one Chinese character is two columns. */
   --font-mono: 'Roboto Mono', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;

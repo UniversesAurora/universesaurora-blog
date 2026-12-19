@@ -117,6 +117,9 @@ export function collectPageText(html: string): PageText {
       if (CONTROL_SPACE.test(ch)) continue;
       if (isLatin(cp)) out[italic ? 'latin-italic' : 'latin'].add(ch);
       else out[heavy ? 'heavy' : 'body'].add(ch);
+      // The text's round brackets come from their own face (sources.ts, brackets); the body font
+      // keeps them too, for the moment before it arrives.
+      if (!heavy && (ch === '（' || ch === '）')) out.brackets.add(ch);
     }
   };
   // Code: Roboto Mono draws Latin text, LXGW WenKai Mono Chinese; other symbols (box drawing)
