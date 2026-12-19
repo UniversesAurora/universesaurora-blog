@@ -39,8 +39,8 @@ export const formatDate = (d: Date) => `${part(d, { year: 'numeric' })} 年 ${pa
 export const formatMonthDay = (d: Date) => `${part(d, { month: 'numeric' })} 月 ${part(d, { day: 'numeric' })} 日`;
 export const yearOf = (d: Date) => Number(part(d, { year: 'numeric' }));
 
-/** A fenced code block in Markdown. */
-const FENCE = /^```[\s\S]*?^```/gm;
+/** A fenced code block in Markdown, between backticks or tildes. */
+const FENCE = /^(```|~~~)[\s\S]*?^\1/gm;
 
 /** Markdown body reduced to plain prose: no code, no headings, no markup. */
 function prose(md: string): string[] {
@@ -71,15 +71,29 @@ export function excerpt(post: Post, max = 140): string {
   return chars.length > max ? chars.slice(0, max).join('').replace(/[，、；：,;:\s]+$/, '') + '……' : out;
 }
 
-/** Minutes to read: about 400 Chinese characters or 200 English words a minute; code is skimmed. */
+/**
+ * Minutes to read, at an unhurried everyday pace: the site is set for slow, comfortable reading,
+ * and so is its estimate. 250 Chinese characters a minute (about the average measured for silent
+ * reading of Chinese, IReST 2012: 255), 180 English words (below the 228 measured for English),
+ * 20 lines of code (read, not skimmed: the posts are about the code), and for each picture, embed
+ * or video 12 seconds for the first, a second less for each after, never under 3 (as Medium
+ * counts them). Addresses, footnote marks and HTML tags are not read, so they are not counted.
+ */
 export function readingMinutes(post: Post): number {
   const md = post.body ?? '';
-  const code = (md.match(FENCE) ?? []).join('\n');
-  const text = md.replace(FENCE, '');
+  const codeLines = (md.match(FENCE) ?? []).reduce((n, block) => n + Math.max(0, block.split('\n').length - 2), 0);
+  const body = md.replace(FENCE, '');
+  const pictures = (body.match(/!\[[^\]]*\]\([^)]*\)/g) ?? []).length;
+  const text = body
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[\^[^\]]+\]/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/https?:\/\/\S+/g, '');
   const cjk = (text.match(/[㐀-鿿]/g) ?? []).length;
   const words = (text.replace(/[㐀-鿿]/g, ' ').match(/[A-Za-z0-9_]+/g) ?? []).length;
-  const codeLines = code.split('\n').length;
-  return Math.max(1, Math.round(cjk / 400 + words / 200 + codeLines / 60));
+  let seconds = 0;
+  for (let i = 0; i < pictures; i++) seconds += Math.max(3, 12 - i);
+  return Math.max(1, Math.round(cjk / 250 + words / 180 + codeLines / 20 + seconds / 60));
 }
 
 /** How a tag or category is written in its page's address: as it is, with spaces and slashes made hyphens. */
