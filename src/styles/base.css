@@ -1420,9 +1420,18 @@ math { font-family: var(--font-math); font-size: 1.05em; }
 .footnotes { display: var(--footnotes, block); margin-top: 4.5rem; font-size: .85em; color: var(--soft); }
 .footnotes::before { content: ''; display: block; width: 5em; margin-bottom: 1.1rem; border-top: 1px solid var(--rule); }
 .footnotes h2 { font-size: .875rem; letter-spacing: .2em; margin: 0 0 .8rem; color: var(--soft); }
-.footnotes ol { padding-left: 1.5em; }
-.footnotes li::marker { font-variant-numeric: oldstyle-nums; }
-.footnotes li:target { background: var(--glow); }
+/* Each note as in the margin: its number inside, on a line kept clear at the left, so the note
+   the reader jumps to lights up as a note beside the text does (accent line, glow, ink). */
+.footnotes ol { list-style: none; padding: 0; counter-reset: note; }
+.footnotes li {
+  counter-increment: note;
+  display: grid; grid-template-columns: auto 1fr; column-gap: .35em;
+  padding: .15em 0 .15em .8rem; border-left: 1px solid transparent;
+  transition: color .2s, border-color .2s, background-color .2s;
+}
+.footnotes li::before { content: counter(note) '.'; color: var(--accent); font-variant-numeric: oldstyle-nums; }
+.footnotes li > * { grid-column: 2; }
+.footnotes li:target { color: var(--ink); border-left-color: var(--accent); background: var(--glow); }
 .footnotes p::after { content: none !important; }
 [data-footnote-backref] { text-decoration: none !important; margin-left: .3em; }
 
