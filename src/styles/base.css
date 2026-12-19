@@ -654,6 +654,7 @@ main:has(> .no-toc:not(.with-notes)) { --measure: 38em; }
   .toc a:hover { color: var(--accent); translate: .25em 0; }
 }
 .toc a[aria-current='true'] { color: var(--ink); }
+.toc-back { display: var(--footnotes, block); margin-top: .35em; }
 .toc-n { margin-right: .5em; color: var(--accent); font-variant-numeric: oldstyle-nums; }
 .toc li li .toc-n { opacity: .8; }
 .toc-twisty {

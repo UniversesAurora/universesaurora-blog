@@ -71,8 +71,8 @@ const minutes = readingMinutes(post);
       </figure>
     )}
     <div class="article-body">
-      {showToc && <Toc headings={toc} side />}
-      {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} /></details>}
+      {showToc && <Toc headings={toc} side notes={hasNotes} />}
+      {showToc && <details class="toc-inline" data-pagefind-ignore><summary class="f-heavy">目录</summary><Toc headings={toc} notes={hasNotes} /></details>}
       <div class="prose">
         <Content />
       </div>
@@ -109,7 +109,7 @@ const minutes = readingMinutes(post);
       <button type="button" class="toc-fab" aria-haspopup="dialog" aria-label="目录"><span aria-hidden="true">§</span><span class="toc-fab-n" aria-hidden="true"></span></button>
       <dialog class="toc-sheet" aria-label="目录">
         <div class="toc-sheet-head"><p class="f-heavy">目录</p><button type="button" class="toc-close" aria-label="关闭目录"></button></div>
-        <Toc headings={toc} />
+        <Toc headings={toc} notes={hasNotes} />
       </dialog>
     </>
   )}
@@ -642,7 +642,7 @@ const minutes = readingMinutes(post);
     var fab = document.querySelector('.toc-fab'), sheet = document.querySelector('.toc-sheet');
     if (navs.length) {
       var idOf = function (a) { return decodeURIComponent(a.hash.slice(1)) };
-      // The headings the contents list, in order (not the hidden footnotes heading).
+      // The headings the contents list, in order, and the list of notes at the end.
       var heads = [].map.call(navs[0].querySelectorAll('a'), function (a) { return document.getElementById(idOf(a)) }).filter(Boolean);
       var boards = navs.map(function (nav) {
         var links = [].slice.call(nav.querySelectorAll('a'));
@@ -652,7 +652,12 @@ const minutes = readingMinutes(post);
       var top = document.querySelector('.toc-inline'), end = document.querySelector('.colophon');
       var update = function () {
         var current = null;
-        for (var i = 0; i < heads.length && heads[i].getBoundingClientRect().top < innerHeight * 0.3; i++) current = heads[i];
+        for (var i = 0; i < heads.length; i++) {
+          // The list of notes is hidden where the notes sit in the margin.
+          if (!heads[i].offsetParent) continue;
+          if (heads[i].getBoundingClientRect().top >= innerHeight * 0.3) break;
+          current = heads[i];
+        }
         var folded = false;
         boards.forEach(function (b) {
           var on = null;
@@ -686,7 +691,8 @@ const minutes = readingMinutes(post);
           // The tab shows the number of the section being read, and only between the contents at
           // the top and the end of the text.
           var n = current ? boards[0].ids.indexOf(current.id) : -1;
-          fab.lastChild.textContent = n < 0 ? '' : boards[0].links[n].querySelector('.toc-n').textContent;
+          var num = n < 0 ? null : boards[0].links[n].querySelector('.toc-n');
+          fab.lastChild.textContent = num ? num.textContent : '';
           fab.classList.toggle('on', top.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > innerHeight * .6);
         }
         // Sections slide open and shut; put the markers right again once they have.

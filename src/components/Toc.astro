@@ -2,11 +2,13 @@
 // Table of contents: a tree of the sections down to the fourth level, numbered as in the text.
 // Sections with subsections fold; the script in posts/[id].astro opens and closes them. The copy
 // beside the text (side) carries its own title; the others sit under a heading of their own.
+// A post with footnotes ends the contents with the list of notes, unnumbered, wherever that list
+// is shown (base.css: hidden with it where the notes sit in the margin).
 import type { MarkdownHeading } from 'astro';
 import { sectionTree } from '../lib/sections.ts';
 import TocList from './TocList.astro';
-interface Props { headings: MarkdownHeading[]; side?: boolean }
-const { headings, side = false } = Astro.props;
+interface Props { headings: MarkdownHeading[]; side?: boolean; notes?: boolean }
+const { headings, side = false, notes = false } = Astro.props;
 const tree = sectionTree(headings);
 // A lone top-level section starts open, or the contents would be one line.
 const open = tree.length === 1;
@@ -15,4 +17,5 @@ const open = tree.length === 1;
   {side && <p class="toc-title f-heavy">目录</p>}
   <span class="toc-marker" aria-hidden="true"></span>
   <TocList entries={tree} open={open} />
+  {notes && <ol class="toc-back"><li><div class="toc-row"><a href="#footnote-label">注释</a></div></li></ol>}
 </nav>

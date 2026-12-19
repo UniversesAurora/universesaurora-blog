@@ -299,6 +299,4 @@ IPHLPAPI_DLL_LINKAGE ULONG GetAdaptersAddresses(
 
 那么就到这里吧，这些工作都是我一晚上肝出来的，说实话开始时没想到会走到通过逆向把它修好这步，感觉学到很多。
 
-# 参考
-
 [^1]: [Multicast DNS - Wikipedia](https://en.wikipedia.org/wiki/Multicast_DNS)
