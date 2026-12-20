@@ -119,7 +119,7 @@ a { color: inherit; }
     color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px;
   }
 }
-:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .sidenote-number) {
+:is(.site-nav a, .site-foot nav a, .site-foot p a, .kicker a, .lead-title a, .story-title a, .entry-title > span, .pager a > span, .links .name, .more a, .not-found nav a, .sidenote-number) {
   text-decoration: none;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: color .25s, background-size .45s var(--ease);
@@ -1591,16 +1591,9 @@ mark.search-hit { background: var(--glow); color: var(--ink); }
 .console .cursor { animation: console-blink 1.07s steps(1) infinite; }
 @keyframes console-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .console .cursor { animation: none; } }
-/* Set as the menu at the top is; but nothing around these says they are links, so they carry a
-   faint line at rest, as links in a post do, which the hover's line is drawn over. */
-.not-found nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.6em; font-size: 1rem; letter-spacing: .1em; }
-.not-found nav a {
-  --trail: .1em; --faint: color-mix(in oklab, var(--accent) 55%, transparent);
-  text-decoration: none; line-height: 1.7;
-  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat,
-    linear-gradient(var(--faint), var(--faint)) 0 100% / calc(100% - var(--trail)) 1px no-repeat;
-  transition: color .25s, background-size .45s var(--ease);
-}
+/* The same as the menu at the top: its type, and its line on hover. */
+.not-found nav { margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.4em; font-size: 1rem; letter-spacing: .1em; }
+.not-found nav a { --trail: .1em; }
 
 /* ---------- Motion ---------- */
 
