@@ -13,6 +13,7 @@ import { imageMetadata } from 'astro/assets/utils';
 import { open } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { originalUrl } from '../originals';
+import { get } from '../remote.ts';
 
 const HEAD = 256 * 1024;
 
@@ -23,7 +24,7 @@ interface Read { shot: Shot; width?: number; height?: number }
 async function head(src: string, base: URL | undefined): Promise<Uint8Array | null> {
   try {
     if (/^https?:\/\//.test(src)) {
-      const res = await fetch(src, { headers: { Range: `bytes=0-${HEAD - 1}`, 'User-Agent': 'blog-build/1.0' } });
+      const res = await get(src, { Range: `bytes=0-${HEAD - 1}` });
       if (!res.ok) return null;
       return new Uint8Array(await res.arrayBuffer()).slice(0, HEAD);
     }
@@ -94,7 +95,7 @@ async function sizeOf(bytes: Uint8Array, src: string) {
     return await imageMetadata(bytes, src);
   } catch {
     if (!/^https?:\/\//.test(src)) return undefined;
-    const res = await fetch(src, { headers: { 'User-Agent': 'blog-build/1.0' } }).catch(() => null);
+    const res = await get(src).catch(() => null);
     return res?.ok ? imageMetadata(new Uint8Array(await res.arrayBuffer()), src).catch(() => undefined) : undefined;
   }
 }

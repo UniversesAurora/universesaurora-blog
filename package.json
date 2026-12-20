@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node scripts/check-external.ts --after-build",
+    "check:external": "node scripts/check-external.ts",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -256,7 +256,8 @@ async function youtubeEmbed(v: { id: string; start: number; short: boolean }, al
   const ratio = info?.width && info?.height ? `${info.width} / ${info.height}` : v.short ? '9 / 16' : '16 / 9';
   v.short = info?.width && info?.height ? info.height > info.width : v.short;
   const from = info?.author_name ? `<a href="${esc(watch)}">${esc(info.author_name)} · YouTube</a>` : `<a href="${esc(watch)}" lang="en">YouTube</a>`;
-  return `<figure class="youtube${v.short ? ' short' : ''}"><div class="yt" data-yt="${v.id}"${v.start ? ` data-start="${v.start}"` : ''} data-title="${esc(title || alt)}" style="aspect-ratio: ${ratio}">` +
+  // Not fetched: the video still plays, without its title; said after the build (scripts/check-external.ts).
+  return `<figure class="youtube${v.short ? ' short' : ''}"${got.ok ? '' : ' data-unfetched'}><div class="yt" data-yt="${v.id}"${v.start ? ` data-start="${v.start}"` : ''} data-title="${esc(title || alt)}" style="aspect-ratio: ${ratio}">` +
     `<img class="no-view" src="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" ${REMOTE}>` +
     `<button class="yt-play" type="button" aria-label="播放视频${title ? `：${esc(title)}` : ''}">${svg(ICONS.play)}</button></div>` +
     `<figcaption>${number}${esc(alt || title || 'YouTube 视频')}<span class="video-from">${from}</span></figcaption></figure>`;

@@ -9,7 +9,7 @@ import { create, type Font } from 'fontkitten';
 import { readFont } from './fonts/fetch.ts';
 import type { FontSource } from './fonts/sources.ts';
 
-const STAMP_FONT: FontSource = {
+export const STAMP_FONT: FontSource = {
   id: 'postmark',
   family: 'Barlow Semi Condensed',
   url: 'https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/barlowsemicondensed/BarlowSemiCondensed-Medium.ttf',

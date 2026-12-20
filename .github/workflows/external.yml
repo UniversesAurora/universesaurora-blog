@@ -1,0 +1,38 @@
+name: External content
+
+# Is everything the site shows from other sites still there: pictures, videos, tweets, fonts,
+# scripts (scripts/check-external.ts)? Apart from Deploy, so that a picture lost somewhere else
+# does not hold up the site; a failure here is what GitHub sends an e-mail about. Drafts are
+# built too. Once a week as well, since those sites change while this one does not.
+on:
+  push:
+    branches: [src]
+  schedule:
+    - cron: '20 2 * * 1' # Mondays, 10:20 in Beijing
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/site-fonts
+          key: site-fonts-${{ hashFiles('src/lib/fonts/sources.ts') }}
+      - run: npm run build
+      - run: npm run check:external

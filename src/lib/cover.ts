@@ -14,6 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { readShot, type Shot } from './markdown/exif.ts';
 import type { Post } from './posts.ts';
+import { get } from './remote.ts';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../content/posts/*/*.{webp,avif,jpg,jpeg,png}');
 
@@ -57,7 +58,7 @@ export const cardUrl = (post: Post) => `/og/${post.id}.${post.data.cover ? 'jpg'
 export async function coverFile(post: Post): Promise<Uint8Array> {
   const cover = post.data.cover!;
   if (/^https?:\/\//.test(cover)) {
-    const res = await fetch(cover, { headers: { 'User-Agent': 'blog-build/1.0' } });
+    const res = await get(cover);
     if (!res.ok) throw new Error(`${post.id}: cannot fetch the cover ${cover} (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }

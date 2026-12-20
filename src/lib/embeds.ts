@@ -8,10 +8,10 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { get } from './remote.ts';
 
 const CACHE = fileURLToPath(new URL('../../node_modules/.cache/embeds/', import.meta.url));
 const DAY = 24 * 60 * 60 * 1000;
-const UA = 'Mozilla/5.0 (compatible; blog-build/1.0)';
 
 export type Fetched<T> = { ok: true; data: T } | { ok: false; gone: boolean };
 
@@ -29,7 +29,7 @@ export async function fetchJson<T>(key: string, url: string, { headers = {}, gon
   }
   let out: Fetched<T>;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(20_000) });
+    const res = await get(url, headers);
     if (res.ok) out = { ok: true, data: (await res.json()) as T };
     else if ([404, 410, ...goneToo].includes(res.status)) out = { ok: false, gone: true };
     else {
@@ -49,7 +49,7 @@ export async function fetchJson<T>(key: string, url: string, { headers = {}, gon
 export async function headBytes(src: string | URL, length = 512 * 1024): Promise<Uint8Array | null> {
   try {
     if (typeof src === 'string' && /^https?:\/\//.test(src)) {
-      const res = await fetch(src, { headers: { Range: `bytes=0-${length - 1}`, 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+      const res = await get(src, { Range: `bytes=0-${length - 1}` });
       if (!res.ok) return null;
       return new Uint8Array(await res.arrayBuffer()).slice(0, length);
     }
