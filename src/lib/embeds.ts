@@ -15,8 +15,12 @@ const UA = 'Mozilla/5.0 (compatible; blog-build/1.0)';
 
 export type Fetched<T> = { ok: true; data: T } | { ok: false; gone: boolean };
 
-/** JSON from another site: `gone` when the site says there is no such thing (404, 410). */
-export async function fetchJson<T>(key: string, url: string): Promise<Fetched<T>> {
+/**
+ * JSON from another site. `gone` when the site says there is no such thing: 404, 410, and any
+ * other status that means so there (`goneToo`). Any other refusal says nothing about the thing
+ * itself, only that we were not answered.
+ */
+export async function fetchJson<T>(key: string, url: string, { headers = {}, goneToo = [] }: { headers?: Record<string, string>; goneToo?: number[] } = {}): Promise<Fetched<T>> {
   const file = join(CACHE, `${key}.json`);
   const st = await stat(file).catch(() => null);
   if (st && Date.now() - st.mtimeMs < DAY) {
@@ -25,11 +29,15 @@ export async function fetchJson<T>(key: string, url: string): Promise<Fetched<T>
   }
   let out: Fetched<T>;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(20_000) });
     if (res.ok) out = { ok: true, data: (await res.json()) as T };
-    else out = { ok: false, gone: res.status === 404 || res.status === 410 || res.status === 401 || res.status === 403 };
+    else if ([404, 410, ...goneToo].includes(res.status)) out = { ok: false, gone: true };
+    else {
+      console.warn(`[embeds] ${key}: refused with ${res.status}`);
+      return { ok: false, gone: false };
+    }
   } catch {
-    // No answer at all (no network, a timeout): not kept, so the next build asks again.
+    // No answer at all (no network, a timeout): not kept, like a refusal, so the next build asks again.
     return { ok: false, gone: false };
   }
   await mkdir(CACHE, { recursive: true });

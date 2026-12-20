@@ -8,8 +8,8 @@
 // The build fetches only words and numbers (src/lib/embeds.ts): a tweet's text, author, time,
 // counts, link preview and quoted tweet; a video's title. Every picture and video stays where it
 // is: the reader's browser loads it from X, YouTube or wherever when it is scrolled near, and does
-// without it if it cannot reach it. A tweet the build could not fetch (no network) is left to X's
-// own embed, loaded when scrolled near; one that is gone (deleted, made private) says so.
+// without it if it cannot reach it. A tweet the build could not fetch (no network, or X refused) is
+// left to X's own embed, loaded when scrolled near; one that is gone (deleted, made private) says so.
 //
 // The caption is the alt text; a video gets a number like a figure ("视频 1"). A video of the
 // post's own is served as it is from /originals/ (src/lib/originals.ts).
@@ -50,6 +50,35 @@ function youtube(url: string): { id: string; start: number; short: boolean } | u
 
 /** The token X's own embed sends with its request for a tweet (as react-tweet works it out). */
 const token = (id: string) => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
+
+/**
+ * The further parameters X asks for since December 2026, worked out from the tweet's id as its own
+ * embed does; without them, and without the embed's Origin, every tweet is refused (403). From
+ * react-tweet (https://github.com/vercel/react-tweet/pull/229, MIT, © 2023 Luis Alvarez), kept line for
+ * line: the order of the calls to rand() matters. If X changes this again, all tweets fall back to
+ * its own embed and the build log says "refused with 403": see what react-tweet does then.
+ */
+function signature(id: string): Record<string, string> {
+  let seed = 9;
+  for (const c of id) seed = Math.imul(seed ^ c.charCodeAt(0), 9 ** 9);
+  seed ^= seed >>> 9;
+  const rand = () => {
+    let h = (seed += 0x6d2b79f5);
+    h = Math.imul(h ^ (h >>> 15), h | 1);
+    h ^= h + Math.imul(h ^ (h >>> 7), h | 61);
+    return ((h ^ (h >>> 14)) >>> 0) / 2 ** 32;
+  };
+  const byte = () => Math.floor(rand() * 256);
+  const range = (lo: number, hi: number) => Number(((byte() * (hi - lo)) / 255 + lo).toFixed(2));
+  const params: Record<string, string> = {};
+  for (let i = 0; i < range(4, 10); i++) {
+    const name = rand().toString(36).slice(2, 8);
+    const digits = String(Number(id) * byte()).slice(-range(7, 15)).split('e')[0] || '-1';
+    const reversed = [...digits].reverse().join('').replace(/0/g, '');
+    params[name] = (Number(reversed) * Math.PI).toString(36).replace('.', '8');
+  }
+  return params;
+}
 
 const ICONS = {
   bird: '<path fill="currentColor" stroke="none" d="M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.85 2.313 3.198 4.352 3.234-1.595 1.25-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.51 2.093 7.14 2.093 8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.91-.658 1.7-1.477 2.323-2.41z"/>',
@@ -197,7 +226,8 @@ function tweetBody(t: any, quoted = false): string {
 async function tweet(user: string | undefined, id: string, url: string, alt: string): Promise<string> {
   const caption = alt ? `<figcaption>${esc(alt)}</figcaption>` : '';
   await loadPostmarkFont();
-  const got = await fetchJson<any>(`tweet-${id}`, `https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=zh-cn&token=${token(id)}`);
+  const query = new URLSearchParams({ id, lang: 'zh-cn', token: token(id), ...signature(id) });
+  const got = await fetchJson<any>(`tweet-${id}`, `https://cdn.syndication.twimg.com/tweet-result?${query}`, { headers: { Origin: 'https://platform.twitter.com' } });
   const link = `https://x.com/${user ?? 'i'}/status/${id}`;
   if (got.ok && got.data?.__typename !== 'TweetTombstone' && got.data?.user) {
     return `<figure class="tweet"><blockquote class="tweet-card" cite="${esc(link)}" data-href="${esc(link)}">${tweetBody(got.data)}</blockquote>${caption}</figure>`;
@@ -205,7 +235,7 @@ async function tweet(user: string | undefined, id: string, url: string, alt: str
   if ((got.ok && (got.data?.__typename === 'TweetTombstone' || !got.data?.user)) || (!got.ok && got.gone)) {
     return `<figure class="tweet"><div class="tweet-card tweet-gone">${returnStamp(id)}<p>这条推文已经删除，或者不再公开。</p><p><a href="${esc(link)}" lang="en">${esc(link.replace(/^https:\/\//, ''))}</a></p></div>${caption}</figure>`;
   }
-  // Not fetched (no network while building): X's own embed, which the post's script loads when
+  // Not fetched (no network while building, or refused): X's own embed, which the post's script loads when
   // scrolled near; until then, and where X cannot be reached, a link.
   console.warn(`[embeds] tweet ${id} could not be fetched; left to X's own embed`);
   return `<figure class="tweet"><blockquote class="twitter-tweet" data-dnt="true"><p><a href="${esc(link)}">在推特上看这条推文</a></p></blockquote>${caption}</figure>`;
@@ -215,7 +245,7 @@ async function tweet(user: string | undefined, id: string, url: string, alt: str
 
 async function youtubeEmbed(v: { id: string; start: number; short: boolean }, alt: string, n: number): Promise<string> {
   const watch = `https://www.youtube.com/watch?v=${v.id}${v.start ? `&t=${v.start}s` : ''}`;
-  const got = await fetchJson<any>(`youtube-${v.id}`, `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${v.id}`)}&format=json`);
+  const got = await fetchJson<any>(`youtube-${v.id}`, `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${v.id}`)}&format=json`, { goneToo: [401, 403] }); // private, or not to be embedded
   const info = got.ok ? got.data : undefined;
   const title = info?.title ?? '';
   const number = `<span class="figure-number f-heavy">视频 ${n}</span>`;
