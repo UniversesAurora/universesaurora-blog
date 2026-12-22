@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
+import '../remote.ts'; // the time a site is given to answer
 import type { FontSource } from './sources.ts';
 
 const CACHE = join(process.cwd(), 'node_modules', '.cache', 'site-fonts');

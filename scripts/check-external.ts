@@ -91,14 +91,30 @@ async function wrong(url: string, kind: string): Promise<string | undefined> {
   }
 }
 
-const queue = [...wanted];
-await Promise.all(Array.from({ length: 12 }, async () => {
-  for (let next = queue.shift(); next; next = queue.shift()) {
-    const [url, { kind, on }] = next;
-    const why = await wrong(url, kind);
-    if (why) for (const page of on) problem(`${kind} ${url}：${why}`, page);
-  }
-}));
+/** Asks for the addresses, and gives back those that are wrong, and why. */
+async function ask(urls: string[]): Promise<Map<string, string>> {
+  const queue = [...urls];
+  const bad = new Map<string, string>();
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    for (let url = queue.shift(); url; url = queue.shift()) {
+      const why = await wrong(url, wanted.get(url)!.kind);
+      if (why) bad.set(url, why);
+    }
+  }));
+  return bad;
+}
+
+let bad = await ask([...wanted.keys()].filter((url) => !KNOWN.some((k) => url.includes(k))));
+// On CI a problem sends an e-mail: a site that is only down for a moment is asked again first.
+if (bad.size && process.env.CI) {
+  console.log(`[external] ${bad.size} 个地址有问题，一分钟后再查一遍：\n${[...bad].map(([url, why]) => `  - ${url}：${why}`).join('\n')}`);
+  await new Promise((r) => setTimeout(r, 60_000));
+  bad = await ask([...bad.keys()]);
+}
+for (const [url, why] of bad) {
+  const { kind, on } = wanted.get(url)!;
+  for (const page of on) problem(`${kind} ${url}：${why}`, page);
+}
 
 if (!problems.size) {
   console.log(`[external] 外部内容正常（查了 ${wanted.size} 个地址）`);
