@@ -11,7 +11,7 @@
 //
 //   npm run build            checks at the end and lists problems, without failing (not on CI)
 //   npm run check:external   the same on an existing dist/, failing if there is a problem:
-//                            .github/workflows/external.yml, on every push and once a week
+//                            .github/workflows/external.yml, on every push
 import { appendFile, readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

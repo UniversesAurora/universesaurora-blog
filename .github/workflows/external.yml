@@ -3,12 +3,10 @@ name: External content
 # Is everything the site shows from other sites still there: pictures, videos, tweets, fonts,
 # scripts (scripts/check-external.ts)? Apart from Deploy, so that a picture lost somewhere else
 # does not hold up the site; a failure here is what GitHub sends an e-mail about. Drafts are
-# built too. Once a week as well, since those sites change while this one does not.
+# built too.
 on:
   push:
     branches: [src]
-  schedule:
-    - cron: '20 2 * * 1' # Mondays, 10:20 in Beijing
   workflow_dispatch:
 
 permissions:

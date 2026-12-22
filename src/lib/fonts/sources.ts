@@ -166,8 +166,9 @@ export const FONTS: FontSource[] = [
     // address falls through to the code fonts (base.css, --font-console).
     id: 'unifont',
     family: 'Unifont',
-    // From GNU's server: Unifont's own site answers GitHub's build servers with a web page.
-    url: 'https://ftp.gnu.org/gnu/unifont/unifont-18.0.02/unifont-18.0.02.otf',
+    // From kernel.org's mirror of GNU: Unifont's own site answers GitHub's build servers with a web
+    // page, and ftp.gnu.org often does not answer.
+    url: 'https://mirrors.kernel.org/gnu/unifont/unifont-18.0.02/unifont-18.0.02.otf',
     sha256: '0ff8da810d395c4211187c4a2dcb5e0daf93a97e175ffc68f1a96d99d622a8e7',
     weight: '400',
     role: 'console',
